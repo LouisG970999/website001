@@ -1,0 +1,23 @@
+{
+  "name": "techspec-scanner-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native iOS packaging workspace for TechSpec Scanner.",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web-assets.js",
+    "audit": "node scripts/native-audit.js",
+    "ios:add": "npm run prepare:web && npx cap add ios",
+    "ios:sync": "npm run prepare:web && npx cap sync ios",
+    "ios:open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

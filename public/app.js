@@ -11,11 +11,25 @@ const installIdKey = "component-scanner-install-id-v1";
 const safetyAckKey = "component-scanner-safety-ack-v1";
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const appBuildVersion = "20260608-1";
+const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
+  ? window.TechSpecRuntime
+  : {};
+const isNativeRuntime = runtimeConfig.native === true;
+const backendBaseUrl = String(runtimeConfig.apiBaseUrl || "").replace(/\/+$/, "");
+const publicBaseUrl = String(runtimeConfig.publicBaseUrl || backendBaseUrl).replace(/\/+$/, "");
 const maxHistoryItems = 8;
 const maxDatabaseMatches = 4;
 const maxTestLogItems = 200;
 const minimumUsefulImageSide = 900;
 let loadingHelpTimer = null;
+
+function resolveBackendUrl(pathname) {
+  return backendBaseUrl ? `${backendBaseUrl}${pathname}` : pathname;
+}
+
+function resolvePublicUrl(pathname) {
+  return publicBaseUrl ? `${publicBaseUrl}${pathname}` : pathname;
+}
 
 const slotOrder = ["overview", "markings", "side", "scale"];
 const slotChecklistMap = {
@@ -2256,7 +2270,7 @@ elements.analyzeBtn.addEventListener("click", async () => {
       return;
     }
 
-    const response = await fetch("/api/analyze", {
+    const response = await fetch(resolveBackendUrl("/api/analyze"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -2631,6 +2645,7 @@ function hideAppSplashWhenReady() {
 }
 
 function registerServiceWorker() {
+  if (isNativeRuntime) return;
   if (!("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").then(() => {
@@ -2821,7 +2836,7 @@ async function ensureBetaAccess() {
 async function validateBetaAccess(code) {
   if (!code) return false;
   try {
-    const response = await fetch("/api/beta-access", {
+    const response = await fetch(resolveBackendUrl("/api/beta-access"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -2915,7 +2930,7 @@ async function updateReleaseBlockers() {
   if (!elements.releaseBlockerList || !elements.releaseBlockerSummary) return;
   if (!supportConfigText) {
     try {
-      const response = await fetch("/support/support-config.js", { cache: "no-store" });
+      const response = await fetch(resolvePublicUrl("/support/support-config.js"), { cache: "no-store" });
       supportConfigText = response.ok ? await response.text() : "unavailable";
     } catch {
       supportConfigText = "unavailable";
@@ -4440,7 +4455,7 @@ function buildResultFeedbackUrl() {
       "What felt wrong, confusing, or useful?"
     ].join("\n")
   });
-  return `/support/feedback.html?${params.toString()}`;
+  return `${resolvePublicUrl("/support/feedback.html")}?${params.toString()}`;
 }
 
 function formatTextList(label, items) {
@@ -5169,7 +5184,7 @@ function csvCell(value) {
 async function checkBackend() {
   elements.backendStatus.textContent = t("backendChecking");
   try {
-    const response = await fetch("/api/health", {
+    const response = await fetch(resolveBackendUrl("/api/health"), {
       headers: {
         "X-TechSpec-Install-Id": getInstallId()
       }

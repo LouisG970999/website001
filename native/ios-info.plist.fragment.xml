@@ -1,0 +1,5 @@
+<!-- Add these keys inside the generated App/App/Info.plist <dict>. -->
+<key>NSCameraUsageDescription</key>
+<string>TechSpec Scanner uses the camera to photograph mechanical components that you choose to analyze.</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>TechSpec Scanner uses selected photos to analyze and document mechanical components.</string>

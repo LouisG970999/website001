@@ -4,3 +4,8 @@ node_modules/
 *.log
 .DS_Store
 server.pid
+native/node_modules/
+native/www/
+native/ios/App/Pods/
+native/ios/App/App/public/
+native/ios/App/DerivedData/

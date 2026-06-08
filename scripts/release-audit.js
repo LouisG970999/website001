@@ -49,7 +49,13 @@ function checkRequiredFiles() {
     "docs/app-store-listing-draft.md",
     "docs/app-store-privacy-worksheet.md",
     "docs/ios-packaging-handoff.md",
-    "docs/testflight-submission-packet.md"
+    "docs/testflight-submission-packet.md",
+    "native/package.json",
+    "native/capacitor.config.json",
+    "native/scripts/prepare-web-assets.js",
+    "native/scripts/native-audit.js",
+    "native/ios-info.plist.fragment.xml",
+    "native/MAC_HANDOFF.md"
   ];
   const missing = required.filter(relativePath => !fs.existsSync(path.join(root, relativePath)));
   add(missing.length ? "FAIL" : "PASS", "Required release files", missing.length ? `Missing: ${missing.join(", ")}` : `${required.length} required files found.`);

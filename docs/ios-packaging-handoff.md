@@ -31,6 +31,17 @@ Apple may reject apps that provide too little lasting value beyond a website. Th
 - App Store listing and TestFlight drafts.
 - Release preflight endpoint at `/api/preflight`.
 
+## Native Scaffold Now Included
+
+The repository now contains an isolated Capacitor workspace in `native/`. On Windows, run:
+
+```powershell
+npm run native:prepare
+npm run native:audit
+```
+
+This packages local frontend assets while routing API calls to the hosted HTTPS backend. The generated Xcode project is still created later on a Mac; see `native/MAC_HANDOFF.md`.
+
 ## What Still Requires a Mac
 
 1. Install the current stable Xcode from the Mac App Store.

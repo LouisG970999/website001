@@ -1,0 +1,9 @@
+{
+  "appId": "com.techspecscanner.app",
+  "appName": "TechSpec Scanner",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "automatic",
+    "preferredContentMode": "mobile"
+  }
+}

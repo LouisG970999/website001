@@ -35,6 +35,12 @@ const FEEDBACK_ADMIN_CODE = (process.env.FEEDBACK_ADMIN_CODE || "").trim();
 const AUTOMATION_FEEDBACK_WEBHOOK_URL = String(process.env.AUTOMATION_FEEDBACK_WEBHOOK_URL || process.env.N8N_FEEDBACK_WEBHOOK_URL || "").trim();
 const AUTOMATION_WEBHOOK_SECRET = String(process.env.AUTOMATION_WEBHOOK_SECRET || process.env.N8N_WEBHOOK_SECRET || "").trim();
 const AUTOMATION_WEBHOOK_TIMEOUT_MS = clampNumber(process.env.AUTOMATION_WEBHOOK_TIMEOUT_MS || 2500, 500, 10000) || 2500;
+const NATIVE_ALLOWED_ORIGINS = new Set(
+  String(process.env.NATIVE_ALLOWED_ORIGINS || "capacitor://localhost,http://localhost")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean)
+);
 const rateLimitBuckets = new Map();
 
 const mimeTypes = {
@@ -52,6 +58,20 @@ const mimeTypes = {
 
 const server = http.createServer(async (req, res) => {
   try {
+    const corsAllowed = applyCorsHeaders(req, res);
+    if (req.method === "OPTIONS") {
+      if (!corsAllowed || !isNativeCorsPath(req.url)) {
+        sendError(res, 403, "CORS_ORIGIN_DENIED", "This request origin is not allowed.");
+        return;
+      }
+      res.writeHead(204, {
+        ...securityHeaders(res),
+        "Cache-Control": "no-store"
+      });
+      res.end();
+      return;
+    }
+
     if (req.method === "GET" && req.url === "/api/health") {
       const installId = getInstallId(req);
       sendJson(res, 200, {
@@ -690,7 +710,7 @@ function sendStaticFile(filePath, res) {
     }
 
     res.writeHead(200, {
-      ...securityHeaders(),
+      ...securityHeaders(res),
       ...staticFileHeaders(filePath),
       "Content-Type": mimeTypes[path.extname(filePath)] || "application/octet-stream",
       "Cache-Control": "no-store"
@@ -701,7 +721,7 @@ function sendStaticFile(filePath, res) {
 
 function sendSupportConfigJs(res) {
   res.writeHead(200, {
-    ...securityHeaders(),
+    ...securityHeaders(res),
     "Content-Type": "text/javascript; charset=utf-8",
     "Cache-Control": "no-store"
   });
@@ -1404,15 +1424,15 @@ function escapeRegExp(value) {
 
 function sendJson(res, status, payload) {
   res.writeHead(status, {
-    ...securityHeaders(),
+    ...securityHeaders(res),
     "Cache-Control": "no-store",
     "Content-Type": "application/json; charset=utf-8"
   });
   res.end(JSON.stringify(payload));
 }
 
-function securityHeaders() {
-  return {
+function securityHeaders(res) {
+  const headers = {
     "Content-Security-Policy": [
       "default-src 'self'",
       "script-src 'self'",
@@ -1433,6 +1453,30 @@ function securityHeaders() {
     "Referrer-Policy": "no-referrer",
     "Permissions-Policy": "geolocation=(), microphone=(), payment=()"
   };
+  if (res?.techSpecCorsOrigin) {
+    headers["Cross-Origin-Resource-Policy"] = "cross-origin";
+  }
+  return headers;
+}
+
+function applyCorsHeaders(req, res) {
+  const origin = String(req.headers.origin || "").trim();
+  if (!origin || !NATIVE_ALLOWED_ORIGINS.has(origin) || !isNativeCorsPath(req.url)) return false;
+  res.techSpecCorsOrigin = origin;
+  res.setHeader("Access-Control-Allow-Origin", origin);
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, X-TechSpec-Install-Id, X-TechSpec-Beta-Code, X-TechSpec-Feedback-Admin"
+  );
+  res.setHeader("Access-Control-Max-Age", "600");
+  res.setHeader("Vary", "Origin");
+  return true;
+}
+
+function isNativeCorsPath(requestUrl) {
+  const pathname = String(requestUrl || "").split("?")[0];
+  return pathname.startsWith("/api/") || pathname === "/support/support-config.js";
 }
 
 function getPublicLocalAccessUrls() {
