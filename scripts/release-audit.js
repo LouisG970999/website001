@@ -55,7 +55,8 @@ function checkRequiredFiles() {
     "native/scripts/prepare-web-assets.js",
     "native/scripts/native-audit.js",
     "native/ios-info.plist.fragment.xml",
-    "native/MAC_HANDOFF.md"
+    "native/MAC_HANDOFF.md",
+    "docs/app-store-screenshot-plan.md"
   ];
   const missing = required.filter(relativePath => !fs.existsSync(path.join(root, relativePath)));
   add(missing.length ? "FAIL" : "PASS", "Required release files", missing.length ? `Missing: ${missing.join(", ")}` : `${required.length} required files found.`);
@@ -66,6 +67,10 @@ function checkReleaseIdentity() {
   const contact = metadata.contact || {};
   const urls = metadata.urls || {};
   add(app.name === "TechSpec Scanner" ? "PASS" : "FAIL", "App name", app.name || "Missing app name.");
+  add((app.name || "").length <= 30 ? "PASS" : "FAIL", "App name length", `${(app.name || "").length}/30 characters.`);
+  add(Boolean(app.subtitle) && app.subtitle.length <= 30 ? "PASS" : "FAIL", "App subtitle length", `${(app.subtitle || "").length}/30 characters.`);
+  add(Boolean(app.promotionalText) && app.promotionalText.length <= 170 ? "PASS" : "FAIL", "Promotional text length", `${(app.promotionalText || "").length}/170 characters.`);
+  add(Boolean(app.keywords) && Buffer.byteLength(app.keywords, "utf8") <= 100 ? "PASS" : "FAIL", "Keyword length", `${Buffer.byteLength(app.keywords || "", "utf8")}/100 bytes.`);
   add(/^[a-z][a-z0-9]*(\.[a-z0-9-]+)+$/i.test(app.bundleIdentifier || "") ? "PASS" : "FAIL", "Bundle identifier", app.bundleIdentifier || "Missing bundle identifier.");
   add(/^\d+\.\d+\.\d+$/.test(app.marketingVersion || "") ? "PASS" : "FAIL", "Marketing version", app.marketingVersion || "Missing marketing version.");
   add(/^\d+$/.test(app.buildNumber || "") ? "PASS" : "FAIL", "Build number", app.buildNumber || "Missing build number.");

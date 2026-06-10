@@ -6,11 +6,11 @@ TechSpec Scanner
 
 ## Subtitle
 
-AI scanner for mechanical parts
+Identify Mechanical Parts
 
 Alternative subtitles:
 
-- Identify technical components
+- AI Mechanical Part Scanner
 - Mechanical part scan reports
 - Component ID from photos
 
@@ -40,9 +40,13 @@ Key features:
 
 Important: TechSpec Scanner provides AI-assisted technical suggestions, not certified engineering verification. Always confirm results using physical measurements, markings, manufacturer documentation, and professional judgment before using them for safety-critical, purchasing, repair, or design decisions.
 
-## Keywords Draft
+## Keywords
 
-mechanical, component, scanner, parts, engineering, maintenance, bearing, screw, fastener, machinery, workshop, technical, report, AI
+```text
+engineering,maintenance,bearing,fastener,machinery,workshop,technical,report,measurement,inventory
+```
+
+This is 98 characters. App name and subtitle terms are intentionally not repeated.
 
 ## Category Suggestion
 
@@ -57,12 +61,7 @@ Likely 4+ if the app has no social features, unrestricted web browsing, gambling
 
 ## Screenshots To Prepare
 
-1. Scan page with the TechSpec logo and guided photo slots.
-2. Result page showing a realistic mechanical component result and confidence.
-3. Report preview / PDF export screen.
-4. Known Parts Library screen.
-5. Testing page with evaluation statistics.
-6. Settings page with usage limits and light/dark mode.
+Use the sequence and captions in `docs/app-store-screenshot-plan.md`.
 
 ## Review Notes Draft
 

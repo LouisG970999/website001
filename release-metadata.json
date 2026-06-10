@@ -3,7 +3,9 @@
   "releaseChannel": "private-beta",
   "app": {
     "name": "TechSpec Scanner",
-    "subtitle": "AI scanner for mechanical parts",
+    "subtitle": "Identify Mechanical Parts",
+    "promotionalText": "Identify mechanical components from photos, add measurements and technician notes, then export structured reports for review.",
+    "keywords": "engineering,maintenance,bearing,fastener,machinery,workshop,technical,report,measurement,inventory",
     "marketingVersion": "1.0.0",
     "buildNumber": "1",
     "bundleIdentifier": "com.techspecscanner.app",
