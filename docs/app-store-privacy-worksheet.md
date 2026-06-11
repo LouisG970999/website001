@@ -1,6 +1,6 @@
 # TechSpec Scanner App Store Privacy Worksheet
 
-Last updated: 2026-06-07
+Last updated: 2026-06-11
 
 This worksheet is an engineering aid, not legal advice. Answer App Store Connect from the behavior of the exact submitted build and re-check Apple's current definitions before submission.
 
@@ -14,6 +14,9 @@ This worksheet is an engineering aid, not legal advice. Answer App Store Connect
 - Scan history, known parts, reports, preferences, and test records are primarily stored locally on the device.
 - Anonymous installation ID and scan counters are used for service limits and abuse prevention.
 - Optional beta feedback can contain a contact email and user-written message.
+- Hosted beta feedback is automatically removed after 180 days.
+- Anonymous per-installation usage records are removed after 90 days of inactivity.
+- Uploaded scan images are not stored as a permanent photo library by the TechSpec Scanner backend.
 
 ## Likely App Store Connect Disclosures
 
@@ -135,12 +138,12 @@ Replace the Render beta URLs with the final domain before the public App Store r
 
 ## Final Verification Questions
 
-- Are uploaded photos retained by Google or the hosting provider, and for how long?
+- Confirm Google Gemini's current retention and data-use terms for the exact production API configuration.
 - Are server logs configured to record IP addresses or request bodies?
 - Is feedback automation enabled in the submitted environment?
 - Is crash reporting or analytics added to the native iOS build?
 - Are accounts, subscriptions, or cloud sync present?
-- Can users request deletion of any server-stored feedback?
+- If feedback automation is enabled, is deletion also configured for copies held by that provider?
 - Does the privacy policy describe every affirmative answer above?
 
 Any change to accounts, payments, analytics, advertising, cloud sync, image retention, or support tooling requires another privacy review.

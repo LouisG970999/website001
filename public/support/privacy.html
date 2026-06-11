@@ -36,7 +36,7 @@
         <div class="hero-card">
           <img src="/icons/icon-192.png" alt="">
           <strong>Last updated</strong>
-          <span data-support-field="publicationDate">2026-06-07</span>
+          <span data-support-field="publicationDate">2026-06-11</span>
         </div>
       </section>
 
@@ -85,14 +85,16 @@
 
         <article class="content-panel">
           <h2>Server storage</h2>
-          <p>The current backend stores usage counters such as daily and monthly scan counts. In a production deployment, server logs may also include timestamps, request status, approximate technical request metadata, and error information needed to operate and secure the service.</p>
+          <p>The backend stores usage counters such as daily and monthly scan counts. Anonymous per-installation usage records are automatically removed after 90 days of inactivity. Aggregate, non-identifying usage totals may be retained for service operation, capacity planning, and cost control.</p>
           <p>The app may generate a random anonymous installation ID stored locally on the device. This ID is used to apply per-device scan limits and prevent abuse. It is not intended to identify a person by name.</p>
+          <p>Beta feedback stored by the TechSpec Scanner backend is automatically removed after 180 days. Hosting logs may include timestamps, request status, approximate technical request metadata, IP addresses, and error information for a limited period determined by the hosting provider.</p>
+          <p>The TechSpec Scanner backend processes uploaded scan images in memory and does not create a permanent photo library from them. Images and scan context are transmitted to Google Gemini for analysis and are subject to Google's applicable service terms and data-handling settings.</p>
         </article>
 
         <article class="content-panel">
           <h2>Sharing with third parties</h2>
           <p>We may share submitted scan data with service providers needed to operate the app, including Google Gemini / Google Cloud for AI analysis, hosting and infrastructure providers, and payment providers if paid plans are added later.</p>
-          <p>If feedback automation is enabled, beta feedback may also be sent to a configured workflow provider such as n8n or a similar automation service for support triage, email notifications, spreadsheets, or task tracking.</p>
+          <p>If feedback automation is enabled, beta feedback may also be sent to a configured workflow provider such as n8n or a similar automation service for support triage, email notifications, spreadsheets, or task tracking. Copies created in those external systems follow the retention settings of the configured provider and should be deleted there separately when required.</p>
           <p>We do not sell personal data.</p>
         </article>
 
@@ -103,7 +105,7 @@
             <li>Delete local scan history, known-parts data, test logs, readiness data, preferences, acknowledgement data, or all local app data.</li>
             <li>Export reports, JSON records, CSV test logs, known-parts libraries, or a full local backup.</li>
             <li>Import a local backup to restore device/browser data.</li>
-            <li>Contact support to request help with account or server-side data, if accounts are added.</li>
+            <li>Contact support to request deletion of hosted beta feedback by providing the feedback ID, approximate date, and optional contact email used.</li>
           </ul>
           <p><a href="/support/privacy-choices.html">Open privacy and data controls</a></p>
         </article>

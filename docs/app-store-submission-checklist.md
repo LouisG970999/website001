@@ -47,7 +47,7 @@ This positioning should stay consistent across:
 - [ ] Privacy policy is linked in App Store Connect after the app record is created.
 - [x] Privacy policy is easily accessible inside the app.
 - [x] Privacy policy explains photos, notes, measurements, anonymous install ID, usage counters, feedback, and third-party AI processing.
-- [ ] Data retention/deletion wording is finalized.
+- [x] Backend retention and deletion wording is defined and enforced for feedback and anonymous installation records.
 - [x] Users are told that images/context may be sent to Google Gemini through the backend.
 - [ ] No tracking is declared unless cross-app/site tracking or advertising is intentionally added.
 

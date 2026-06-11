@@ -1,6 +1,6 @@
 # TechSpec Scanner Privacy Policy Draft
 
-Last updated: 2026-06-07
+Last updated: 2026-06-11
 
 This is a draft for publication review. It is not legal advice. Before App Store release, replace all placeholders and have the final wording checked for your region and business setup.
 
@@ -45,11 +45,15 @@ The current backend stores usage counters such as daily and monthly scan counts.
 
 The app may generate a random anonymous installation ID stored locally on the device. This ID is used to apply per-device scan limits and prevent abuse. It is not intended to identify a person by name.
 
-The production version should define retention periods before release. Suggested starting point:
+Current retention policy:
 
-- Usage counters: retained while needed for billing, abuse prevention, and diagnostics.
-- Error logs: retained for a limited operational period, for example 30 to 90 days.
-- Uploaded images: do not store by default unless the user explicitly saves, exports, or enables a future cloud account feature.
+- Beta feedback stored by the TechSpec Scanner backend: automatically removed after 180 days.
+- Anonymous per-installation usage records: automatically removed after 90 days of inactivity.
+- Aggregate, non-identifying usage totals: may be retained for service operation, capacity planning, and cost control.
+- Uploaded scan images: processed in memory and not stored as a permanent backend photo library.
+- Hosting logs: retained for the limited operational period configured by the hosting provider.
+
+If feedback automation is enabled, copies forwarded to an external workflow provider follow that provider's configured retention and deletion settings.
 
 ## Sharing With Third Parties
 
@@ -82,7 +86,7 @@ Users can:
 - Choose whether to submit images for analysis.
 - Delete local scan history and known-parts data from the app.
 - Export reports, JSON records, CSV test logs, or known-parts libraries.
-- Contact support to request help with account or server-side data, if accounts are added.
+- Contact support to request early deletion of hosted beta feedback.
 
 ## Security
 

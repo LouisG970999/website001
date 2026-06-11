@@ -9,5 +9,5 @@ window.TechSpecSupport = {
   termsUrl: "https://techspec-scanner-beta.onrender.com/support/terms.html",
   legalUrl: "https://techspec-scanner-beta.onrender.com/support/legal.html",
   feedbackUrl: "https://techspec-scanner-beta.onrender.com/support/feedback.html",
-  publicationDate: "2026-06-07"
+  publicationDate: "2026-06-11"
 };

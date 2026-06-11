@@ -10,7 +10,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20260608-1";
+const SERVER_VERSION = "20260611-1";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -30,6 +30,8 @@ const RATE_LIMIT_MAX_REQUESTS = Number(process.env.RATE_LIMIT_MAX_REQUESTS || 12
 const MAX_ANALYZE_BODY_BYTES = Number(process.env.MAX_ANALYZE_BODY_BYTES || 14 * 1024 * 1024);
 const MAX_FEEDBACK_BODY_BYTES = Number(process.env.MAX_FEEDBACK_BODY_BYTES || 128 * 1024);
 const MAX_IMAGE_BASE64_CHARS = Number(process.env.MAX_IMAGE_BASE64_CHARS || 6_500_000);
+const FEEDBACK_RETENTION_DAYS = clampNumber(process.env.FEEDBACK_RETENTION_DAYS || 180, 1, 3650) || 180;
+const INSTALL_USAGE_RETENTION_DAYS = clampNumber(process.env.INSTALL_USAGE_RETENTION_DAYS || 90, 1, 3650) || 90;
 const BETA_ACCESS_CODE = (process.env.BETA_ACCESS_CODE || "").trim();
 const FEEDBACK_ADMIN_CODE = (process.env.FEEDBACK_ADMIN_CODE || "").trim();
 const AUTOMATION_FEEDBACK_WEBHOOK_URL = String(process.env.AUTOMATION_FEEDBACK_WEBHOOK_URL || process.env.N8N_FEEDBACK_WEBHOOK_URL || "").trim();
@@ -85,6 +87,7 @@ const server = http.createServer(async (req, res) => {
         startedAt: SERVER_STARTED_AT,
         localAccessUrls: getPublicLocalAccessUrls(),
         usage: getUsageSnapshot(undefined, installId),
+        retention: getRetentionSnapshot(),
         automation: getAutomationSnapshot(),
         preflight: getPreflightSnapshot(req)
       });
@@ -263,7 +266,7 @@ async function handleFeedback(req, res) {
     return;
   }
 
-  const feedback = readJsonArray(feedbackFile).slice(-499);
+  const feedback = readFeedback().slice(-499);
   feedback.push(entry);
   writeJsonFile(feedbackFile, feedback);
   notifyFeedbackAutomation(entry, req).catch(error => {
@@ -278,7 +281,7 @@ function handleFeedbackExport(req, res) {
     return;
   }
 
-  const feedback = readJsonArray(feedbackFile);
+  const feedback = readFeedback();
   sendJson(res, 200, {
     ok: true,
     generatedAt: new Date().toISOString(),
@@ -300,7 +303,7 @@ async function handleFeedbackDelete(req, res) {
     return;
   }
 
-  const feedback = readJsonArray(feedbackFile);
+  const feedback = readFeedback();
   const nextFeedback = feedback.filter(entry => entry.id !== id);
   if (nextFeedback.length === feedback.length) {
     sendError(res, 404, "FEEDBACK_NOT_FOUND", "Feedback entry not found.");
@@ -938,8 +941,9 @@ function getInstallUsageSnapshot(usage, installId, keys = currentUsageKeys()) {
 }
 
 function cleanupInstallations(usage) {
-  const entries = Object.entries(usage.installations || {});
-  if (entries.length <= 400) return;
+  const entries = Object.entries(usage.installations || {}).filter(([, value]) =>
+    isWithinRetention(value?.lastScanAt, INSTALL_USAGE_RETENTION_DAYS)
+  );
   const sorted = entries.sort(([, a], [, b]) => String(b.lastScanAt || "").localeCompare(String(a.lastScanAt || "")));
   usage.installations = Object.fromEntries(sorted.slice(0, 400));
 }
@@ -960,7 +964,13 @@ function currentUsageKeys() {
 function readUsage() {
   try {
     const parsed = JSON.parse(fs.readFileSync(usageFile, "utf8"));
-    return parsed && typeof parsed === "object" ? parsed : defaultUsage();
+    if (!parsed || typeof parsed !== "object") return defaultUsage();
+    const previousInstallationCount = Object.keys(parsed.installations || {}).length;
+    cleanupInstallations(parsed);
+    if (Object.keys(parsed.installations || {}).length !== previousInstallationCount) {
+      writeUsage(parsed);
+    }
+    return parsed;
   } catch {
     return defaultUsage();
   }
@@ -978,6 +988,21 @@ function readJsonArray(filePath) {
   } catch {
     return [];
   }
+}
+
+function readFeedback() {
+  const feedback = readJsonArray(feedbackFile);
+  const retained = feedback.filter(entry => isWithinRetention(entry?.createdAt, FEEDBACK_RETENTION_DAYS));
+  if (retained.length !== feedback.length) {
+    writeJsonFile(feedbackFile, retained);
+  }
+  return retained;
+}
+
+function isWithinRetention(value, retentionDays) {
+  const timestamp = Date.parse(String(value || ""));
+  if (!Number.isFinite(timestamp)) return false;
+  return timestamp >= Date.now() - retentionDays * 24 * 60 * 60 * 1000;
 }
 
 function writeJsonFile(filePath, value) {
@@ -1068,6 +1093,7 @@ function getPreflightSnapshot(req) {
   const requestIsHttps = forwardedProto === "https" || Boolean(req.socket.encrypted);
   const support = readSupportConfigSnapshot();
   const automation = getAutomationSnapshot();
+  const retention = getRetentionSnapshot();
   const checks = [
     {
       id: "app-mode",
@@ -1184,6 +1210,12 @@ function getPreflightSnapshot(req) {
           : "Optional feedback automation webhook is not configured; feedback still stores locally."
     },
     {
+      id: "retention-policy",
+      ok: retention.feedbackDays > 0 && retention.installUsageDays > 0 && retention.uploadedImagesStored === false,
+      severity: "critical",
+      message: `Retention is configured: feedback ${retention.feedbackDays} days, inactive installation usage ${retention.installUsageDays} days, uploaded images not stored by this backend.`
+    },
+    {
       id: "limits",
       ok: DAILY_SCAN_LIMIT > 0 && MONTHLY_SCAN_LIMIT > 0 && RATE_LIMIT_MAX_REQUESTS > 0,
       severity: "critical",
@@ -1202,8 +1234,18 @@ function getPreflightSnapshot(req) {
     betaAccessRequired: isBetaAccessRequired(),
     support,
     automation,
+    retention,
     checks,
     blockingCount: blockingChecks.length
+  };
+}
+
+function getRetentionSnapshot() {
+  return {
+    feedbackDays: FEEDBACK_RETENTION_DAYS,
+    installUsageDays: INSTALL_USAGE_RETENTION_DAYS,
+    uploadedImagesStored: false,
+    aggregateUsageCountersRetained: true
   };
 }
 
@@ -1372,7 +1414,7 @@ function readSupportConfigValues() {
     termsUrl: "https://techspec-scanner-beta.onrender.com/support/terms.html",
     legalUrl: "https://techspec-scanner-beta.onrender.com/support/legal.html",
     feedbackUrl: "https://techspec-scanner-beta.onrender.com/support/feedback.html",
-    publicationDate: "2026-06-07"
+    publicationDate: "2026-06-11"
   };
   const values = {};
   for (const key of Object.keys(fallback)) {

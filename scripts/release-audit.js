@@ -28,6 +28,7 @@ async function run() {
   checkAppStoreIcon();
   checkBuildVersions();
   checkPublicContent();
+  checkRetentionPolicy();
   checkSecrets();
   checkReleaseReadiness();
   if (remoteEnabled) await checkRemoteRelease();
@@ -141,6 +142,24 @@ function checkPublicContent() {
     }
   }
   add(issues.length ? "FAIL" : "PASS", "Public placeholder scan", issues.length ? issues.join("; ") : `${publicFiles.length} public text files checked.`);
+}
+
+function checkRetentionPolicy() {
+  const serverText = readText("server.js");
+  const privacyText = readText("public/support/privacy.html");
+  const choicesText = readText("public/support/privacy-choices.html");
+  const implementationReady =
+    /FEEDBACK_RETENTION_DAYS\s*=/.test(serverText)
+    && /INSTALL_USAGE_RETENTION_DAYS\s*=/.test(serverText)
+    && /function readFeedback\(/.test(serverText)
+    && /function cleanupInstallations\(/.test(serverText);
+  const publicCopyReady =
+    /180 days/i.test(privacyText)
+    && /90 days of inactivity/i.test(privacyText)
+    && /180 days/i.test(choicesText)
+    && /90 days of inactivity/i.test(choicesText);
+  add(implementationReady ? "PASS" : "FAIL", "Retention implementation", implementationReady ? "Feedback and inactive installation expiry are implemented." : "Retention implementation is incomplete.");
+  add(publicCopyReady ? "PASS" : "FAIL", "Retention privacy copy", publicCopyReady ? "Public privacy pages state the configured retention periods." : "Public privacy pages do not match the configured retention periods.");
 }
 
 function checkSecrets() {

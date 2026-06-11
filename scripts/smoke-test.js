@@ -8,7 +8,11 @@ const root = path.join(__dirname, "..");
 const betaCode = "smoke-beta-code";
 const adminCode = "smoke-admin-code";
 const feedbackFile = path.join(root, ".data", "feedback.json");
+const usageFile = path.join(root, ".data", "usage.json");
+const expiredFeedbackId = "fb-smoke-expired";
+const expiredInstallId = "smoke-expired-install";
 const originalFeedback = readExistingFeedback();
+const originalUsage = readExistingFile(usageFile);
 let port = 0;
 let baseUrl = "";
 let child = null;
@@ -29,6 +33,7 @@ runSmokeTest()
   });
 
 async function runSmokeTest() {
+  seedExpiredUsage();
   port = await resolvePort();
   do {
     webhookPort = await resolvePort();
@@ -49,6 +54,8 @@ async function runSmokeTest() {
       PRIVACY_PUBLICATION_DATE: "2026-06-02",
       BETA_ACCESS_CODE: betaCode,
       FEEDBACK_ADMIN_CODE: adminCode,
+      FEEDBACK_RETENTION_DAYS: "30",
+      INSTALL_USAGE_RETENTION_DAYS: "45",
       AUTOMATION_FEEDBACK_WEBHOOK_URL: `http://127.0.0.1:${webhookPort}/feedback`,
       AUTOMATION_WEBHOOK_SECRET: "smoke-automation-secret",
       GEMINI_API_KEY: process.env.GEMINI_API_KEY || "smoke-test-placeholder"
@@ -68,6 +75,7 @@ async function runSmokeTest() {
 
 async function main() {
   await waitForServer();
+  seedExpiredFeedback();
 
   const health = await getJson("/api/health");
   assert(health.ok === true, "Health endpoint did not report ok.");
@@ -75,6 +83,10 @@ async function main() {
   assert(health.betaAccessRequired === true, "Beta access should be required during smoke test.");
   assert(Array.isArray(health.localAccessUrls) && health.localAccessUrls.length === 0, "Production health endpoint exposed local network addresses.");
   assert(health.automation?.feedbackWebhookConfigured === true, "Feedback automation webhook should be configured during smoke test.");
+  assert(health.retention?.feedbackDays === 30, "Feedback retention configuration is missing from health.");
+  assert(health.retention?.installUsageDays === 45, "Install usage retention configuration is missing from health.");
+  assert(health.retention?.uploadedImagesStored === false, "Health should state that uploaded images are not stored.");
+  assert(!usageFileContainsInstall(expiredInstallId), "Expired anonymous installation usage was not pruned.");
 
   const preflight = await getJson("/api/preflight");
   assert(Array.isArray(preflight.checks), "Preflight checks are missing.");
@@ -85,6 +97,8 @@ async function main() {
   assert(preflight.support?.websiteConfigured === true, "Support URL should resolve from PUBLIC_BASE_URL.");
   assert(preflight.support?.emailConfigured === true, "Support email should use the hosted environment override.");
   assert(preflight.support?.privacyPublished === true, "Privacy publication date should use the hosted environment override.");
+  assert(preflight.retention?.feedbackDays === 30, "Preflight retention snapshot is missing.");
+  assert(preflight.checks.some(check => check.id === "retention-policy" && check.ok), "Retention preflight check is missing or failing.");
 
   const supportConfig = await fetch(`${baseUrl}/support/support-config.js`);
   assert(supportConfig.status === 200, "Generated support config did not load.");
@@ -156,6 +170,7 @@ async function main() {
     Array.isArray(exportBody.feedback) && exportBody.feedback.some(entry => entry.id === sentFeedback.body.id),
     "Export did not include the smoke feedback entry."
   );
+  assert(!exportBody.feedback.some(entry => entry.id === expiredFeedbackId), "Expired feedback was not pruned.");
   const exportedEntry = exportBody.feedback.find(entry => entry.id === sentFeedback.body.id);
   assert(exportedEntry?.verdict === "partly-correct", "Export did not preserve the structured identification verdict.");
 
@@ -265,10 +280,64 @@ async function postJson(pathname, body, headers = {}) {
 }
 
 function readExistingFeedback() {
+  return readExistingFile(feedbackFile);
+}
+
+function readExistingFile(filePath) {
   try {
-    return fs.readFileSync(feedbackFile, "utf8");
+    return fs.readFileSync(filePath, "utf8");
   } catch {
     return null;
+  }
+}
+
+function seedExpiredFeedback() {
+  let entries = [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(feedbackFile, "utf8"));
+    entries = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    entries = [];
+  }
+  entries.push({
+    id: expiredFeedbackId,
+    createdAt: "2020-01-01T00:00:00.000Z",
+    message: "Expired smoke-test feedback."
+  });
+  fs.mkdirSync(path.dirname(feedbackFile), { recursive: true });
+  fs.writeFileSync(feedbackFile, JSON.stringify(entries, null, 2));
+}
+
+function seedExpiredUsage() {
+  let usage = {};
+  try {
+    usage = originalUsage ? JSON.parse(originalUsage) : {};
+  } catch {
+    usage = {};
+  }
+  usage.installations = usage.installations && typeof usage.installations === "object"
+    ? usage.installations
+    : {};
+  usage.installations[expiredInstallId] = {
+    dailyKey: "2020-01-01",
+    monthlyKey: "2020-01",
+    dailyCount: 1,
+    monthlyCount: 1,
+    totalCount: 1,
+    lastScanAt: "2020-01-01T00:00:00.000Z",
+    models: {},
+    sources: {}
+  };
+  fs.mkdirSync(path.dirname(usageFile), { recursive: true });
+  fs.writeFileSync(usageFile, JSON.stringify(usage, null, 2));
+}
+
+function usageFileContainsInstall(installId) {
+  try {
+    const usage = JSON.parse(fs.readFileSync(usageFile, "utf8"));
+    return Boolean(usage.installations?.[installId]);
+  } catch {
+    return false;
   }
 }
 
@@ -285,8 +354,22 @@ function restoreFeedback() {
   fs.writeFileSync(feedbackFile, originalFeedback);
 }
 
+function restoreUsage() {
+  if (originalUsage === null) {
+    try {
+      fs.rmSync(usageFile, { force: true });
+    } catch {
+      // Best effort cleanup only.
+    }
+    return;
+  }
+  fs.mkdirSync(path.dirname(usageFile), { recursive: true });
+  fs.writeFileSync(usageFile, originalUsage);
+}
+
 function cleanup(exitCode) {
   restoreFeedback();
+  restoreUsage();
   if (child) child.kill();
   if (webhookServer) webhookServer.close();
   setTimeout(() => process.exit(exitCode), 100);

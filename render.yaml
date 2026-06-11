@@ -67,3 +67,7 @@ services:
         value: 131072
       - key: MAX_IMAGE_BASE64_CHARS
         value: 6500000
+      - key: FEEDBACK_RETENTION_DAYS
+        value: 180
+      - key: INSTALL_USAGE_RETENTION_DAYS
+        value: 90

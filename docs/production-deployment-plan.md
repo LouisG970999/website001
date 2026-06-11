@@ -44,6 +44,7 @@ The local server now supports:
 - per-IP short-term rate limiting
 - `/api/health` usage status
 - `.data/usage.json` local usage counters
+- automatic expiry for hosted feedback and inactive anonymous installation records
 
 These are good for MVP production testing, but they are not a complete paid-user system yet.
 
@@ -62,7 +63,7 @@ SUPPORT_TERMS_URL=https://app.techspecscanner.com/support/terms.html
 SUPPORT_LEGAL_URL=https://app.techspecscanner.com/support/legal.html
 SUPPORT_FEEDBACK_URL=https://app.techspecscanner.com/support/feedback.html
 PUBLISHER_NAME=TechSpec Scanner
-PRIVACY_PUBLICATION_DATE=2026-06-05
+PRIVACY_PUBLICATION_DATE=2026-06-11
 GEMINI_API_KEY=your_production_key
 GEMINI_FAST_MODEL=gemini-2.5-flash-lite
 GEMINI_STRONG_MODEL=gemini-2.5-flash
@@ -78,6 +79,8 @@ RATE_LIMIT_WINDOW_MS=60000
 RATE_LIMIT_MAX_REQUESTS=12
 MAX_ANALYZE_BODY_BYTES=14680064
 MAX_IMAGE_BASE64_CHARS=6500000
+FEEDBACK_RETENTION_DAYS=180
+INSTALL_USAGE_RETENTION_DAYS=90
 ```
 
 Start with conservative limits and raise them only after measuring real usage.
