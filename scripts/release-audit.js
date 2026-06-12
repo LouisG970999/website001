@@ -30,6 +30,7 @@ async function run() {
   checkPublicContent();
   checkRetentionPolicy();
   checkExportSafety();
+  checkSupportDiagnostics();
   checkSecrets();
   checkReleaseReadiness();
   if (remoteEnabled) await checkRemoteRelease();
@@ -177,6 +178,25 @@ function checkExportSafety() {
     && /reportChecksCompleted/.test(appText);
   add(jsonReady ? "PASS" : "FAIL", "JSON export safety metadata", jsonReady ? "Structured exports retain AI and human-verification metadata." : "JSON export safety metadata is incomplete.");
   add(reportReady ? "PASS" : "FAIL", "PDF report safety section", reportReady ? "Preview and printable reports include the verification warning section." : "Report safety wording is incomplete.");
+}
+
+function checkSupportDiagnostics() {
+  const appText = readText("public/app.js");
+  const indexText = readText("public/index.html");
+  const diagnosticsReady =
+    /function runDiagnostics\(/.test(appText)
+    && /function recordRecentError\(/.test(appText)
+    && /function buildProblemFeedbackUrl\(/.test(appText)
+    && /function downloadSupportBundle\(/.test(appText)
+    && /id="runDiagnosticsBtn"/.test(indexText)
+    && /id="reportProblemBtn"/.test(indexText)
+    && /id="lastErrorText"/.test(indexText);
+  const safeHandoffReady =
+    /--- Safe diagnostics ---/.test(appText)
+    && /Latest problem:/.test(appText)
+    && !/buildProblemFeedbackUrl[\s\S]{0,1800}getBetaAccessCode\(/.test(appText);
+  add(diagnosticsReady ? "PASS" : "FAIL", "User support diagnostics", diagnosticsReady ? "Users can run checks, review the latest problem, and download a support bundle." : "The user diagnostics flow is incomplete.");
+  add(safeHandoffReady ? "PASS" : "FAIL", "Safe problem-report handoff", safeHandoffReady ? "Problem reports include useful diagnostics without attaching the beta access code." : "The problem-report handoff may expose access credentials or lacks diagnostic context.");
 }
 
 function checkSecrets() {

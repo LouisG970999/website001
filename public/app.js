@@ -10,7 +10,8 @@ const readinessKey = "component-scanner-readiness-v1";
 const installIdKey = "component-scanner-install-id-v1";
 const safetyAckKey = "component-scanner-safety-ack-v1";
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
-const appBuildVersion = "20260612-1";
+const recentErrorKey = "techspec-recent-error-v1";
+const appBuildVersion = "20260612-2";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -628,6 +629,8 @@ const translations = {
     diagnosticsInstallMode: "Install mode",
     diagnosticsServiceWorker: "Offline cache",
     diagnosticsNetwork: "Network",
+    diagnosticsOverall: "Overall status",
+    diagnosticsLastError: "Latest problem",
     diagnosticsPhoneUrl: "iPhone URL",
     diagnosticsInstalled: "Home Screen / standalone",
     diagnosticsBrowser: "Browser tab",
@@ -636,6 +639,14 @@ const translations = {
     diagnosticsSwUnsupported: "Not supported",
     diagnosticsOnline: "Online",
     diagnosticsOffline: "Offline",
+    diagnosticsHealthy: "Ready",
+    diagnosticsAttention: "Needs attention",
+    diagnosticsNoError: "No recent problems",
+    diagnosticsNeverChecked: "Run checks to confirm",
+    runDiagnostics: "Run checks",
+    diagnosticsRunning: "Checking app and server...",
+    diagnosticsComplete: "Diagnostics complete.",
+    reportProblem: "Report a problem",
     copyDiagnostics: "Copy diagnostics",
     copyPhoneUrl: "Copy iPhone URL",
     downloadSupportBundle: "Download support bundle",
@@ -1100,6 +1111,8 @@ const translations = {
     diagnosticsInstallMode: "Installationsmodus",
     diagnosticsServiceWorker: "Offline-Cache",
     diagnosticsNetwork: "Netzwerk",
+    diagnosticsOverall: "Gesamtstatus",
+    diagnosticsLastError: "Letztes Problem",
     diagnosticsPhoneUrl: "iPhone-URL",
     diagnosticsInstalled: "Home-Bildschirm / Standalone",
     diagnosticsBrowser: "Browser-Tab",
@@ -1108,6 +1121,14 @@ const translations = {
     diagnosticsSwUnsupported: "Nicht unterstuetzt",
     diagnosticsOnline: "Online",
     diagnosticsOffline: "Offline",
+    diagnosticsHealthy: "Bereit",
+    diagnosticsAttention: "Pruefung erforderlich",
+    diagnosticsNoError: "Keine aktuellen Probleme",
+    diagnosticsNeverChecked: "Checks zur Bestaetigung starten",
+    runDiagnostics: "Checks starten",
+    diagnosticsRunning: "App und Server werden geprueft...",
+    diagnosticsComplete: "Diagnose abgeschlossen.",
+    reportProblem: "Problem melden",
     copyDiagnostics: "Diagnose kopieren",
     copyPhoneUrl: "iPhone-URL kopieren",
     downloadSupportBundle: "Support-Bundle herunterladen",
@@ -1523,6 +1544,8 @@ translations.fr = {
   diagnosticsInstallMode: "Mode d'installation",
   diagnosticsServiceWorker: "Cache hors ligne",
   diagnosticsNetwork: "Reseau",
+  diagnosticsOverall: "Etat general",
+  diagnosticsLastError: "Dernier probleme",
   diagnosticsPhoneUrl: "URL iPhone",
   diagnosticsInstalled: "Ecran d'accueil / standalone",
   diagnosticsBrowser: "Onglet navigateur",
@@ -1531,6 +1554,14 @@ translations.fr = {
   diagnosticsSwUnsupported: "Non supporte",
   diagnosticsOnline: "En ligne",
   diagnosticsOffline: "Hors ligne",
+  diagnosticsHealthy: "Pret",
+  diagnosticsAttention: "Attention requise",
+  diagnosticsNoError: "Aucun probleme recent",
+  diagnosticsNeverChecked: "Lancer les controles",
+  runDiagnostics: "Lancer les controles",
+  diagnosticsRunning: "Verification de l'app et du serveur...",
+  diagnosticsComplete: "Diagnostic termine.",
+  reportProblem: "Signaler un probleme",
   copyDiagnostics: "Copier diagnostics",
   copyPhoneUrl: "Copier URL iPhone",
   downloadSupportBundle: "Telecharger bundle support",
@@ -1951,6 +1982,8 @@ translations.es = {
   diagnosticsInstallMode: "Modo instalacion",
   diagnosticsServiceWorker: "Cache offline",
   diagnosticsNetwork: "Red",
+  diagnosticsOverall: "Estado general",
+  diagnosticsLastError: "Ultimo problema",
   diagnosticsPhoneUrl: "URL iPhone",
   diagnosticsInstalled: "Pantalla de inicio / standalone",
   diagnosticsBrowser: "Pestana navegador",
@@ -1959,6 +1992,14 @@ translations.es = {
   diagnosticsSwUnsupported: "No soportado",
   diagnosticsOnline: "En linea",
   diagnosticsOffline: "Sin conexion",
+  diagnosticsHealthy: "Listo",
+  diagnosticsAttention: "Necesita atencion",
+  diagnosticsNoError: "Sin problemas recientes",
+  diagnosticsNeverChecked: "Ejecuta las comprobaciones",
+  runDiagnostics: "Ejecutar comprobaciones",
+  diagnosticsRunning: "Comprobando app y servidor...",
+  diagnosticsComplete: "Diagnostico completado.",
+  reportProblem: "Informar de un problema",
   copyDiagnostics: "Copiar diagnosticos",
   copyPhoneUrl: "Copiar URL iPhone",
   downloadSupportBundle: "Descargar bundle soporte",
@@ -2105,7 +2146,11 @@ const elements = {
   installModeText: document.querySelector("#installModeText"),
   serviceWorkerText: document.querySelector("#serviceWorkerText"),
   networkStatusText: document.querySelector("#networkStatusText"),
+  diagnosticsOverallText: document.querySelector("#diagnosticsOverallText"),
+  lastErrorText: document.querySelector("#lastErrorText"),
   phoneUrlText: document.querySelector("#phoneUrlText"),
+  runDiagnosticsBtn: document.querySelector("#runDiagnosticsBtn"),
+  reportProblemBtn: document.querySelector("#reportProblemBtn"),
   copyDiagnosticsBtn: document.querySelector("#copyDiagnosticsBtn"),
   copyPhoneUrlBtn: document.querySelector("#copyPhoneUrlBtn"),
   downloadSupportBundleBtn: document.querySelector("#downloadSupportBundleBtn"),
@@ -2302,7 +2347,13 @@ elements.analyzeBtn.addEventListener("click", async () => {
 
     const payload = await readApiPayload(response);
     if (!response.ok) {
-      throw new Error(apiErrorMessage(payload, response.status));
+      const requestError = new Error(apiErrorMessage(payload, response.status));
+      requestError.techspecContext = {
+        scope: "analysis",
+        code: payload.code || "ANALYSIS_REQUEST_FAILED",
+        status: response.status
+      };
+      throw requestError;
     }
     if (payload.usage) {
       renderUsage(payload.usage);
@@ -2317,7 +2368,10 @@ elements.analyzeBtn.addEventListener("click", async () => {
     saveHistory(payload.result, payload.source, preparedImages[0]?.previewUrl, { ...meta, scanId: latestResult.scanId });
   } catch (error) {
     const message = error instanceof TypeError ? t("errorServerOffline") : error.message || t("analysisFailed");
-    showError(message);
+    showError(message, error.techspecContext || {
+      scope: "analysis",
+      code: error instanceof TypeError ? "NETWORK_ERROR" : error.name || "ANALYSIS_ERROR"
+    });
   } finally {
     setLoading(false);
   }
@@ -2389,6 +2443,10 @@ elements.projectSelect.addEventListener("change", () => {
 });
 
 elements.checkBackendBtn.addEventListener("click", checkBackend);
+elements.runDiagnosticsBtn.addEventListener("click", runDiagnostics);
+elements.reportProblemBtn.addEventListener("click", () => {
+  window.location.href = buildProblemFeedbackUrl();
+});
 elements.copyDiagnosticsBtn.addEventListener("click", copyDiagnostics);
 elements.copyPhoneUrlBtn.addEventListener("click", copyPhoneUrl);
 elements.downloadSupportBundleBtn.addEventListener("click", downloadSupportBundle);
@@ -2404,6 +2462,19 @@ elements.downloadReleaseChecklistBtn.addEventListener("click", () => {
 
 window.addEventListener("online", renderAppDiagnostics);
 window.addEventListener("offline", renderAppDiagnostics);
+window.addEventListener("error", event => {
+  recordRecentError(event.message || "Unexpected app error.", {
+    scope: "runtime",
+    code: event.error?.name || "WINDOW_ERROR"
+  });
+});
+window.addEventListener("unhandledrejection", event => {
+  const reason = event.reason;
+  recordRecentError(reason?.message || "Unexpected background error.", {
+    scope: "background",
+    code: reason?.name || "UNHANDLED_REJECTION"
+  });
+});
 
 elements.copyResultBtn.addEventListener("click", async () => {
   if (!latestResult) return;
@@ -2871,9 +2942,78 @@ function renderAppDiagnostics() {
     elements.networkStatusText.textContent = navigator.onLine ? t("diagnosticsOnline") : t("diagnosticsOffline");
     elements.networkStatusText.dataset.status = navigator.onLine ? "ok" : "blocked";
   }
+  const recentError = getRecentError();
+  if (elements.lastErrorText) {
+    elements.lastErrorText.textContent = recentError
+      ? `${recentError.message} (${formatDiagnosticTime(recentError.createdAt)})`
+      : t("diagnosticsNoError");
+    elements.lastErrorText.dataset.status = recentError ? "blocked" : "ok";
+  }
+  if (elements.diagnosticsOverallText) {
+    const checked = Boolean(latestHealth);
+    const healthy = navigator.onLine && latestHealth?.ok === true;
+    elements.diagnosticsOverallText.textContent = !checked
+      ? t("diagnosticsNeverChecked")
+      : healthy
+        ? t("diagnosticsHealthy")
+        : t("diagnosticsAttention");
+    elements.diagnosticsOverallText.dataset.status = healthy ? "ok" : "blocked";
+  }
   if (elements.phoneUrlText) {
     elements.phoneUrlText.textContent = getScreenshotMode() ? "Hidden for screenshot" : getPreferredLocalAccessUrl() || t("phoneUrlUnavailable");
   }
+}
+
+async function runDiagnostics() {
+  if (elements.runDiagnosticsBtn) elements.runDiagnosticsBtn.disabled = true;
+  if (elements.diagnosticsStatus) elements.diagnosticsStatus.textContent = t("diagnosticsRunning");
+  try {
+    await checkBackend();
+    renderAppDiagnostics();
+    if (elements.diagnosticsStatus) elements.diagnosticsStatus.textContent = t("diagnosticsComplete");
+  } finally {
+    if (elements.runDiagnosticsBtn) elements.runDiagnosticsBtn.disabled = false;
+  }
+}
+
+function formatDiagnosticTime(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? t("unknown") : date.toLocaleString();
+}
+
+function getRecentError() {
+  try {
+    const value = JSON.parse(localStorage.getItem(recentErrorKey) || "null");
+    if (!value || typeof value !== "object") return null;
+    const age = Date.now() - new Date(value.createdAt).getTime();
+    if (!Number.isFinite(age) || age > 7 * 24 * 60 * 60 * 1000) {
+      localStorage.removeItem(recentErrorKey);
+      return null;
+    }
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+function recordRecentError(message, context = {}) {
+  const safeContext = {
+    scope: String(context.scope || "app").slice(0, 60),
+    code: String(context.code || "").slice(0, 80),
+    status: Number(context.status || 0) || null
+  };
+  const entry = {
+    createdAt: new Date().toISOString(),
+    message: String(message || t("analysisFailed")).slice(0, 500),
+    ...safeContext
+  };
+  try {
+    localStorage.setItem(recentErrorKey, JSON.stringify(entry));
+  } catch {
+    // Diagnostics are best effort and must never block the app.
+  }
+  renderAppDiagnostics();
+  return entry;
 }
 
 function isStandaloneMode() {
@@ -3051,6 +3191,7 @@ function preflightCheckLabel(id, fallback = "") {
 
 function buildDiagnosticsText() {
   const phoneUrl = getPreferredLocalAccessUrl();
+  const recentError = getRecentError();
   const lines = [
     "TechSpec Scanner diagnostics",
     `Version: ${appBuildVersion}`,
@@ -3064,12 +3205,38 @@ function buildDiagnosticsText() {
     `Install ID: ${getInstallId()}`,
     `Backend: ${elements.backendStatus?.textContent || ""}`,
     `Usage: ${elements.usageStatus?.textContent || ""}`,
-    `User agent: ${navigator.userAgent}`
+    `User agent: ${navigator.userAgent}`,
+    `Latest problem: ${recentError ? `${recentError.message} [${recentError.code || "no-code"}] at ${recentError.createdAt}` : "none"}`
   ];
   return lines.join("\n");
 }
 
+function buildProblemFeedbackUrl() {
+  const recentError = getRecentError();
+  const params = new URLSearchParams({
+    category: "bug",
+    page: "app diagnostics",
+    message: [
+      "What happened?",
+      "",
+      "--- Safe diagnostics ---",
+      `App version: ${appBuildVersion}`,
+      `Install mode: ${isStandaloneMode() ? "standalone" : "browser"}`,
+      `Network: ${navigator.onLine ? "online" : "offline"}`,
+      `Service worker: ${getServiceWorkerStatus()}`,
+      `Backend reachable: ${latestHealth?.ok === true ? "yes" : "no or not checked"}`,
+      `Server version: ${latestHealth?.serverVersion || "unknown"}`,
+      `Latest problem: ${recentError?.message || "none recorded"}`,
+      `Error code: ${recentError?.code || "none"}`,
+      `Error status: ${recentError?.status || "none"}`,
+      `Error time: ${recentError?.createdAt || "none"}`
+    ].join("\n")
+  });
+  return `${resolvePublicUrl("/support/feedback.html")}?${params.toString()}`;
+}
+
 function downloadSupportBundle() {
+  const recentError = getRecentError();
   const payload = {
     app: "TechSpec Scanner",
     type: "support-bundle",
@@ -3084,7 +3251,8 @@ function downloadSupportBundle() {
       currentUrl: window.location.href,
       preferredLocalAccessUrl: getPreferredLocalAccessUrl() || null,
       installId: getInstallId(),
-      userAgent: navigator.userAgent
+      userAgent: navigator.userAgent,
+      latestProblem: recentError
     },
     backend: latestHealth ? {
       ok: Boolean(latestHealth.ok),
@@ -5706,7 +5874,8 @@ function setLoading(isLoading) {
   }
 }
 
-function showError(message) {
+function showError(message, diagnosticContext = null) {
+  if (diagnosticContext) recordRecentError(message, diagnosticContext);
   const errorBoxVisible = elements.errorBox && elements.errorBox.offsetParent !== null;
   const target = errorBoxVisible ? elements.errorBox : elements.toastBox || elements.errorBox;
   target.textContent = message;

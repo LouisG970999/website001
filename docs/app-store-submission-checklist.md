@@ -101,6 +101,7 @@ Prepare:
 - [x] Beta app description.
 - [x] What to test instructions.
 - [x] Support/feedback email.
+- [x] In-app diagnostics can check connectivity, show the latest problem, and prepare a credential-free support report.
 - [x] Review notes explaining backend/Gemini/API-key architecture.
 - [ ] Demo access instructions or beta access code if still required.
 - [x] Privacy URL and support URL prepared.

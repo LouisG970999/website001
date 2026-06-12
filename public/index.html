@@ -12,7 +12,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/icons/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
-    <link rel="stylesheet" href="/styles.css?v=20260612-1">
+    <link rel="stylesheet" href="/styles.css?v=20260612-2">
   </head>
   <body>
     <div id="appSplash" class="app-splash" aria-label="TechSpec Scanner loading">
@@ -686,11 +686,21 @@
                     <dd id="networkStatusText">-</dd>
                   </div>
                   <div>
+                    <dt data-i18n="diagnosticsOverall">Overall status</dt>
+                    <dd id="diagnosticsOverallText">-</dd>
+                  </div>
+                  <div>
+                    <dt data-i18n="diagnosticsLastError">Latest problem</dt>
+                    <dd id="lastErrorText">-</dd>
+                  </div>
+                  <div>
                     <dt data-i18n="diagnosticsPhoneUrl">iPhone URL</dt>
                     <dd id="phoneUrlText">-</dd>
                   </div>
                 </dl>
                 <div class="settings-link-actions">
+                  <button id="runDiagnosticsBtn" class="primary-btn compact" type="button" data-i18n="runDiagnostics">Run checks</button>
+                  <button id="reportProblemBtn" class="secondary-btn" type="button" data-i18n="reportProblem">Report a problem</button>
                   <button id="copyDiagnosticsBtn" class="secondary-btn" type="button" data-i18n="copyDiagnostics">Copy diagnostics</button>
                   <button id="copyPhoneUrlBtn" class="secondary-btn" type="button" data-i18n="copyPhoneUrl">Copy iPhone URL</button>
                   <button id="downloadSupportBundleBtn" class="secondary-btn" type="button" data-i18n="downloadSupportBundle">Download support bundle</button>
@@ -900,6 +910,6 @@
       </div>
     </div>
 
-    <script src="/app.js?v=20260612-1"></script>
+    <script src="/app.js?v=20260612-2"></script>
   </body>
 </html>

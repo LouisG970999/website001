@@ -21,6 +21,8 @@ AI results are suggestions. Verify results against physical measurements, markin
 
 Confirm that PDF, copied/shared text, and JSON exports preserve the AI disclaimer, verification status, and completed verification checks.
 
+If a scan fails, open Settings, run App diagnostics, and use Report a problem. Confirm that the feedback form includes app/server context but does not include the beta access code or any API key.
+
 ## Support Contact
 
 `support@techspecscanner.com`
