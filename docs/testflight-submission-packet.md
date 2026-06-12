@@ -19,6 +19,8 @@ TechSpec Scanner is an AI-assisted tool for documenting and identifying mechanic
 
 AI results are suggestions. Verify results against physical measurements, markings, manufacturer documentation, and engineering judgment.
 
+Confirm that PDF, copied/shared text, and JSON exports preserve the AI disclaimer, verification status, and completed verification checks.
+
 ## Support Contact
 
 `support@techspecscanner.com`

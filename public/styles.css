@@ -2121,6 +2121,15 @@ body.screenshot-mode #backendStatus {
   border-color: #b8cdf9;
 }
 
+.report .report-safety {
+  border: 2px solid #d58a1f;
+  background: #fff4df;
+}
+
+.report .report-safety h2 {
+  color: #8a4b05;
+}
+
 .report h2 {
   margin: 0 0 8px;
   font-size: 13px;

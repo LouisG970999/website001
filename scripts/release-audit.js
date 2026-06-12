@@ -29,6 +29,7 @@ async function run() {
   checkBuildVersions();
   checkPublicContent();
   checkRetentionPolicy();
+  checkExportSafety();
   checkSecrets();
   checkReleaseReadiness();
   if (remoteEnabled) await checkRemoteRelease();
@@ -160,6 +161,22 @@ function checkRetentionPolicy() {
     && /90 days of inactivity/i.test(choicesText);
   add(implementationReady ? "PASS" : "FAIL", "Retention implementation", implementationReady ? "Feedback and inactive installation expiry are implemented." : "Retention implementation is incomplete.");
   add(publicCopyReady ? "PASS" : "FAIL", "Retention privacy copy", publicCopyReady ? "Public privacy pages state the configured retention periods." : "Public privacy pages do not match the configured retention periods.");
+}
+
+function checkExportSafety() {
+  const appText = readText("public/app.js");
+  const jsonReady =
+    /function buildResultExportPayload\(/.test(appText)
+    && /safety:\s*buildExportSafetyMetadata\(scan\)/.test(appText)
+    && /humanVerificationRequired:\s*true/.test(appText)
+    && /notForSoleSafetyCriticalUse:\s*true/.test(appText);
+  const reportReady =
+    /function reportSafetySection\(/.test(appText)
+    && (appText.match(/\$\{reportSafetySection\(scan\)\}/g) || []).length >= 2
+    && /reportSafetyTitle/.test(appText)
+    && /reportChecksCompleted/.test(appText);
+  add(jsonReady ? "PASS" : "FAIL", "JSON export safety metadata", jsonReady ? "Structured exports retain AI and human-verification metadata." : "JSON export safety metadata is incomplete.");
+  add(reportReady ? "PASS" : "FAIL", "PDF report safety section", reportReady ? "Preview and printable reports include the verification warning section." : "Report safety wording is incomplete.");
 }
 
 function checkSecrets() {

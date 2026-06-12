@@ -1,9 +1,9 @@
-const CACHE_NAME = "techspec-scanner-v85";
+const CACHE_NAME = "techspec-scanner-v86";
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=20260611-1",
-  "/app.js?v=20260611-1",
+  "/styles.css?v=20260612-1",
+  "/app.js?v=20260612-1",
   "/manifest.webmanifest",
   "/support/",
   "/support/admin-feedback.html",

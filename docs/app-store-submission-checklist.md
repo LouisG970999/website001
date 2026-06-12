@@ -55,7 +55,7 @@ This positioning should stay consistent across:
 
 - [x] AI acknowledgement appears before first use.
 - [x] Results include confidence/uncertainty and missing evidence.
-- [ ] Result exports keep AI/verification wording.
+- [x] PDF, copied/shared text, and JSON exports retain AI and human-verification wording.
 - [x] Terms/disclaimer say users must verify with measurements, markings, documentation, and professional judgment.
 - [x] The app is not marketed for safety-critical decisions as a sole source.
 
