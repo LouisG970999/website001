@@ -10,7 +10,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20260612-2";
+const SERVER_VERSION = "20260613-1";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -1166,6 +1166,12 @@ function getPreflightSnapshot(req) {
       message: support.legalUrlConfigured ? "Legal notice URL is configured." : "Legal notice URL still points to a local path."
     },
     {
+      id: "notices-url",
+      ok: support.noticesUrlConfigured,
+      severity: "warning",
+      message: support.noticesUrlConfigured ? "Third-party notices URL is configured." : "Third-party notices URL is not configured."
+    },
+    {
       id: "feedback-url",
       ok: support.feedbackUrlConfigured,
       severity: "warning",
@@ -1181,7 +1187,7 @@ function getPreflightSnapshot(req) {
       id: "support-pages",
       ok: support.pagesAvailable,
       severity: "critical",
-      message: support.pagesAvailable ? "Support, beta guide, privacy, privacy choices, terms, legal, and feedback pages are available." : "A required support/beta/legal/feedback page is missing."
+      message: support.pagesAvailable ? "Support, beta guide, privacy, privacy choices, terms, legal, notices, and feedback pages are available." : "A required support/beta/legal/notices/feedback page is missing."
     },
     {
       id: "beta-access",
@@ -1257,6 +1263,7 @@ function readSupportConfigSnapshot() {
   const privacyChoicesPath = path.join(publicDir, "support", "privacy-choices.html");
   const termsPath = path.join(publicDir, "support", "terms.html");
   const legalPath = path.join(publicDir, "support", "legal.html");
+  const noticesPath = path.join(publicDir, "support", "notices.html");
   const feedbackPath = path.join(publicDir, "support", "feedback.html");
   const config = readSupportConfigValues();
   const supportEmail = config.supportEmail;
@@ -1265,6 +1272,7 @@ function readSupportConfigSnapshot() {
   const privacyChoicesUrl = config.privacyChoicesUrl;
   const termsUrl = config.termsUrl;
   const legalUrl = config.legalUrl;
+  const noticesUrl = config.noticesUrl;
   const feedbackUrl = config.feedbackUrl;
   const betaGuideUrl = config.betaGuideUrl;
   const resolvedSupportWebsite = resolveConfiguredUrl(supportWebsite, publicBaseUrl);
@@ -1272,6 +1280,7 @@ function readSupportConfigSnapshot() {
   const resolvedPrivacyChoicesUrl = resolveConfiguredUrl(privacyChoicesUrl, publicBaseUrl);
   const resolvedTermsUrl = resolveConfiguredUrl(termsUrl, publicBaseUrl);
   const resolvedLegalUrl = resolveConfiguredUrl(legalUrl, publicBaseUrl);
+  const resolvedNoticesUrl = resolveConfiguredUrl(noticesUrl, publicBaseUrl);
   const resolvedFeedbackUrl = resolveConfiguredUrl(feedbackUrl, publicBaseUrl);
   const resolvedBetaGuideUrl = resolveConfiguredUrl(betaGuideUrl, publicBaseUrl);
   const publicationDate = config.publicationDate;
@@ -1284,9 +1293,10 @@ function readSupportConfigSnapshot() {
     privacyChoicesUrlConfigured: Boolean(resolvedPrivacyChoicesUrl),
     termsUrlConfigured: Boolean(resolvedTermsUrl),
     legalUrlConfigured: Boolean(resolvedLegalUrl),
+    noticesUrlConfigured: Boolean(resolvedNoticesUrl),
     feedbackUrlConfigured: Boolean(resolvedFeedbackUrl),
     privacyPublished: Boolean(publicationDate && !/^draft$/i.test(publicationDate)),
-    pagesAvailable: fs.existsSync(supportIndexPath) && fs.existsSync(betaPath) && fs.existsSync(privacyPath) && fs.existsSync(privacyChoicesPath) && fs.existsSync(termsPath) && fs.existsSync(legalPath) && fs.existsSync(feedbackPath),
+    pagesAvailable: fs.existsSync(supportIndexPath) && fs.existsSync(betaPath) && fs.existsSync(privacyPath) && fs.existsSync(privacyChoicesPath) && fs.existsSync(termsPath) && fs.existsSync(legalPath) && fs.existsSync(noticesPath) && fs.existsSync(feedbackPath),
     resolvedUrls: {
       supportWebsite: resolvedSupportWebsite || null,
       betaGuideUrl: resolvedBetaGuideUrl || null,
@@ -1294,6 +1304,7 @@ function readSupportConfigSnapshot() {
       privacyChoicesUrl: resolvedPrivacyChoicesUrl || null,
       termsUrl: resolvedTermsUrl || null,
       legalUrl: resolvedLegalUrl || null,
+      noticesUrl: resolvedNoticesUrl || null,
       feedbackUrl: resolvedFeedbackUrl || null
     },
     placeholders: {
@@ -1304,6 +1315,7 @@ function readSupportConfigSnapshot() {
       privacyChoicesUrl: !resolvedPrivacyChoicesUrl,
       termsUrl: !resolvedTermsUrl,
       legalUrl: !resolvedLegalUrl,
+      noticesUrl: !resolvedNoticesUrl,
       feedbackUrl: !resolvedFeedbackUrl,
       publicationDate: !publicationDate || /^draft$/i.test(publicationDate)
     }
@@ -1413,8 +1425,9 @@ function readSupportConfigValues() {
     privacyChoicesUrl: "https://techspec-scanner-beta.onrender.com/support/privacy-choices.html",
     termsUrl: "https://techspec-scanner-beta.onrender.com/support/terms.html",
     legalUrl: "https://techspec-scanner-beta.onrender.com/support/legal.html",
+    noticesUrl: "https://techspec-scanner-beta.onrender.com/support/notices.html",
     feedbackUrl: "https://techspec-scanner-beta.onrender.com/support/feedback.html",
-    publicationDate: "2026-06-11"
+    publicationDate: "2026-06-13"
   };
   const values = {};
   for (const key of Object.keys(fallback)) {
@@ -1430,6 +1443,7 @@ function readSupportConfigValues() {
     privacyChoicesUrl: process.env.SUPPORT_PRIVACY_CHOICES_URL || process.env.PRIVACY_CHOICES_URL,
     termsUrl: process.env.SUPPORT_TERMS_URL || process.env.TERMS_OF_USE_URL,
     legalUrl: process.env.SUPPORT_LEGAL_URL || process.env.LEGAL_NOTICE_URL,
+    noticesUrl: process.env.SUPPORT_NOTICES_URL,
     feedbackUrl: process.env.SUPPORT_FEEDBACK_URL,
     publicationDate: process.env.PRIVACY_PUBLICATION_DATE || process.env.SUPPORT_PUBLICATION_DATE
   };
@@ -1437,7 +1451,7 @@ function readSupportConfigValues() {
     if (String(value || "").trim()) values[key] = String(value).trim();
   }
 
-  for (const key of ["supportWebsite", "betaGuideUrl", "privacyUrl", "privacyChoicesUrl", "termsUrl", "legalUrl", "feedbackUrl"]) {
+  for (const key of ["supportWebsite", "betaGuideUrl", "privacyUrl", "privacyChoicesUrl", "termsUrl", "legalUrl", "noticesUrl", "feedbackUrl"]) {
     values[key] = resolveConfiguredUrl(values[key], publicBaseUrl) || values[key];
   }
 

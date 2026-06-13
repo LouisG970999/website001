@@ -26,7 +26,8 @@
     "privacy": "https://techspec-scanner-beta.onrender.com/support/privacy.html",
     "privacyChoices": "https://techspec-scanner-beta.onrender.com/support/privacy-choices.html",
     "terms": "https://techspec-scanner-beta.onrender.com/support/terms.html",
-    "legal": "https://techspec-scanner-beta.onrender.com/support/legal.html"
+    "legal": "https://techspec-scanner-beta.onrender.com/support/legal.html",
+    "notices": "https://techspec-scanner-beta.onrender.com/support/notices.html"
   },
   "ios": {
     "cameraUsageDescription": "TechSpec Scanner uses the camera to photograph mechanical components that you choose to analyze.",

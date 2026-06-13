@@ -72,6 +72,7 @@ SUPPORT_PRIVACY_URL=
 SUPPORT_PRIVACY_CHOICES_URL=
 SUPPORT_TERMS_URL=
 SUPPORT_LEGAL_URL=
+SUPPORT_NOTICES_URL=
 SUPPORT_FEEDBACK_URL=
 PUBLISHER_NAME=
 PRIVACY_PUBLICATION_DATE=
@@ -115,7 +116,7 @@ Update `public/support/support-config.js` before publishing:
 
 Before App Store submission, confirm the final legal publisher name and replace the current Render beta URL with the final public domain.
 
-Hosted deployments can override support metadata without code edits by setting `PUBLIC_BASE_URL`, `SUPPORT_EMAIL`, `SUPPORT_WEBSITE`, `SUPPORT_BETA_GUIDE_URL`, `SUPPORT_PRIVACY_URL`, `SUPPORT_PRIVACY_CHOICES_URL`, `SUPPORT_TERMS_URL`, `SUPPORT_LEGAL_URL`, `SUPPORT_FEEDBACK_URL`, `PUBLISHER_NAME`, and `PRIVACY_PUBLICATION_DATE` in the backend environment.
+Hosted deployments can override support metadata without code edits by setting `PUBLIC_BASE_URL`, `SUPPORT_EMAIL`, `SUPPORT_WEBSITE`, `SUPPORT_BETA_GUIDE_URL`, `SUPPORT_PRIVACY_URL`, `SUPPORT_PRIVACY_CHOICES_URL`, `SUPPORT_TERMS_URL`, `SUPPORT_LEGAL_URL`, `SUPPORT_NOTICES_URL`, `SUPPORT_FEEDBACK_URL`, `PUBLISHER_NAME`, and `PRIVACY_PUBLICATION_DATE` in the backend environment.
 
 Commercial app assets should stay all rights reserved. If school or project documentation needs a Creative Commons notice, use `CC BY-NC-ND 4.0` only on that separate documentation, not on the app, source code, logo, brand, website design, or App Store material.
 

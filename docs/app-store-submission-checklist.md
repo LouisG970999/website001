@@ -67,7 +67,8 @@ This positioning should stay consistent across:
 - [x] Creative Commons is not used as the app/source-code/logo license.
 - [ ] Any separate school, demonstration, or project documentation that uses Creative Commons states: `CC BY-NC-ND 4.0 Attribution-NonCommercial-NoDerivatives 4.0 International`.
 - [ ] CC BY-NC-ND or other NonCommercial/NoDerivatives third-party material is not included in the commercial app UI, source code, logo, editable assets, screenshots, or paid marketing material without separate permission.
-- [ ] Third-party services, images, fonts, datasets, libraries, and examples are listed in the legal notice before public release.
+- [x] Current third-party services and bundled Capacitor libraries are listed in the legal notice and notices page.
+- [ ] Re-check the final archive for any added images, fonts, datasets, libraries, SDKs, or examples before release.
 
 ## Likely App Privacy Answers
 

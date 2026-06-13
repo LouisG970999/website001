@@ -32,6 +32,7 @@ async function run() {
   checkExportSafety();
   checkSupportDiagnostics();
   checkNativePrivacyManifest();
+  checkThirdPartyNotices();
   checkSecrets();
   checkReleaseReadiness();
   if (remoteEnabled) await checkRemoteRelease();
@@ -50,10 +51,12 @@ function checkRequiredFiles() {
     "public/support/privacy-choices.html",
     "public/support/terms.html",
     "public/support/legal.html",
+    "public/support/notices.html",
     "docs/app-store-listing-draft.md",
     "docs/app-store-privacy-worksheet.md",
     "docs/ios-packaging-handoff.md",
     "docs/ios-privacy-manifest-handoff.md",
+    "docs/third-party-inventory.md",
     "docs/testflight-submission-packet.md",
     "native/package.json",
     "native/capacitor.config.json",
@@ -228,6 +231,30 @@ function checkNativePrivacyManifest() {
     && JSON.stringify(manifestTypes) === JSON.stringify(declaredTypes);
   add(trackingDisabled ? "PASS" : "FAIL", "Native privacy tracking declaration", trackingDisabled ? "Native privacy files consistently declare no tracking or tracking domains." : "Native privacy tracking declarations are inconsistent.");
   add(typesReady ? "PASS" : "FAIL", "Native collected-data declaration", typesReady ? "Native privacy manifest covers anonymous usage and optional support data." : "Native privacy data types do not match the approved declaration.");
+}
+
+function checkThirdPartyNotices() {
+  const noticesText = readText("public/support/notices.html");
+  const legalText = readText("public/support/legal.html");
+  const nativePackage = readJson("native/package.json");
+  const dependencies = Object.keys(nativePackage.dependencies || {});
+  const capacitorCovered =
+    dependencies.includes("@capacitor/core")
+    && dependencies.includes("@capacitor/ios")
+    && noticesText.includes("@capacitor/core")
+    && noticesText.includes("@capacitor/ios")
+    && noticesText.includes("MIT License")
+    && noticesText.includes("Copyright (c) 2017-present Drifty Co.");
+  const servicesCovered =
+    /Google Gemini/i.test(noticesText)
+    && /Render/i.test(noticesText)
+    && /n8n/i.test(noticesText)
+    && /Apple platform/i.test(noticesText);
+  const linkedFromLegal =
+    /href="\/support\/notices\.html"/.test(legalText)
+    && /Third-Party Notices/.test(legalText);
+  add(capacitorCovered ? "PASS" : "FAIL", "Bundled software notices", capacitorCovered ? "Capacitor packages and the official MIT notice are disclosed." : "Bundled Capacitor software is missing from the notices.");
+  add(servicesCovered && linkedFromLegal ? "PASS" : "FAIL", "Third-party service inventory", servicesCovered && linkedFromLegal ? "Current service providers are listed and linked from the legal notice." : "Third-party service notices are incomplete or inaccessible.");
 }
 
 function checkSecrets() {

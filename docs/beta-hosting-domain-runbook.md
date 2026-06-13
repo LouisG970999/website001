@@ -82,6 +82,7 @@ SUPPORT_BETA_GUIDE_URL=https://app.techspecscanner.com/support/beta.html
 SUPPORT_PRIVACY_URL=https://app.techspecscanner.com/support/privacy.html
 SUPPORT_TERMS_URL=https://app.techspecscanner.com/support/terms.html
 SUPPORT_LEGAL_URL=https://app.techspecscanner.com/support/legal.html
+SUPPORT_NOTICES_URL=https://app.techspecscanner.com/support/notices.html
 SUPPORT_FEEDBACK_URL=https://app.techspecscanner.com/support/feedback.html
 PUBLISHER_NAME=TechSpec Scanner
 PRIVACY_PUBLICATION_DATE=2026-06-11
@@ -133,6 +134,7 @@ window.TechSpecSupport = {
   privacyUrl: "https://app.techspecscanner.com/support/privacy.html",
   termsUrl: "https://app.techspecscanner.com/support/terms.html",
   legalUrl: "https://app.techspecscanner.com/support/legal.html",
+  noticesUrl: "https://app.techspecscanner.com/support/notices.html",
   feedbackUrl: "https://app.techspecscanner.com/support/feedback.html",
   publicationDate: "2026-05-29"
 };

@@ -61,6 +61,7 @@ SUPPORT_PRIVACY_URL=https://app.techspecscanner.com/support/privacy.html
 SUPPORT_PRIVACY_CHOICES_URL=https://app.techspecscanner.com/support/privacy-choices.html
 SUPPORT_TERMS_URL=https://app.techspecscanner.com/support/terms.html
 SUPPORT_LEGAL_URL=https://app.techspecscanner.com/support/legal.html
+SUPPORT_NOTICES_URL=https://app.techspecscanner.com/support/notices.html
 SUPPORT_FEEDBACK_URL=https://app.techspecscanner.com/support/feedback.html
 PUBLISHER_NAME=TechSpec Scanner
 PRIVACY_PUBLICATION_DATE=2026-06-11

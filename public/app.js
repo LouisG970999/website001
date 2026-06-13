@@ -11,7 +11,7 @@ const installIdKey = "component-scanner-install-id-v1";
 const safetyAckKey = "component-scanner-safety-ack-v1";
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20260612-2";
+const appBuildVersion = "20260613-1";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -3448,6 +3448,7 @@ function buildProductionEnvTemplate() {
     `SUPPORT_PRIVACY_CHOICES_URL=${publicBaseUrl}/support/privacy-choices.html`,
     `SUPPORT_TERMS_URL=${publicBaseUrl}/support/terms.html`,
     `SUPPORT_LEGAL_URL=${publicBaseUrl}/support/legal.html`,
+    `SUPPORT_NOTICES_URL=${publicBaseUrl}/support/notices.html`,
     `SUPPORT_FEEDBACK_URL=${publicBaseUrl}/support/feedback.html`,
     "PUBLISHER_NAME=TechSpec Scanner",
     "PRIVACY_PUBLICATION_DATE=2026-06-07",
@@ -3488,6 +3489,7 @@ function buildSupportConfigTemplate() {
     `  privacyChoicesUrl: "${publicBaseUrl}/support/privacy-choices.html",`,
     `  termsUrl: "${publicBaseUrl}/support/terms.html",`,
     `  legalUrl: "${publicBaseUrl}/support/legal.html",`,
+    `  noticesUrl: "${publicBaseUrl}/support/notices.html",`,
     `  feedbackUrl: "${publicBaseUrl}/support/feedback.html",`,
     `  publicationDate: "${today}"`,
     "};"

@@ -27,6 +27,8 @@ services:
         sync: false
       - key: SUPPORT_LEGAL_URL
         sync: false
+      - key: SUPPORT_NOTICES_URL
+        sync: false
       - key: SUPPORT_FEEDBACK_URL
         sync: false
       - key: PUBLISHER_NAME

@@ -8,6 +8,7 @@ window.TechSpecSupport = {
   privacyChoicesUrl: "https://techspec-scanner-beta.onrender.com/support/privacy-choices.html",
   termsUrl: "https://techspec-scanner-beta.onrender.com/support/terms.html",
   legalUrl: "https://techspec-scanner-beta.onrender.com/support/legal.html",
+  noticesUrl: "https://techspec-scanner-beta.onrender.com/support/notices.html",
   feedbackUrl: "https://techspec-scanner-beta.onrender.com/support/feedback.html",
-  publicationDate: "2026-06-11"
+  publicationDate: "2026-06-13"
 };
