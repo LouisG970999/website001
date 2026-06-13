@@ -30,6 +30,7 @@ Apple may reject apps that provide too little lasting value beyond a website. Th
 - AI acknowledgement and verification wording.
 - App Store listing and TestFlight drafts.
 - Release preflight endpoint at `/api/preflight`.
+- Generated native privacy manifest and declaration handoff.
 
 ## Native Scaffold Now Included
 
@@ -48,12 +49,13 @@ This packages local frontend assets while routing API calls to the hosted HTTPS 
 2. Sign in with the Apple ID enrolled in the Apple Developer Program.
 3. Create the native iOS project and bundle identifier.
 4. Add the 1024 px App Store icon and generated iOS icon assets.
-5. Set camera and photo-library permission descriptions.
-6. Configure signing, team, version, and build number.
-7. Test on a physical iPhone.
-8. Archive the app in Xcode.
-9. Upload the archive to App Store Connect.
-10. Distribute the first build through TestFlight.
+5. Add `PrivacyInfo.xcprivacy` to the App target and review Xcode's privacy report.
+6. Set camera and photo-library permission descriptions.
+7. Configure signing, team, version, and build number.
+8. Test on a physical iPhone.
+9. Archive the app in Xcode.
+10. Upload the archive to App Store Connect.
+11. Distribute the first build through TestFlight.
 
 ## Proposed App Identity
 

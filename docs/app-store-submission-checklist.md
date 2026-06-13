@@ -40,6 +40,8 @@ This positioning should stay consistent across:
 - [ ] Screenshots show the real app experience.
 - [x] App and release copy do not imply certified safety, repair, or purchasing decisions.
 - [ ] Privacy labels match final behavior, including Google Gemini processing.
+- [x] Native privacy manifest template and machine-readable declaration are prepared.
+- [ ] Xcode privacy report is reviewed against the final archive and App Store Connect answers.
 - [ ] Any paid plan, subscription, or scan pack is fully functional and visible if included.
 
 ### Privacy and consent

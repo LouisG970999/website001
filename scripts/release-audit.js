@@ -31,6 +31,7 @@ async function run() {
   checkRetentionPolicy();
   checkExportSafety();
   checkSupportDiagnostics();
+  checkNativePrivacyManifest();
   checkSecrets();
   checkReleaseReadiness();
   if (remoteEnabled) await checkRemoteRelease();
@@ -52,10 +53,14 @@ function checkRequiredFiles() {
     "docs/app-store-listing-draft.md",
     "docs/app-store-privacy-worksheet.md",
     "docs/ios-packaging-handoff.md",
+    "docs/ios-privacy-manifest-handoff.md",
     "docs/testflight-submission-packet.md",
     "native/package.json",
     "native/capacitor.config.json",
+    "native/privacy-declaration.json",
+    "native/PrivacyInfo.xcprivacy",
     "native/scripts/prepare-web-assets.js",
+    "native/scripts/generate-privacy-manifest.js",
     "native/scripts/native-audit.js",
     "native/ios-info.plist.fragment.xml",
     "native/MAC_HANDOFF.md",
@@ -197,6 +202,32 @@ function checkSupportDiagnostics() {
     && !/buildProblemFeedbackUrl[\s\S]{0,1800}getBetaAccessCode\(/.test(appText);
   add(diagnosticsReady ? "PASS" : "FAIL", "User support diagnostics", diagnosticsReady ? "Users can run checks, review the latest problem, and download a support bundle." : "The user diagnostics flow is incomplete.");
   add(safeHandoffReady ? "PASS" : "FAIL", "Safe problem-report handoff", safeHandoffReady ? "Problem reports include useful diagnostics without attaching the beta access code." : "The problem-report handoff may expose access credentials or lacks diagnostic context.");
+}
+
+function checkNativePrivacyManifest() {
+  const declaration = readJson("native/privacy-declaration.json");
+  const manifestText = readText("native/PrivacyInfo.xcprivacy");
+  const declaredTypes = (declaration.collectedDataTypes || []).map(entry => entry.type).sort();
+  const manifestTypes = Array.from(
+    manifestText.matchAll(/<key>NSPrivacyCollectedDataType<\/key>\s*<string>([^<]+)<\/string>/g),
+    match => match[1]
+  ).sort();
+  const expectedTypes = [
+    "NSPrivacyCollectedDataTypeCustomerSupport",
+    "NSPrivacyCollectedDataTypeDeviceID",
+    "NSPrivacyCollectedDataTypeEmailAddress",
+    "NSPrivacyCollectedDataTypeProductInteraction"
+  ].sort();
+  const trackingDisabled =
+    declaration.tracking === false
+    && Array.isArray(declaration.trackingDomains)
+    && declaration.trackingDomains.length === 0
+    && /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(manifestText);
+  const typesReady =
+    JSON.stringify(declaredTypes) === JSON.stringify(expectedTypes)
+    && JSON.stringify(manifestTypes) === JSON.stringify(declaredTypes);
+  add(trackingDisabled ? "PASS" : "FAIL", "Native privacy tracking declaration", trackingDisabled ? "Native privacy files consistently declare no tracking or tracking domains." : "Native privacy tracking declarations are inconsistent.");
+  add(typesReady ? "PASS" : "FAIL", "Native collected-data declaration", typesReady ? "Native privacy manifest covers anonymous usage and optional support data." : "Native privacy data types do not match the approved declaration.");
 }
 
 function checkSecrets() {

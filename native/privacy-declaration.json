@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "tracking": false,
+  "trackingDomains": [],
+  "accessedApiTypes": [],
+  "collectedDataTypes": [
+    {
+      "type": "NSPrivacyCollectedDataTypeDeviceID",
+      "linked": false,
+      "tracking": false,
+      "purposes": [
+        "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+      ],
+      "note": "Random installation ID used for service limits and abuse prevention; removed after 90 days of inactivity."
+    },
+    {
+      "type": "NSPrivacyCollectedDataTypeProductInteraction",
+      "linked": false,
+      "tracking": false,
+      "purposes": [
+        "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+      ],
+      "note": "Scan counters and model/source usage needed to operate limits and control service capacity."
+    },
+    {
+      "type": "NSPrivacyCollectedDataTypeEmailAddress",
+      "linked": true,
+      "tracking": false,
+      "purposes": [
+        "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+      ],
+      "note": "Optional email entered by a tester when requesting support or sending beta feedback."
+    },
+    {
+      "type": "NSPrivacyCollectedDataTypeCustomerSupport",
+      "linked": true,
+      "tracking": false,
+      "purposes": [
+        "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+      ],
+      "note": "Optional feedback message and diagnostic context retained for up to 180 days."
+    }
+  ],
+  "reviewNotes": [
+    "The submitted build has no advertising SDK and does not perform cross-app or cross-site tracking.",
+    "Component photos and scan context are transmitted only after the user starts analysis. The TechSpec Scanner backend processes them in memory and does not retain a permanent photo library.",
+    "Re-check Google Gemini, hosting logs, optional feedback automation, and every native dependency before submission.",
+    "After generating the Xcode project, review Xcode's privacy report and add required-reason API declarations if the final native dependencies require them."
+  ]
+}

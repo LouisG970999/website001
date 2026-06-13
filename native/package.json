@@ -4,7 +4,8 @@
   "private": true,
   "description": "Native iOS packaging workspace for TechSpec Scanner.",
   "scripts": {
-    "prepare:web": "node scripts/prepare-web-assets.js",
+    "prepare:web": "node scripts/prepare-web-assets.js && node scripts/generate-privacy-manifest.js",
+    "privacy": "node scripts/generate-privacy-manifest.js",
     "audit": "node scripts/native-audit.js",
     "ios:add": "npm run prepare:web && npx cap add ios",
     "ios:sync": "npm run prepare:web && npx cap sync ios",

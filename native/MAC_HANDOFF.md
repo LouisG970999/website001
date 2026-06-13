@@ -34,6 +34,8 @@ npm run ios:add
 
 Add the permission keys from `ios-info.plist.fragment.xml` to `ios/App/App/Info.plist`.
 
+Add `PrivacyInfo.xcprivacy` to the Xcode `App` target and confirm its target membership. Follow `../docs/ios-privacy-manifest-handoff.md`, then review Xcode's generated privacy report before archiving.
+
 Open the project:
 
 ```bash
@@ -72,3 +74,4 @@ NATIVE_ALLOWED_ORIGINS=capacitor://localhost,http://localhost
 - Run the root and native audits.
 - Test camera capture, photo selection, exports, navigation, legal links, offline handling, and backend wake-up delays.
 - Complete the physical-device and accessibility matrix in the release documentation.
+- Confirm the Xcode privacy report, `PrivacyInfo.xcprivacy`, App Store Connect answers, and public privacy policy agree.

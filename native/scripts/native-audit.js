@@ -8,6 +8,13 @@ const config = readJson(path.join(nativeRoot, "capacitor.config.json"));
 const packageJson = readJson(path.join(nativeRoot, "package.json"));
 const serverText = fs.readFileSync(path.join(repositoryRoot, "server.js"), "utf8");
 const outputDirectory = path.join(nativeRoot, "www");
+const privacyDeclaration = readJson(path.join(nativeRoot, "privacy-declaration.json"));
+const privacyManifest = fs.readFileSync(path.join(nativeRoot, "PrivacyInfo.xcprivacy"), "utf8");
+const declaredPrivacyTypes = privacyDeclaration.collectedDataTypes.map(entry => entry.type).sort();
+const manifestPrivacyTypes = Array.from(
+  privacyManifest.matchAll(/<key>NSPrivacyCollectedDataType<\/key>\s*<string>([^<]+)<\/string>/g),
+  match => match[1]
+).sort();
 const failures = [];
 
 check(config.appId === metadata.app.bundleIdentifier, "Capacitor appId matches release metadata.");
@@ -17,6 +24,16 @@ check(packageJson.private === true, "Native package is private.");
 check(/^https:\/\//i.test(metadata.urls.publicBaseUrl), "Native backend URL uses HTTPS.");
 check(serverText.includes("capacitor://localhost"), "Backend allows the standard Capacitor iOS origin.");
 check(serverText.includes('req.method === "OPTIONS"'), "Backend handles native CORS preflight requests.");
+check(privacyDeclaration.tracking === false, "Native privacy declaration disables tracking.");
+check(Array.isArray(privacyDeclaration.trackingDomains) && privacyDeclaration.trackingDomains.length === 0, "Native privacy declaration has no tracking domains.");
+check(/<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(privacyManifest), "PrivacyInfo.xcprivacy declares no tracking.");
+check(JSON.stringify(declaredPrivacyTypes) === JSON.stringify(manifestPrivacyTypes), "Generated privacy manifest matches the machine-readable declaration.");
+check(privacyManifest.includes("NSPrivacyCollectedDataTypeDeviceID"), "Privacy manifest declares the anonymous installation identifier.");
+check(privacyManifest.includes("NSPrivacyCollectedDataTypeProductInteraction"), "Privacy manifest declares scan usage interaction data.");
+check(privacyManifest.includes("NSPrivacyCollectedDataTypeEmailAddress"), "Privacy manifest declares optional support email.");
+check(privacyManifest.includes("NSPrivacyCollectedDataTypeCustomerSupport"), "Privacy manifest declares optional support feedback.");
+check(!privacyManifest.includes("NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising"), "Privacy manifest declares no third-party advertising purpose.");
+check(/<key>NSPrivacyAccessedAPITypes<\/key>\s*<array>\s*<\/array>/.test(privacyManifest), "App source currently declares no required-reason API use.");
 
 if (fs.existsSync(outputDirectory)) {
   const indexHtml = fs.readFileSync(path.join(outputDirectory, "index.html"), "utf8");

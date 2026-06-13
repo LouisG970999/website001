@@ -6,6 +6,7 @@ This worksheet is an engineering aid, not legal advice. Answer App Store Connect
 
 ## Current Build Summary
 
+- A generated `PrivacyInfo.xcprivacy` template and machine-readable declaration are maintained in `native/`.
 - No TechSpec Scanner user account.
 - No advertising SDK.
 - No cross-app or cross-site tracking.
@@ -147,3 +148,5 @@ Replace the Render beta URLs with the final domain before the public App Store r
 - Does the privacy policy describe every affirmative answer above?
 
 Any change to accounts, payments, analytics, advertising, cloud sync, image retention, or support tooling requires another privacy review.
+
+The native privacy manifest does not replace App Store Connect privacy answers. On the Mac, compare both with Xcode's privacy report for the exact archived build.
