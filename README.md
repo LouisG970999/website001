@@ -97,7 +97,10 @@ The app generates an anonymous install ID in local browser storage and sends it 
 Draft publishing and deployment materials live in `docs/`:
 
 - `docs/privacy-policy-draft.md`
+- `docs/release-roadmap.md`
+- `docs/beta-freeze-checklist.md`
 - `docs/app-store-listing-draft.md`
+- `docs/app-store-connect-setup.md`
 - `docs/app-store-submission-checklist.md`
 - `docs/production-deployment-plan.md`
 - `docs/deployment-runbook.md`
@@ -146,6 +149,12 @@ Run the publication audit before a release commit:
 
 ```text
 npm run release:audit
+```
+
+Run the strict publication audit before App Store/TestFlight handoff. Strict mode fails on warnings too, so it is intentionally harder to pass:
+
+```text
+npm run release:audit:strict
 ```
 
 After deployment, verify the hosted beta and every public support/legal URL:

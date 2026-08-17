@@ -34,6 +34,7 @@ async function run() {
   checkNativePrivacyManifest();
   checkThirdPartyNotices();
   checkSecrets();
+  checkReleasePlanning();
   checkReleaseReadiness();
   if (remoteEnabled) await checkRemoteRelease();
 }
@@ -52,6 +53,9 @@ function checkRequiredFiles() {
     "public/support/terms.html",
     "public/support/legal.html",
     "public/support/notices.html",
+    "docs/release-roadmap.md",
+    "docs/beta-freeze-checklist.md",
+    "docs/app-store-connect-setup.md",
     "docs/app-store-listing-draft.md",
     "docs/app-store-privacy-worksheet.md",
     "docs/ios-packaging-handoff.md",
@@ -271,6 +275,41 @@ function checkSecrets() {
     if (patterns.some(pattern => pattern.test(text))) hits.push(path.relative(root, file).replace(/\\/g, "/"));
   }
   add(hits.length ? "FAIL" : "PASS", "Frontend secret scan", hits.length ? `Potential secret in: ${hits.join(", ")}` : `${publicFiles.length} frontend files checked.`);
+}
+
+function checkReleasePlanning() {
+  const planning = metadata.releasePlanning || {};
+  const roadmapText = readText("docs/release-roadmap.md");
+  const freezeText = readText("docs/beta-freeze-checklist.md");
+  const appStoreConnectText = readText("docs/app-store-connect-setup.md");
+  const freezeReady =
+    planning.currentMilestone === "private-beta-freeze"
+    && planning.featureFreezeStarted === true
+    && /^\d{4}-\d{2}-\d{2}$/.test(planning.featureFreezeDate || "")
+    && Array.isArray(planning.allowedDuringFreeze)
+    && planning.allowedDuringFreeze.length >= 4
+    && Array.isArray(planning.deferredUntilAfterTestFlight)
+    && planning.deferredUntilAfterTestFlight.includes("accounts and paid plans");
+  const roadmapReady =
+    /Phase 1: Freeze The Beta/.test(roadmapText)
+    && /Phase 2: App Store Connect Setup/.test(roadmapText)
+    && /Phase 3: Native iOS Build/.test(roadmapText)
+    && /Phase 4: TestFlight/.test(roadmapText)
+    && /Phase 5: App Store Submission/.test(roadmapText);
+  const freezeChecklistReady =
+    /Allowed During Freeze/.test(freezeText)
+    && /Not Allowed Unless It Fixes A Release Blocker/.test(freezeText)
+    && /Tester Feedback Triage/.test(freezeText)
+    && /Exit Criteria/.test(freezeText);
+  const appStoreSetupReady =
+    /Bundle ID: `com\.techspecscanner\.app`/.test(appStoreConnectText)
+    && /App Privacy/.test(appStoreConnectText)
+    && /TestFlight Information/.test(appStoreConnectText)
+    && /Stop Conditions/.test(appStoreConnectText);
+  add(freezeReady ? "PASS" : "FAIL", "Beta freeze metadata", freezeReady ? `Current milestone: ${planning.currentMilestone}; next: ${planning.nextMilestone}.` : "Release planning metadata is incomplete.");
+  add(roadmapReady ? "PASS" : "FAIL", "Chronological release roadmap", roadmapReady ? "Roadmap covers freeze, App Store Connect, native build, TestFlight, and App Store submission." : "Release roadmap is missing one or more publication phases.");
+  add(freezeChecklistReady ? "PASS" : "FAIL", "Beta freeze checklist", freezeChecklistReady ? "Freeze rules, feedback triage, and exit criteria are documented." : "Beta freeze checklist is incomplete.");
+  add(appStoreSetupReady ? "PASS" : "FAIL", "App Store Connect setup guide", appStoreSetupReady ? "App Store Connect fields, privacy work, TestFlight info, and stop conditions are documented." : "App Store Connect setup guide is incomplete.");
 }
 
 function checkReleaseReadiness() {

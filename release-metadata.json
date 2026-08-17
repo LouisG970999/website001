@@ -1,6 +1,25 @@
 {
   "schemaVersion": 1,
   "releaseChannel": "private-beta",
+  "releasePlanning": {
+    "currentMilestone": "private-beta-freeze",
+    "nextMilestone": "testflight-build",
+    "featureFreezeStarted": true,
+    "featureFreezeDate": "2026-08-17",
+    "allowedDuringFreeze": [
+      "bug fixes",
+      "privacy, legal, and App Store documentation",
+      "stability improvements",
+      "accessibility and mobile layout fixes",
+      "release automation and audit checks"
+    ],
+    "deferredUntilAfterTestFlight": [
+      "new major feature areas",
+      "accounts and paid plans",
+      "cloud sync",
+      "large navigation redesigns"
+    ]
+  },
   "app": {
     "name": "TechSpec Scanner",
     "subtitle": "Identify Mechanical Parts",

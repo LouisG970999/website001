@@ -1,12 +1,14 @@
 # TechSpec Scanner iOS Packaging Handoff
 
-Last updated: 2026-06-07
+Last updated: 2026-08-17
 
 This document describes the shortest responsible route from the hosted TechSpec Scanner beta to a TestFlight build. The web app and backend can continue to be developed on Windows. Creating, signing, and uploading the final iOS build requires macOS with Xcode.
 
 ## Recommended Route
 
 Use a small native iOS container with Capacitor after the beta experience is stable. The native project should load packaged frontend assets and call the hosted HTTPS backend. Do not submit a container that only opens the public website in a browser view.
+
+The project is now in private-beta freeze. Until the first TestFlight build is uploaded, keep changes focused on bugs, stability, privacy/legal material, accessibility, and App Store preparation.
 
 The iOS version should preserve native-value features:
 

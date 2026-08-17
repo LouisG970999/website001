@@ -1,6 +1,6 @@
 # TechSpec Scanner TestFlight Submission Packet
 
-Last updated: 2026-06-08
+Last updated: 2026-08-17
 
 Use this text when the first native iOS build is uploaded to App Store Connect. Re-check the build number, URLs, access code, and contact details immediately before submission.
 
@@ -34,6 +34,7 @@ If a scan fails, open Settings, run App diagnostics, and use Report a problem. C
 - Data choices: https://techspec-scanner-beta.onrender.com/support/privacy-choices.html
 - Terms: https://techspec-scanner-beta.onrender.com/support/terms.html
 - Legal: https://techspec-scanner-beta.onrender.com/support/legal.html
+- Third-party notices: https://techspec-scanner-beta.onrender.com/support/notices.html
 
 Replace these Render beta URLs with the final domain when it is available.
 

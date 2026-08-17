@@ -1,0 +1,107 @@
+# TechSpec Scanner App Store Connect Setup
+
+Last updated: 2026-08-17
+
+This guide is for the Apple-side setup before the first TestFlight upload.
+
+## Before Starting
+
+Confirm:
+
+- Apple Developer Program membership is active.
+- You know whether the publisher is an individual, school project, or company.
+- The bundle identifier is final.
+- The support email is active: `support@techspecscanner.com`.
+- The public URLs are reachable over HTTPS.
+
+## App Record
+
+Create a new app in App Store Connect with:
+
+- Platform: iOS
+- Name: TechSpec Scanner
+- Primary language: English
+- Bundle ID: `com.techspecscanner.app`
+- SKU: `techspec-scanner-ios`
+- User Access: Full Access, unless a team requires a narrower setting
+
+Do not create multiple app records while experimenting. The bundle ID and app record should stay stable.
+
+## App Information
+
+Use:
+
+- Subtitle: Identify Mechanical Parts
+- Primary category: Productivity
+- Secondary category: Utilities
+- Content rights: TechSpec Scanner owns or has rights to the included app, logo, screenshots, website copy, and sample media.
+
+If any school documentation is licensed separately under Creative Commons, keep that outside the commercial app package and App Store screenshots.
+
+## Pricing And Availability
+
+Recommended first TestFlight position:
+
+- Public App Store release: not submitted yet.
+- TestFlight: free beta testing only.
+- Paid plans: do not configure for the first beta build.
+
+Decide pricing only after scan volume and Gemini costs are measured.
+
+## App Privacy
+
+Use `docs/app-store-privacy-worksheet.md` and the final Xcode privacy report.
+
+Likely current position:
+
+- Tracking: No.
+- Data is used for app functionality, security/cost control, support, and product improvement.
+- Photos and context are user-selected and processed only when the user starts analysis.
+- Optional feedback email is linked to the user only if the tester enters it.
+- No contacts, location, microphone, advertising ID, or third-party ads.
+
+Do not complete App Store privacy answers from memory. Re-check them against the final native archive.
+
+## TestFlight Information
+
+Use `docs/testflight-submission-packet.md`.
+
+Include:
+
+- Beta app description.
+- What to test.
+- Support email.
+- Review notes explaining Gemini backend architecture.
+- Beta access instructions if the access code remains enabled.
+
+## Review Access
+
+If `BETA_ACCESS_CODE` remains enabled for the native TestFlight build, provide Apple with:
+
+- The beta access code in the private review information field.
+- A short note that no account is required.
+- Clear steps: launch app, enter beta code, scan a sample component or use a non-confidential photo.
+
+Never put the beta access code in public screenshots, public app description, or website copy.
+
+## Screenshots
+
+Use `docs/app-store-screenshot-plan.md`.
+
+Do not upload screenshots until:
+
+- The native build is created.
+- Production mode is active.
+- Developer tools are hidden.
+- Text does not truncate on iPhone-sized screens.
+- No confidential image, beta code, API key, install ID, or admin screen is visible.
+
+## Stop Conditions
+
+Pause App Store Connect setup if:
+
+- The legal publisher identity is still unclear.
+- The app has no final support/privacy URLs.
+- The native build has not been tested on a physical iPhone.
+- App privacy answers cannot be justified from the actual build.
+- Any included asset has unclear commercial rights.

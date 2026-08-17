@@ -4,6 +4,8 @@
 
 Move TechSpec Scanner from a laptop-hosted local test app to a production setup that can be used from anywhere, protects the Gemini API key, controls costs, and is suitable for App Store review.
 
+Current release phase: private-beta freeze. The next milestone is a TestFlight-capable native iOS build, not another broad feature expansion.
+
 ## Target Architecture
 
 ```text

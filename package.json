@@ -10,6 +10,7 @@
     "native:privacy": "node native/scripts/generate-privacy-manifest.js",
     "native:audit": "node native/scripts/native-audit.js",
     "release:audit": "node scripts/release-audit.js",
+    "release:audit:strict": "node scripts/release-audit.js --strict",
     "release:audit:remote": "node scripts/release-audit.js --remote"
   },
   "engines": {

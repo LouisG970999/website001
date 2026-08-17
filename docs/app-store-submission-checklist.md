@@ -1,6 +1,6 @@
 # TechSpec Scanner App Store Submission Checklist
 
-Last updated: 2026-06-08
+Last updated: 2026-08-17
 
 This checklist is a practical release-preparation aid, not legal advice. Re-check Apple documentation and final business/legal details before submitting.
 
@@ -11,6 +11,13 @@ This checklist is a practical release-preparation aid, not legal advice. Re-chec
 - App Store Connect app privacy reference: https://developer.apple.com/help/app-store-connect/reference/app-information/app-privacy
 - TestFlight overview: https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/
 - TestFlight test information: https://developer.apple.com/help/app-store-connect/test-a-beta-version/provide-test-information
+
+## Current Release Phase
+
+- [x] Private beta freeze is active.
+- [x] New feature ideas are deferred unless they fix a release blocker.
+- [x] Chronological roadmap exists in `docs/release-roadmap.md`.
+- [x] App Store Connect setup guide exists in `docs/app-store-connect-setup.md`.
 
 ## Current Product Position
 
