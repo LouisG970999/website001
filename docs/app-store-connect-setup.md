@@ -18,6 +18,8 @@ Confirm:
 
 - Apple Developer Program membership is active.
 - You know whether the publisher is an individual, school project, or company.
+- You have read `docs/apple-developer-enrollment.md`.
+- You have read `docs/publisher-identity-decision.md`.
 - The bundle identifier is final.
 - The support email is active: `support@techspecscanner.com`.
 - The public URLs are reachable over HTTPS.
@@ -115,6 +117,7 @@ Do not upload screenshots until:
 Pause App Store Connect setup if:
 
 - The legal publisher identity is still unclear.
+- The Apple Developer enrollment type is still undecided.
 - The app has no final support/privacy URLs.
 - The native build has not been tested on a physical iPhone.
 - App privacy answers cannot be justified from the actual build.

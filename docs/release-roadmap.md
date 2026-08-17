@@ -45,6 +45,7 @@ Goal: create the Apple-side records needed for TestFlight.
 Required:
 
 - Apple Developer Program membership.
+- Publisher identity decision: individual or organization.
 - App Store Connect app record.
 - Bundle ID `com.techspecscanner.app`, unless deliberately changed before creating the record.
 - Support URL.

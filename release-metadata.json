@@ -37,7 +37,17 @@
   },
   "publisher": {
     "displayName": "TechSpec Scanner",
-    "legalNameConfirmed": false
+    "legalNameConfirmed": false,
+    "enrollmentType": "undecided",
+    "sellerNameConfirmed": false
+  },
+  "appleDeveloperProgram": {
+    "membershipConfirmed": false,
+    "enrollmentType": "undecided",
+    "annualFeeUsd": 99,
+    "requiresTwoFactorAuthentication": true,
+    "organizationRequiresDunsNumber": true,
+    "organizationRequiresPublicWebsite": true
   },
   "contact": {
     "supportEmail": "support@techspecscanner.com"

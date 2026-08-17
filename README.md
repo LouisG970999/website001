@@ -100,6 +100,8 @@ Draft publishing and deployment materials live in `docs/`:
 - `docs/release-roadmap.md`
 - `docs/beta-freeze-checklist.md`
 - `docs/app-store-listing-draft.md`
+- `docs/apple-developer-enrollment.md`
+- `docs/publisher-identity-decision.md`
 - `docs/app-store-connect-setup.md`
 - `docs/app-store-connect-field-packet.md`
 - `docs/app-store-submission-checklist.md`

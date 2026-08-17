@@ -35,6 +35,7 @@ async function run() {
   checkThirdPartyNotices();
   checkSecrets();
   checkReleasePlanning();
+  checkDeveloperEnrollmentPlanning();
   checkReleaseReadiness();
   if (remoteEnabled) await checkRemoteRelease();
 }
@@ -55,6 +56,8 @@ function checkRequiredFiles() {
     "public/support/notices.html",
     "docs/release-roadmap.md",
     "docs/beta-freeze-checklist.md",
+    "docs/apple-developer-enrollment.md",
+    "docs/publisher-identity-decision.md",
     "docs/app-store-connect-setup.md",
     "docs/app-store-connect-field-packet.md",
     "docs/app-store-listing-draft.md",
@@ -319,6 +322,32 @@ function checkReleasePlanning() {
   add(freezeChecklistReady ? "PASS" : "FAIL", "Beta freeze checklist", freezeChecklistReady ? "Freeze rules, feedback triage, and exit criteria are documented." : "Beta freeze checklist is incomplete.");
   add(appStoreSetupReady ? "PASS" : "FAIL", "App Store Connect setup guide", appStoreSetupReady ? "App Store Connect fields, privacy work, TestFlight info, and stop conditions are documented." : "App Store Connect setup guide is incomplete.");
   add(fieldPacketReady ? "PASS" : "FAIL", "App Store Connect field packet", fieldPacketReady ? "Copy-paste app record, review note, TestFlight, and privacy-prep fields are documented." : "App Store Connect field packet is incomplete.");
+}
+
+function checkDeveloperEnrollmentPlanning() {
+  const enrollmentText = readText("docs/apple-developer-enrollment.md");
+  const publisherText = readText("docs/publisher-identity-decision.md");
+  const developer = metadata.appleDeveloperProgram || {};
+  const publisher = metadata.publisher || {};
+  const enrollmentGuideReady =
+    /Individual Enrollment/.test(enrollmentText)
+    && /Organization Enrollment/.test(enrollmentText)
+    && /D-U-N-S Number/.test(enrollmentText)
+    && /99 USD/.test(enrollmentText)
+    && /two-factor authentication/i.test(enrollmentText);
+  const publisherGuideReady =
+    /Personal First Release/.test(publisherText)
+    && /Organization First Release/.test(publisherText)
+    && /App Store seller name/.test(publisherText)
+    && /CC BY-NC-ND 4\.0/.test(publisherText);
+  const metadataReady =
+    Object.prototype.hasOwnProperty.call(developer, "membershipConfirmed")
+    && Object.prototype.hasOwnProperty.call(developer, "enrollmentType")
+    && Object.prototype.hasOwnProperty.call(publisher, "sellerNameConfirmed")
+    && Object.prototype.hasOwnProperty.call(publisher, "enrollmentType");
+  add(enrollmentGuideReady ? "PASS" : "FAIL", "Apple Developer enrollment guide", enrollmentGuideReady ? "Individual and organization enrollment requirements are documented." : "Apple Developer enrollment guide is incomplete.");
+  add(publisherGuideReady ? "PASS" : "FAIL", "Publisher identity decision guide", publisherGuideReady ? "Publisher/seller-name choices and commercial rights guardrails are documented." : "Publisher identity guide is incomplete.");
+  add(metadataReady ? "PASS" : "FAIL", "Developer enrollment metadata", metadataReady ? `membership=${developer.membershipConfirmed}; type=${developer.enrollmentType}; sellerConfirmed=${publisher.sellerNameConfirmed}` : "Developer/publisher metadata is incomplete.");
 }
 
 function checkReleaseReadiness() {

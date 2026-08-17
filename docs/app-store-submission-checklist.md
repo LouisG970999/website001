@@ -19,6 +19,8 @@ This checklist is a practical release-preparation aid, not legal advice. Re-chec
 - [x] Chronological roadmap exists in `docs/release-roadmap.md`.
 - [x] App Store Connect setup guide exists in `docs/app-store-connect-setup.md`.
 - [x] App Store Connect field packet exists in `docs/app-store-connect-field-packet.md`.
+- [x] Apple Developer enrollment guide exists in `docs/apple-developer-enrollment.md`.
+- [x] Publisher identity decision guide exists in `docs/publisher-identity-decision.md`.
 
 ## Current Product Position
 
@@ -138,6 +140,7 @@ The app sends user-selected mechanical component photos and context to a backend
 ## Pre-Submission Blockers
 
 - [ ] Final legal publisher name.
+- [ ] Apple Developer enrollment type chosen: individual or organization.
 - [x] Support email configured as `support@techspecscanner.com`.
 - [ ] Final public domain.
 - [ ] Final privacy policy, terms, and legal notice reviewed.
