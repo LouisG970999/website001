@@ -4,6 +4,14 @@ Last updated: 2026-08-17
 
 This guide is for the Apple-side setup before the first TestFlight upload.
 
+Official Apple references checked on 2026-08-17:
+
+- Add a new app: https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app
+- App information reference: https://developer.apple.com/help/app-store-connect/reference/app-information/app-information
+- Manage app privacy: https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy
+
+Use `docs/app-store-connect-field-packet.md` for the actual values to copy into App Store Connect.
+
 ## Before Starting
 
 Confirm:
@@ -27,6 +35,8 @@ Create a new app in App Store Connect with:
 
 Do not create multiple app records while experimenting. The bundle ID and app record should stay stable.
 
+Apple requires this app record before a build can be uploaded. The Account Holder must also have accepted the latest Apple agreement before creating the app.
+
 ## App Information
 
 Use:
@@ -35,8 +45,12 @@ Use:
 - Primary category: Productivity
 - Secondary category: Utilities
 - Content rights: TechSpec Scanner owns or has rights to the included app, logo, screenshots, website copy, and sample media.
+- Privacy Policy URL: `https://techspec-scanner-beta.onrender.com/support/privacy.html`
+- User Privacy Choices URL: `https://techspec-scanner-beta.onrender.com/support/privacy-choices.html`
 
 If any school documentation is licensed separately under Creative Commons, keep that outside the commercial app package and App Store screenshots.
+
+The bundle ID must match the final Xcode project. The SKU cannot be changed after app creation, and the bundle ID cannot be changed after a build is uploaded.
 
 ## Pricing And Availability
 

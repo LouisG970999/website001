@@ -30,6 +30,9 @@
     "bundleIdentifier": "com.techspecscanner.app",
     "primaryCategory": "Productivity",
     "secondaryCategory": "Utilities",
+    "primaryLanguage": "English",
+    "sku": "techspec-scanner-ios",
+    "testFlightPricePosition": "Free beta testing only; no paid plans in first TestFlight build.",
     "copyright": "Copyright 2026 TechSpec Scanner. All rights reserved."
   },
   "publisher": {

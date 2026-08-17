@@ -56,6 +56,7 @@ function checkRequiredFiles() {
     "docs/release-roadmap.md",
     "docs/beta-freeze-checklist.md",
     "docs/app-store-connect-setup.md",
+    "docs/app-store-connect-field-packet.md",
     "docs/app-store-listing-draft.md",
     "docs/app-store-privacy-worksheet.md",
     "docs/ios-packaging-handoff.md",
@@ -282,6 +283,7 @@ function checkReleasePlanning() {
   const roadmapText = readText("docs/release-roadmap.md");
   const freezeText = readText("docs/beta-freeze-checklist.md");
   const appStoreConnectText = readText("docs/app-store-connect-setup.md");
+  const fieldPacketText = readText("docs/app-store-connect-field-packet.md");
   const freezeReady =
     planning.currentMilestone === "private-beta-freeze"
     && planning.featureFreezeStarted === true
@@ -306,10 +308,17 @@ function checkReleasePlanning() {
     && /App Privacy/.test(appStoreConnectText)
     && /TestFlight Information/.test(appStoreConnectText)
     && /Stop Conditions/.test(appStoreConnectText);
+  const fieldPacketReady =
+    /Platform\s*\|\s*iOS/.test(fieldPacketText)
+    && /Bundle ID\s*\|\s*`com\.techspecscanner\.app`/.test(fieldPacketText)
+    && /Privacy Policy URL\s*\|\s*`https:\/\/techspec-scanner-beta\.onrender\.com\/support\/privacy\.html`/.test(fieldPacketText)
+    && /App Review Notes/.test(fieldPacketText)
+    && /Privacy Data Types To Prepare/.test(fieldPacketText);
   add(freezeReady ? "PASS" : "FAIL", "Beta freeze metadata", freezeReady ? `Current milestone: ${planning.currentMilestone}; next: ${planning.nextMilestone}.` : "Release planning metadata is incomplete.");
   add(roadmapReady ? "PASS" : "FAIL", "Chronological release roadmap", roadmapReady ? "Roadmap covers freeze, App Store Connect, native build, TestFlight, and App Store submission." : "Release roadmap is missing one or more publication phases.");
   add(freezeChecklistReady ? "PASS" : "FAIL", "Beta freeze checklist", freezeChecklistReady ? "Freeze rules, feedback triage, and exit criteria are documented." : "Beta freeze checklist is incomplete.");
   add(appStoreSetupReady ? "PASS" : "FAIL", "App Store Connect setup guide", appStoreSetupReady ? "App Store Connect fields, privacy work, TestFlight info, and stop conditions are documented." : "App Store Connect setup guide is incomplete.");
+  add(fieldPacketReady ? "PASS" : "FAIL", "App Store Connect field packet", fieldPacketReady ? "Copy-paste app record, review note, TestFlight, and privacy-prep fields are documented." : "App Store Connect field packet is incomplete.");
 }
 
 function checkReleaseReadiness() {

@@ -18,6 +18,7 @@ This checklist is a practical release-preparation aid, not legal advice. Re-chec
 - [x] New feature ideas are deferred unless they fix a release blocker.
 - [x] Chronological roadmap exists in `docs/release-roadmap.md`.
 - [x] App Store Connect setup guide exists in `docs/app-store-connect-setup.md`.
+- [x] App Store Connect field packet exists in `docs/app-store-connect-field-packet.md`.
 
 ## Current Product Position
 

@@ -1,6 +1,6 @@
 # TechSpec Scanner App Store Privacy Worksheet
 
-Last updated: 2026-06-11
+Last updated: 2026-08-17
 
 This worksheet is an engineering aid, not legal advice. Answer App Store Connect from the behavior of the exact submitted build and re-check Apple's current definitions before submission.
 
@@ -20,6 +20,8 @@ This worksheet is an engineering aid, not legal advice. Answer App Store Connect
 - Uploaded scan images are not stored as a permanent photo library by the TechSpec Scanner backend.
 
 ## Likely App Store Connect Disclosures
+
+App Store Connect asks whether the app or third-party partners collect data. For the current TechSpec Scanner build, the conservative answer is expected to be yes because user-selected photos/context are processed through the backend and Google Gemini, and the backend uses usage counters and an anonymous installation ID.
 
 ### User Content
 
@@ -133,6 +135,7 @@ Each third party's current terms, retention behavior, and data-processing settin
 - Privacy choices: `https://techspec-scanner-beta.onrender.com/support/privacy-choices.html`
 - Terms: `https://techspec-scanner-beta.onrender.com/support/terms.html`
 - Legal: `https://techspec-scanner-beta.onrender.com/support/legal.html`
+- Third-party notices: `https://techspec-scanner-beta.onrender.com/support/notices.html`
 - Contact: `support@techspecscanner.com`
 
 Replace the Render beta URLs with the final domain before the public App Store release.
@@ -150,3 +153,18 @@ Replace the Render beta URLs with the final domain before the public App Store r
 Any change to accounts, payments, analytics, advertising, cloud sync, image retention, or support tooling requires another privacy review.
 
 The native privacy manifest does not replace App Store Connect privacy answers. On the Mac, compare both with Xcode's privacy report for the exact archived build.
+
+## App Store Connect Draft Answer Summary
+
+Use this only as a draft checklist. Confirm in App Store Connect against the final archived build.
+
+| Category | Data type | Collected? | Linked? | Tracking? | Main purpose |
+| --- | --- | --- | --- | --- | --- |
+| User Content | Photos or Videos | Yes | Usually no | No | App Functionality |
+| User Content | Other User Content | Yes | Usually no | No | App Functionality |
+| Identifiers | Device ID | Yes | No | No | App Functionality, Fraud Prevention/Security |
+| Usage Data | Product Interaction | Yes | No | No | App Functionality, Product Improvement |
+| Contact Info | Email Address | Optional | Yes if provided | No | Developer Communications, App Functionality |
+| Diagnostics | Crash or performance data | Host-dependent | Usually no | No | App Functionality, Product Improvement |
+
+Do not declare tracking unless advertising, cross-app/site tracking, or tracking identifiers are deliberately added later.

@@ -101,6 +101,7 @@ Draft publishing and deployment materials live in `docs/`:
 - `docs/beta-freeze-checklist.md`
 - `docs/app-store-listing-draft.md`
 - `docs/app-store-connect-setup.md`
+- `docs/app-store-connect-field-packet.md`
 - `docs/app-store-submission-checklist.md`
 - `docs/production-deployment-plan.md`
 - `docs/deployment-runbook.md`

@@ -55,6 +55,8 @@ Required:
 
 Use `docs/app-store-connect-setup.md`.
 
+Copy-paste fields are prepared in `docs/app-store-connect-field-packet.md`.
+
 ## Phase 3: Native iOS Build
 
 Goal: create the first real iPhone build.
