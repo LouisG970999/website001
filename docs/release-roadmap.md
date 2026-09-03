@@ -1,12 +1,12 @@
 # TechSpec Scanner Release Roadmap
 
-Last updated: 2026-08-17
+Last updated: 2026-09-03
 
 This roadmap keeps the project focused on the shortest responsible path from hosted beta to App Store publication.
 
 ## Current Position
 
-TechSpec Scanner is in private beta freeze.
+TechSpec Scanner is in private beta freeze and the Apple Developer enrollment route is selected as individual.
 
 The hosted web beta can continue running for testers, but new product ideas should not be mixed into the first TestFlight build unless they fix a release blocker.
 
@@ -44,8 +44,8 @@ Goal: create the Apple-side records needed for TestFlight.
 
 Required:
 
-- Apple Developer Program membership.
-- Publisher identity decision: individual or organization.
+- Apple Developer Program membership through individual enrollment.
+- Confirmed personal seller name in App Store Connect.
 - App Store Connect app record.
 - Bundle ID `com.techspecscanner.app`, unless deliberately changed before creating the record.
 - Support URL.

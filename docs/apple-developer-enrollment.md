@@ -1,10 +1,10 @@
 # TechSpec Scanner Apple Developer Enrollment
 
-Last updated: 2026-08-17
+Last updated: 2026-09-03
 
 This document tracks the Apple Developer Program enrollment decision before TestFlight.
 
-Official Apple source checked on 2026-08-17:
+Official Apple source checked on 2026-09-03:
 
 - Apple Developer Program enrollment: https://developer.apple.com/programs/enroll/
 
@@ -24,8 +24,8 @@ Do not create the App Store Connect app record until the desired seller identity
 | Item | Status |
 | --- | --- |
 | Apple Developer membership | Not confirmed |
-| Enrollment type | Undecided |
-| Seller name | Not confirmed |
+| Enrollment type | Individual selected |
+| Seller name | Not confirmed; expected to be your personal legal name |
 | App Store Connect app record | Not created |
 | Bundle ID | Planned: `com.techspecscanner.app` |
 
@@ -86,15 +86,16 @@ Apple lists the Apple Developer Program at 99 USD per membership year. Prices ma
 
 ## Recommendation For TechSpec Scanner
 
-If the priority is a quick TestFlight with a small private beta, individual enrollment is the fastest path.
+Individual enrollment is selected for the first TestFlight path because speed is the priority.
 
-If the priority is a public commercial launch under the TechSpec Scanner brand, organization enrollment is cleaner, but only if the legal entity and website are ready.
+Organization enrollment can still be considered later if the priority becomes a public commercial launch under a company seller name, but only if the legal entity and website are ready.
 
 Do not choose organization enrollment only for the nicer display name unless the legal organization actually exists and can pass Apple's checks.
 
 ## Decision Checklist
 
-- [ ] Decide whether the first public seller name may be your personal legal name.
+- [x] Choose individual enrollment for the first TestFlight path.
+- [ ] Confirm that the first public seller name may be your personal legal name.
 - [ ] Decide whether a legal organization will own TechSpec Scanner before public release.
 - [ ] Confirm access to the Apple Account that will become Account Holder.
 - [ ] Enable two-factor authentication.
@@ -102,8 +103,27 @@ Do not choose organization enrollment only for the nicer display name unless the
 - [ ] If organization: confirm legal entity name.
 - [ ] If organization: confirm D-U-N-S Number.
 - [ ] If organization: confirm public website and organization-domain email.
-- [ ] Record the chosen enrollment type in `release-metadata.json`.
+- [x] Record the chosen enrollment type in `release-metadata.json`.
 - [ ] Set `appleDeveloperProgram.membershipConfirmed` to `true` only after Apple confirms membership.
+
+## Immediate Next Steps For Individual Enrollment
+
+1. Sign in at https://developer.apple.com/programs/enroll/ with the Apple Account that should own the app.
+2. Confirm two-factor authentication is enabled on that Apple Account.
+3. Choose individual enrollment.
+4. Enter the requested legal name, phone number, and physical address.
+5. Complete identity verification and membership payment if Apple requests it.
+6. Wait for Apple to confirm the membership.
+7. After confirmation, update `release-metadata.json`:
+
+```json
+"appleDeveloperProgram": {
+  "membershipConfirmed": true,
+  "enrollmentType": "individual"
+}
+```
+
+Keep `sellerNameConfirmed` false until you have checked the seller name Apple shows in App Store Connect.
 
 ## Stop Conditions
 

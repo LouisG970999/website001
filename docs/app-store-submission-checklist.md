@@ -1,6 +1,6 @@
 # TechSpec Scanner App Store Submission Checklist
 
-Last updated: 2026-08-17
+Last updated: 2026-09-03
 
 This checklist is a practical release-preparation aid, not legal advice. Re-check Apple documentation and final business/legal details before submitting.
 
@@ -21,6 +21,7 @@ This checklist is a practical release-preparation aid, not legal advice. Re-chec
 - [x] App Store Connect field packet exists in `docs/app-store-connect-field-packet.md`.
 - [x] Apple Developer enrollment guide exists in `docs/apple-developer-enrollment.md`.
 - [x] Publisher identity decision guide exists in `docs/publisher-identity-decision.md`.
+- [x] Individual Apple Developer enrollment route selected for first TestFlight path.
 
 ## Current Product Position
 
@@ -140,7 +141,9 @@ The app sends user-selected mechanical component photos and context to a backend
 ## Pre-Submission Blockers
 
 - [ ] Final legal publisher name.
-- [ ] Apple Developer enrollment type chosen: individual or organization.
+- [x] Apple Developer enrollment type chosen: individual.
+- [ ] Apple Developer individual membership confirmed active.
+- [ ] Personal App Store seller name checked and accepted.
 - [x] Support email configured as `support@techspecscanner.com`.
 - [ ] Final public domain.
 - [ ] Final privacy policy, terms, and legal notice reviewed.

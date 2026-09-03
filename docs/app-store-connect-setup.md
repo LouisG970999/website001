@@ -1,6 +1,6 @@
 # TechSpec Scanner App Store Connect Setup
 
-Last updated: 2026-08-17
+Last updated: 2026-09-03
 
 This guide is for the Apple-side setup before the first TestFlight upload.
 
@@ -17,7 +17,8 @@ Use `docs/app-store-connect-field-packet.md` for the actual values to copy into 
 Confirm:
 
 - Apple Developer Program membership is active.
-- You know whether the publisher is an individual, school project, or company.
+- Individual enrollment is selected for the first TestFlight path.
+- You have confirmed the personal seller name Apple displays is acceptable.
 - You have read `docs/apple-developer-enrollment.md`.
 - You have read `docs/publisher-identity-decision.md`.
 - The bundle identifier is final.
@@ -117,7 +118,8 @@ Do not upload screenshots until:
 Pause App Store Connect setup if:
 
 - The legal publisher identity is still unclear.
-- The Apple Developer enrollment type is still undecided.
+- Individual Apple Developer membership is not active yet.
+- The personal seller name displayed by Apple is not acceptable for the first beta/public path.
 - The app has no final support/privacy URLs.
 - The native build has not been tested on a physical iPhone.
 - App privacy answers cannot be justified from the actual build.

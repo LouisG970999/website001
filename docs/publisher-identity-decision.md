@@ -1,12 +1,12 @@
 # TechSpec Scanner Publisher Identity Decision
 
-Last updated: 2026-08-17
+Last updated: 2026-09-03
 
 This document keeps the App Store seller/publisher decision separate from product design.
 
 ## Current Decision
 
-Status: undecided.
+Status: individual enrollment selected for the first TestFlight path.
 
 The app brand is `TechSpec Scanner`, but the App Store seller name depends on the Apple Developer Program enrollment:
 
@@ -27,7 +27,7 @@ These are not yet final:
 
 - Legal publisher name.
 - App Store seller name.
-- Whether the first public release is personal or company-owned.
+- Whether the first public App Store release remains personal or later moves to a company.
 - Final public domain.
 
 ## Decision Options
@@ -100,9 +100,10 @@ Separate school documentation may use `CC BY-NC-ND 4.0`, but that should stay ou
 
 ## Next Action
 
-Before App Store Connect setup, choose one:
+Before App Store Connect setup:
 
-- `individual`: fastest TestFlight path, personal seller name.
-- `organization`: slower but cleaner company seller name.
+- Complete Apple Developer Program individual enrollment.
+- Confirm the personal seller name shown by Apple is acceptable.
+- Keep using `TechSpec Scanner` as the app brand and product name.
 
-Then update `release-metadata.json` and the App Store Connect packet before creating the app record.
+Then update `release-metadata.json` and create the App Store Connect app record.

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "releaseChannel": "private-beta",
   "releasePlanning": {
-    "currentMilestone": "private-beta-freeze",
-    "nextMilestone": "testflight-build",
+    "currentMilestone": "apple-developer-enrollment",
+    "nextMilestone": "app-store-connect-record",
     "featureFreezeStarted": true,
     "featureFreezeDate": "2026-08-17",
     "allowedDuringFreeze": [
@@ -38,12 +38,12 @@
   "publisher": {
     "displayName": "TechSpec Scanner",
     "legalNameConfirmed": false,
-    "enrollmentType": "undecided",
+    "enrollmentType": "individual",
     "sellerNameConfirmed": false
   },
   "appleDeveloperProgram": {
     "membershipConfirmed": false,
-    "enrollmentType": "undecided",
+    "enrollmentType": "individual",
     "annualFeeUsd": 99,
     "requiresTwoFactorAuthentication": true,
     "organizationRequiresDunsNumber": true,

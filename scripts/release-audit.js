@@ -287,8 +287,16 @@ function checkReleasePlanning() {
   const freezeText = readText("docs/beta-freeze-checklist.md");
   const appStoreConnectText = readText("docs/app-store-connect-setup.md");
   const fieldPacketText = readText("docs/app-store-connect-field-packet.md");
+  const knownMilestones = new Set([
+    "private-beta-freeze",
+    "apple-developer-enrollment",
+    "app-store-connect-record",
+    "native-ios-build",
+    "testflight-build",
+    "app-store-submission"
+  ]);
   const freezeReady =
-    planning.currentMilestone === "private-beta-freeze"
+    knownMilestones.has(planning.currentMilestone)
     && planning.featureFreezeStarted === true
     && /^\d{4}-\d{2}-\d{2}$/.test(planning.featureFreezeDate || "")
     && Array.isArray(planning.allowedDuringFreeze)
@@ -345,9 +353,12 @@ function checkDeveloperEnrollmentPlanning() {
     && Object.prototype.hasOwnProperty.call(developer, "enrollmentType")
     && Object.prototype.hasOwnProperty.call(publisher, "sellerNameConfirmed")
     && Object.prototype.hasOwnProperty.call(publisher, "enrollmentType");
+  const validEnrollmentType = ["individual", "organization", "undecided"].includes(developer.enrollmentType)
+    && publisher.enrollmentType === developer.enrollmentType;
   add(enrollmentGuideReady ? "PASS" : "FAIL", "Apple Developer enrollment guide", enrollmentGuideReady ? "Individual and organization enrollment requirements are documented." : "Apple Developer enrollment guide is incomplete.");
   add(publisherGuideReady ? "PASS" : "FAIL", "Publisher identity decision guide", publisherGuideReady ? "Publisher/seller-name choices and commercial rights guardrails are documented." : "Publisher identity guide is incomplete.");
   add(metadataReady ? "PASS" : "FAIL", "Developer enrollment metadata", metadataReady ? `membership=${developer.membershipConfirmed}; type=${developer.enrollmentType}; sellerConfirmed=${publisher.sellerNameConfirmed}` : "Developer/publisher metadata is incomplete.");
+  add(validEnrollmentType ? "PASS" : "FAIL", "Developer enrollment type consistency", validEnrollmentType ? `Selected type: ${developer.enrollmentType}.` : "Developer and publisher enrollment types do not match.");
 }
 
 function checkReleaseReadiness() {

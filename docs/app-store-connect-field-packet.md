@@ -1,6 +1,6 @@
 # TechSpec Scanner App Store Connect Field Packet
 
-Last updated: 2026-08-17
+Last updated: 2026-09-03
 
 Use this as the copy-paste packet when creating the first App Store Connect app record. Re-check every value before clicking Create or Save.
 
@@ -11,6 +11,8 @@ Official Apple references checked on 2026-08-17:
 - Manage app privacy: https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy
 
 ## New App Dialog
+
+Prerequisite: Apple Developer Program individual membership must be active first. Confirm that the personal seller name displayed by Apple is acceptable before creating the app record.
 
 | Field | Value |
 | --- | --- |
@@ -125,8 +127,8 @@ No current collection:
 
 ## Stop Before Creating The App Record If
 
-- You are unsure whether the Apple Developer account is individual or organization.
-- The displayed developer name would be wrong for a public commercial release.
+- Individual Apple Developer membership is not active yet.
+- The displayed personal seller name would be wrong for the first TestFlight or public release.
 - The bundle ID should still change.
 - You cannot access `support@techspecscanner.com`.
 - The current privacy/support/legal URLs are unreachable.
