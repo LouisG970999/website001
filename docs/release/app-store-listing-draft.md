@@ -61,7 +61,7 @@ Likely 4+ if the app has no social features, unrestricted web browsing, gambling
 
 ## Screenshots To Prepare
 
-Use the sequence and captions in `docs/app-store-screenshot-plan.md`.
+Use the sequence and captions in `docs/release/app-store-screenshot-plan.md`.
 
 ## Review Notes Draft
 

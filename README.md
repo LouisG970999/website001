@@ -1,5 +1,15 @@
 # TechSpec Scanner
 
+## Repository layout
+
+- `server.js`, `public/`: backend and web app (Render runs `npm start`).
+- `native/`: Capacitor iOS packaging (`native/www/` is generated).
+- `scripts/`: release audit, smoke test, Windows start script.
+- `assets/`: brand logo and screenshots.
+- `docs/release/`, `docs/ios/`, `docs/operations/`, `docs/legal/`, `docs/website/`: project documentation.
+- `website/`: company website test version.
+- `CLAUDE.md`: working instructions for Claude.
+
 ## iPhone install
 
 Open the local app URL in Safari, tap Share, then choose Add to Home Screen. The app uses the TechSpec icon and runs in standalone display mode when launched from the home screen.
@@ -49,7 +59,7 @@ http://YOUR_LAPTOP_IP:3000
 You can also start the server from PowerShell with:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\start-server.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\start-server.ps1
 ```
 
 Keep that PowerShell window open while testing.
@@ -96,17 +106,17 @@ The app generates an anonymous install ID in local browser storage and sends it 
 
 Draft publishing and deployment materials live in `docs/`:
 
-- `docs/privacy-policy-draft.md`
-- `docs/release-roadmap.md`
-- `docs/beta-freeze-checklist.md`
-- `docs/app-store-listing-draft.md`
-- `docs/apple-developer-enrollment.md`
-- `docs/publisher-identity-decision.md`
-- `docs/app-store-connect-setup.md`
-- `docs/app-store-connect-field-packet.md`
-- `docs/app-store-submission-checklist.md`
-- `docs/production-deployment-plan.md`
-- `docs/deployment-runbook.md`
+- `docs/legal/privacy-policy-draft.md`
+- `docs/release/release-roadmap.md`
+- `docs/release/beta-freeze-checklist.md`
+- `docs/release/app-store-listing-draft.md`
+- `docs/release/apple-developer-enrollment.md`
+- `docs/release/publisher-identity-decision.md`
+- `docs/release/app-store-connect-setup.md`
+- `docs/release/app-store-connect-field-packet.md`
+- `docs/release/app-store-submission-checklist.md`
+- `docs/operations/production-deployment-plan.md`
+- `docs/operations/deployment-runbook.md`
 
 These are drafts and should be checked before a real App Store submission.
 
@@ -168,7 +178,7 @@ npm run release:audit:remote
 
 Release identity, App Store versioning, bundle identifier, public URLs, iOS permission text, and manual blockers are tracked in `release-metadata.json`.
 
-See `docs/beta-feedback-operations.md` for the operating routine during private beta testing.
+See `docs/operations/beta-feedback-operations.md` for the operating routine during private beta testing.
 
 ## Quick Checks
 

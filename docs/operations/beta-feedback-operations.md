@@ -73,4 +73,4 @@ The current beta stores feedback in a file on the server. This is acceptable for
 
 Private pages use both HTML `noindex` metadata and the `X-Robots-Tag: noindex, nofollow` header, but access control still matters. Only the normal beta access code should be sent to testers.
 
-Optional automation can mirror feedback into n8n or another webhook receiver. See `docs/n8n-feedback-automation.md`. This is not required for beta testing; the local server feedback store remains the source of truth.
+Optional automation can mirror feedback into n8n or another webhook receiver. See `docs/operations/n8n-feedback-automation.md`. This is not required for beta testing; the local server feedback store remains the source of truth.

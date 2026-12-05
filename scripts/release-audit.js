@@ -54,18 +54,18 @@ function checkRequiredFiles() {
     "public/support/terms.html",
     "public/support/legal.html",
     "public/support/notices.html",
-    "docs/release-roadmap.md",
-    "docs/beta-freeze-checklist.md",
-    "docs/apple-developer-enrollment.md",
-    "docs/publisher-identity-decision.md",
-    "docs/app-store-connect-setup.md",
-    "docs/app-store-connect-field-packet.md",
-    "docs/app-store-listing-draft.md",
-    "docs/app-store-privacy-worksheet.md",
-    "docs/ios-packaging-handoff.md",
-    "docs/ios-privacy-manifest-handoff.md",
-    "docs/third-party-inventory.md",
-    "docs/testflight-submission-packet.md",
+    "docs/release/release-roadmap.md",
+    "docs/release/beta-freeze-checklist.md",
+    "docs/release/apple-developer-enrollment.md",
+    "docs/release/publisher-identity-decision.md",
+    "docs/release/app-store-connect-setup.md",
+    "docs/release/app-store-connect-field-packet.md",
+    "docs/release/app-store-listing-draft.md",
+    "docs/release/app-store-privacy-worksheet.md",
+    "docs/ios/ios-packaging-handoff.md",
+    "docs/ios/ios-privacy-manifest-handoff.md",
+    "docs/legal/third-party-inventory.md",
+    "docs/release/testflight-submission-packet.md",
     "native/package.json",
     "native/capacitor.config.json",
     "native/privacy-declaration.json",
@@ -75,7 +75,7 @@ function checkRequiredFiles() {
     "native/scripts/native-audit.js",
     "native/ios-info.plist.fragment.xml",
     "native/MAC_HANDOFF.md",
-    "docs/app-store-screenshot-plan.md"
+    "docs/release/app-store-screenshot-plan.md"
   ];
   const missing = required.filter(relativePath => !fs.existsSync(path.join(root, relativePath)));
   add(missing.length ? "FAIL" : "PASS", "Required release files", missing.length ? `Missing: ${missing.join(", ")}` : `${required.length} required files found.`);
@@ -283,10 +283,10 @@ function checkSecrets() {
 
 function checkReleasePlanning() {
   const planning = metadata.releasePlanning || {};
-  const roadmapText = readText("docs/release-roadmap.md");
-  const freezeText = readText("docs/beta-freeze-checklist.md");
-  const appStoreConnectText = readText("docs/app-store-connect-setup.md");
-  const fieldPacketText = readText("docs/app-store-connect-field-packet.md");
+  const roadmapText = readText("docs/release/release-roadmap.md");
+  const freezeText = readText("docs/release/beta-freeze-checklist.md");
+  const appStoreConnectText = readText("docs/release/app-store-connect-setup.md");
+  const fieldPacketText = readText("docs/release/app-store-connect-field-packet.md");
   const knownMilestones = new Set([
     "private-beta-freeze",
     "apple-developer-enrollment",
@@ -333,8 +333,8 @@ function checkReleasePlanning() {
 }
 
 function checkDeveloperEnrollmentPlanning() {
-  const enrollmentText = readText("docs/apple-developer-enrollment.md");
-  const publisherText = readText("docs/publisher-identity-decision.md");
+  const enrollmentText = readText("docs/release/apple-developer-enrollment.md");
+  const publisherText = readText("docs/release/publisher-identity-decision.md");
   const developer = metadata.appleDeveloperProgram || {};
   const publisher = metadata.publisher || {};
   const enrollmentGuideReady =

@@ -10,7 +10,7 @@ Official Apple references checked on 2026-08-17:
 - App information reference: https://developer.apple.com/help/app-store-connect/reference/app-information/app-information
 - Manage app privacy: https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy
 
-Use `docs/app-store-connect-field-packet.md` for the actual values to copy into App Store Connect.
+Use `docs/release/app-store-connect-field-packet.md` for the actual values to copy into App Store Connect.
 
 ## Before Starting
 
@@ -19,8 +19,8 @@ Confirm:
 - Apple Developer Program membership is active.
 - Individual enrollment is selected for the first TestFlight path.
 - You have confirmed the personal seller name Apple displays is acceptable.
-- You have read `docs/apple-developer-enrollment.md`.
-- You have read `docs/publisher-identity-decision.md`.
+- You have read `docs/release/apple-developer-enrollment.md`.
+- You have read `docs/release/publisher-identity-decision.md`.
 - The bundle identifier is final.
 - The support email is active: `support@techspecscanner.com`.
 - The public URLs are reachable over HTTPS.
@@ -67,7 +67,7 @@ Decide pricing only after scan volume and Gemini costs are measured.
 
 ## App Privacy
 
-Use `docs/app-store-privacy-worksheet.md` and the final Xcode privacy report.
+Use `docs/release/app-store-privacy-worksheet.md` and the final Xcode privacy report.
 
 Likely current position:
 
@@ -81,7 +81,7 @@ Do not complete App Store privacy answers from memory. Re-check them against the
 
 ## TestFlight Information
 
-Use `docs/testflight-submission-packet.md`.
+Use `docs/release/testflight-submission-packet.md`.
 
 Include:
 
@@ -103,7 +103,7 @@ Never put the beta access code in public screenshots, public app description, or
 
 ## Screenshots
 
-Use `docs/app-store-screenshot-plan.md`.
+Use `docs/release/app-store-screenshot-plan.md`.
 
 Do not upload screenshots until:
 

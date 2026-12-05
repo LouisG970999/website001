@@ -17,7 +17,7 @@ The data type and purpose identifiers in the generated manifest were checked aga
 - `native/privacy-declaration.json`: readable source of truth for the current native privacy declaration.
 - `native/PrivacyInfo.xcprivacy`: generated Apple privacy manifest.
 - `native/scripts/generate-privacy-manifest.js`: deterministic generator and validation.
-- `docs/app-store-privacy-worksheet.md`: broader App Store Connect questionnaire guidance.
+- `docs/release/app-store-privacy-worksheet.md`: broader App Store Connect questionnaire guidance.
 
 Regenerate and audit from the repository root:
 

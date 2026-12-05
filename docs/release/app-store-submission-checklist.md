@@ -16,11 +16,11 @@ This checklist is a practical release-preparation aid, not legal advice. Re-chec
 
 - [x] Private beta freeze is active.
 - [x] New feature ideas are deferred unless they fix a release blocker.
-- [x] Chronological roadmap exists in `docs/release-roadmap.md`.
-- [x] App Store Connect setup guide exists in `docs/app-store-connect-setup.md`.
-- [x] App Store Connect field packet exists in `docs/app-store-connect-field-packet.md`.
-- [x] Apple Developer enrollment guide exists in `docs/apple-developer-enrollment.md`.
-- [x] Publisher identity decision guide exists in `docs/publisher-identity-decision.md`.
+- [x] Chronological roadmap exists in `docs/release/release-roadmap.md`.
+- [x] App Store Connect setup guide exists in `docs/release/app-store-connect-setup.md`.
+- [x] App Store Connect field packet exists in `docs/release/app-store-connect-field-packet.md`.
+- [x] Apple Developer enrollment guide exists in `docs/release/apple-developer-enrollment.md`.
+- [x] Publisher identity decision guide exists in `docs/release/publisher-identity-decision.md`.
 - [x] Individual Apple Developer enrollment route selected for first TestFlight path.
 
 ## Current Product Position
@@ -151,7 +151,7 @@ The app sends user-selected mechanical component photos and context to a backend
 - [ ] Billing alerts and Gemini quota strategy.
 - [ ] App Store screenshots from the final production build.
 - [x] Native iOS packaging route decided: Capacitor/native iOS shell after beta stabilization.
-- [x] Initial native packaging route documented in `docs/ios-packaging-handoff.md`.
+- [x] Initial native packaging route documented in `docs/ios/ios-packaging-handoff.md`.
 - [x] 1024 x 1024 release icon asset prepared.
 - [x] App Store privacy worksheet prepared from current app behavior.
 - [x] TestFlight submission packet prepared.

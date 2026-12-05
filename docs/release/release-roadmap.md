@@ -54,9 +54,9 @@ Required:
 - TestFlight beta description and what-to-test notes.
 - App privacy answers based on the final native build.
 
-Use `docs/app-store-connect-setup.md`.
+Use `docs/release/app-store-connect-setup.md`.
 
-Copy-paste fields are prepared in `docs/app-store-connect-field-packet.md`.
+Copy-paste fields are prepared in `docs/release/app-store-connect-field-packet.md`.
 
 ## Phase 3: Native iOS Build
 
@@ -73,8 +73,8 @@ Required:
 
 Use:
 
-- `docs/ios-packaging-handoff.md`
-- `docs/ios-privacy-manifest-handoff.md`
+- `docs/ios/ios-packaging-handoff.md`
+- `docs/ios/ios-privacy-manifest-handoff.md`
 - `native/MAC_HANDOFF.md`
 
 ## Phase 4: TestFlight
@@ -89,7 +89,7 @@ Required:
 - Testers receive clear instructions and safety/privacy warning.
 - Feedback is reviewed and triaged.
 
-Use `docs/testflight-submission-packet.md`.
+Use `docs/release/testflight-submission-packet.md`.
 
 ## Phase 5: App Store Submission
 
@@ -106,9 +106,9 @@ Required:
 
 Use:
 
-- `docs/app-store-submission-checklist.md`
-- `docs/app-store-screenshot-plan.md`
-- `docs/app-store-privacy-worksheet.md`
+- `docs/release/app-store-submission-checklist.md`
+- `docs/release/app-store-screenshot-plan.md`
+- `docs/release/app-store-privacy-worksheet.md`
 
 ## Practical Rule
 

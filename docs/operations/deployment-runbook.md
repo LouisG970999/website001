@@ -17,8 +17,8 @@ Fill these values before hosting:
 Update:
 
 - `public/support/support-config.js`
-- `docs/privacy-policy-draft.md`
-- `docs/app-store-listing-draft.md`
+- `docs/legal/privacy-policy-draft.md`
+- `docs/release/app-store-listing-draft.md`
 
 ## 2. Prepare Google Cloud
 

@@ -18,7 +18,7 @@ const mime = {
 http
   .createServer((req, res) => {
     let pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-    if (pathname === "/") pathname = "/website_claude/techspec-scanner_testwebsite_v1.html";
+    if (pathname === "/") pathname = "/website/techspec-scanner_testwebsite_v1.html";
 
     const filePath = path.normalize(path.join(root, pathname));
     if (!filePath.startsWith(root)) {
