@@ -98,6 +98,43 @@ AUTOMATION_WEBHOOK_SECRET=
 
 Without a key, the app returns a demo result so the UI can be tested immediately.
 
+## Switching AI Providers
+
+Gemini is the default. Nothing changes if only `GEMINI_API_KEY` is set.
+The provider is chosen on the server with environment variables; a fallback
+provider is used automatically when the first one hits a limit (429), times out
+or returns a temporary server error (5xx). Wrong keys (401/403) do not fall back,
+so they stay visible.
+
+```env
+AI_PROVIDER=gemini                 # gemini | openai | anthropic | openrouter | custom
+AI_FALLBACK_PROVIDERS=openrouter   # optional, comma separated, tried in order
+AI_TIMEOUT_MS=60000
+
+OPENAI_API_KEY=
+OPENAI_FAST_MODEL=gpt-6-luna
+OPENAI_STRONG_MODEL=gpt-6.2-sol
+
+ANTHROPIC_API_KEY=
+ANTHROPIC_FAST_MODEL=claude-haiku-5-5
+ANTHROPIC_STRONG_MODEL=claude-sonnet-5-5
+
+OPENROUTER_API_KEY=
+OPENROUTER_FAST_MODEL=google/gemini-2.5-flash-lite
+OPENROUTER_STRONG_MODEL=google/gemini-2.5-flash
+
+# Any other OpenAI-compatible service:
+AI_CUSTOM_BASE_URL=
+AI_CUSTOM_API_KEY=
+AI_CUSTOM_MODEL=
+```
+
+OpenAI, Claude, OpenRouter and custom services are called through the
+OpenAI-compatible `/chat/completions` API with a strict JSON schema. Gemini keeps
+its native API. `npm run test:ai` checks the fallback with a local mock (no keys needed).
+Before real users are routed to a provider other than Gemini, update the privacy
+policy, which currently names Google Gemini as the AI processor.
+
 Never paste the key into frontend files, screenshots, commits, or chat. Keep it only in `.env`.
 
 The app generates an anonymous install ID in local browser storage and sends it to the backend with scan requests. This lets the server enforce per-device scan limits without requiring accounts.

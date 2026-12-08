@@ -2,6 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const { createAiProviders, analyzeWithProviders } = require("./ai-providers");
 
 const root = __dirname;
 const publicDir = path.join(root, "public");
@@ -17,6 +18,8 @@ const APP_MODE = normalizeAppMode(process.env.APP_MODE);
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 const GEMINI_FAST_MODEL = process.env.GEMINI_FAST_MODEL || process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
 const GEMINI_STRONG_MODEL = process.env.GEMINI_STRONG_MODEL || "gemini-2.5-flash";
+const AI = createAiProviders(process.env);
+for (const warning of AI.warnings) console.warn(`[ai] ${warning}`);
 const DAILY_SCAN_LIMIT = Number(process.env.DAILY_SCAN_LIMIT || 80);
 const MONTHLY_SCAN_LIMIT = Number(process.env.MONTHLY_SCAN_LIMIT || 800);
 const DAILY_WARNING_LIMIT = Number(process.env.DAILY_WARNING_LIMIT || Math.floor(DAILY_SCAN_LIMIT * 0.8));
@@ -79,8 +82,10 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 200, {
         ok: true,
         geminiConfigured: Boolean(GEMINI_API_KEY),
-        model: GEMINI_FAST_MODEL,
-        strongModel: GEMINI_STRONG_MODEL,
+        aiConfigured: AI.isConfigured,
+        ai: AI.snapshot(),
+        model: AI.chain[0] ? AI.modelFor(AI.chain[0], "fast") : GEMINI_FAST_MODEL,
+        strongModel: AI.chain[0] ? AI.modelFor(AI.chain[0], "strong") : GEMINI_STRONG_MODEL,
         appMode: APP_MODE,
         betaAccessRequired: isBetaAccessRequired(),
         serverVersion: SERVER_VERSION,
@@ -189,10 +194,12 @@ async function handleAnalyze(req, res) {
     return;
   }
 
-  const model = chooseModel({ scanMode, images, measurements });
-  const usage = incrementUsage({ model, source: GEMINI_API_KEY ? "gemini" : "demo", installId });
+  const tier = chooseModelTier({ scanMode, images, measurements });
+  const primaryProvider = AI.chain[0];
+  const model = primaryProvider ? AI.modelFor(primaryProvider, tier) : (tier === "strong" ? GEMINI_STRONG_MODEL : GEMINI_FAST_MODEL);
+  const usage = incrementUsage({ model, source: primaryProvider ? primaryProvider.id : "demo", installId });
 
-  if (!GEMINI_API_KEY) {
+  if (!primaryProvider) {
     sendJson(res, 200, {
       source: "demo",
       model,
@@ -202,12 +209,15 @@ async function handleAnalyze(req, res) {
     return;
   }
 
-  const result = await analyzeWithGemini({ images, notes, scanMode, photoChecklist, measurements, projectName, language, model });
+  const { prompt, schema } = buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, projectName, language });
+  const analysis = await analyzeWithProviders(AI, { prompt, schema, images, tier });
   sendJson(res, 200, {
-    source: "gemini",
-    model,
+    source: analysis.provider.id,
+    provider: analysis.provider.label,
+    model: analysis.model,
+    fallbackUsed: analysis.attempts.length > 0,
     usage,
-    result
+    result: analysis.result
   });
 }
 
@@ -318,7 +328,7 @@ async function handleFeedbackDelete(req, res) {
   });
 }
 
-async function analyzeWithGemini({ images, notes, scanMode, photoChecklist, measurements, projectName, language, model }) {
+function buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, projectName, language }) {
   const schema = {
     type: "object",
     properties: {
@@ -417,63 +427,7 @@ async function analyzeWithGemini({ images, notes, scanMode, photoChecklist, meas
     notes ? `User notes: ${notes}` : "User notes: none"
   ].join("\n");
 
-  const imageParts = images.map(image => ({
-    inline_data: {
-      mime_type: image.mimeType,
-      data: image.imageBase64
-    }
-  }));
-
-  let response;
-  try {
-    response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts: [
-                { text: prompt },
-                ...imageParts
-              ]
-            }
-          ],
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: schema
-          }
-        })
-      }
-    );
-  } catch (error) {
-    throw createHttpError(502, "GEMINI_NETWORK", "Could not reach Google Gemini from the server.", error.message);
-  }
-
-  let data = {};
-  try {
-    data = await response.json();
-  } catch {
-    data = {};
-  }
-
-  if (!response.ok) {
-    const code = geminiErrorCode(response.status);
-    throw createHttpError(response.status, code, geminiPublicMessage(code), data.error?.message || "Gemini request failed.");
-  }
-
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
-    throw createHttpError(502, "GEMINI_EMPTY_RESPONSE", "Gemini returned no structured text result.");
-  }
-
-  try {
-    return JSON.parse(text);
-  } catch (error) {
-    throw createHttpError(502, "GEMINI_INVALID_JSON", "Gemini returned a result that could not be parsed.", error.message);
-  }
+  return { prompt, schema };
 }
 
 function normalizeImages(body) {
@@ -501,38 +455,15 @@ function normalizeImages(body) {
   return normalized;
 }
 
-function geminiErrorCode(status) {
-  if (status === 400) return "GEMINI_BAD_REQUEST";
-  if (status === 401 || status === 403) return "GEMINI_AUTH";
-  if (status === 404) return "GEMINI_MODEL_NOT_FOUND";
-  if (status === 408 || status === 504) return "GEMINI_TIMEOUT";
-  if (status === 409 || status === 429) return "GEMINI_QUOTA_OR_RATE_LIMIT";
-  if (status >= 500) return "GEMINI_SERVER_ERROR";
-  return "GEMINI_REQUEST_FAILED";
-}
-
-function geminiPublicMessage(code) {
-  const messages = {
-    GEMINI_BAD_REQUEST: "Gemini rejected the request format.",
-    GEMINI_AUTH: "Gemini rejected the API key or project access.",
-    GEMINI_MODEL_NOT_FOUND: "Configured Gemini model was not found.",
-    GEMINI_TIMEOUT: "Gemini request timed out.",
-    GEMINI_QUOTA_OR_RATE_LIMIT: "Gemini quota or rate limit was reached.",
-    GEMINI_SERVER_ERROR: "Gemini returned a temporary server error.",
-    GEMINI_REQUEST_FAILED: "Gemini request failed."
-  };
-  return messages[code] || messages.GEMINI_REQUEST_FAILED;
-}
-
-function chooseModel({ scanMode, images, measurements }) {
+function chooseModelTier({ scanMode, images, measurements }) {
   const mode = scanMode?.label || "";
   const hasManyImages = images.length >= 3;
   const hasMeasurements = measurements.length > 0;
   const specialistMode = /Bearing|Hydraulic|pneumatic|Sensor|actuator|Linear/i.test(mode);
   if (hasManyImages || specialistMode || hasMeasurements) {
-    return GEMINI_STRONG_MODEL;
+    return "strong";
   }
-  return GEMINI_FAST_MODEL;
+  return "fast";
 }
 
 function normalizeLanguage(value) {
@@ -1105,9 +1036,11 @@ function getPreflightSnapshot(req) {
     },
     {
       id: "gemini-key",
-      ok: Boolean(GEMINI_API_KEY),
+      ok: AI.isConfigured,
       severity: "critical",
-      message: GEMINI_API_KEY ? "Gemini API key is configured." : "Gemini API key is not configured."
+      message: AI.isConfigured
+        ? `AI provider configured: ${AI.chain.map(provider => provider.label).join(" -> ")}.`
+        : "No AI provider API key is configured (default: GEMINI_API_KEY)."
     },
     {
       id: "public-base-url",

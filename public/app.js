@@ -262,7 +262,7 @@ const translations = {
     confidenceHigh: "Strong identification. Still verify dimensions, markings, and fit before use.",
     confidenceMedium: "Useful identification, but one or more important clues should be checked.",
     confidenceLow: "Treat this as a starting point only. More photos or measurements are needed.",
-    confidenceReasonGemini: "Analyzed with Gemini from your submitted scan.",
+    confidenceReasonGemini: "Analyzed with AI from your submitted scan.",
     confidenceReasonDemo: "Demo result, not a live AI analysis.",
     confidenceReasonFeatures: "Visible features were found.",
     confidenceReasonWarnings: "Uncertainty warnings are present.",
@@ -744,7 +744,7 @@ const translations = {
     confidenceHigh: "Starke Erkennung. Masse, Markierungen und Passung trotzdem vor Verwendung pruefen.",
     confidenceMedium: "Nuetzliche Erkennung, aber ein oder mehrere wichtige Hinweise sollten geprueft werden.",
     confidenceLow: "Nur als Ausgangspunkt verwenden. Mehr Fotos oder Messwerte sind noetig.",
-    confidenceReasonGemini: "Mit Gemini anhand deines Scans analysiert.",
+    confidenceReasonGemini: "Mit KI anhand deines Scans analysiert.",
     confidenceReasonDemo: "Demo-Ergebnis, keine Live-KI-Analyse.",
     confidenceReasonFeatures: "Sichtbare Merkmale wurden gefunden.",
     confidenceReasonWarnings: "Unsicherheitswarnungen sind vorhanden.",
@@ -1236,7 +1236,7 @@ translations.fr = {
   confidenceHigh: "Identification forte. Verifiez quand meme les dimensions, les marquages et l'ajustement avant utilisation.",
   confidenceMedium: "Identification utile, mais certains indices importants doivent etre verifies.",
   confidenceLow: "A traiter comme point de depart. Des photos ou mesures supplementaires sont necessaires.",
-  confidenceReasonGemini: "Analyse avec Gemini a partir du scan envoye.",
+  confidenceReasonGemini: "Analyse par IA a partir du scan envoye.",
   confidenceReasonDemo: "Resultat de demo, pas une analyse IA en direct.",
   confidenceReasonFeatures: "Des caracteristiques visibles ont ete trouvees.",
   confidenceReasonWarnings: "Des avertissements d'incertitude sont presents.",
@@ -1674,7 +1674,7 @@ translations.es = {
   confidenceHigh: "Identificacion fuerte. Verifica dimensiones, marcas y ajuste antes de usar.",
   confidenceMedium: "Identificacion util, pero algunos indicios importantes deben revisarse.",
   confidenceLow: "Usalo solo como punto de partida. Se necesitan mas fotos o medidas.",
-  confidenceReasonGemini: "Analizado con Gemini a partir del scan enviado.",
+  confidenceReasonGemini: "Analizado con IA a partir del scan enviado.",
   confidenceReasonDemo: "Resultado de demo, no es analisis IA en vivo.",
   confidenceReasonFeatures: "Se encontraron caracteristicas visibles.",
   confidenceReasonWarnings: "Hay advertencias de incertidumbre.",
@@ -3256,7 +3256,7 @@ function downloadSupportBundle() {
     },
     backend: latestHealth ? {
       ok: Boolean(latestHealth.ok),
-      geminiConfigured: Boolean(latestHealth.geminiConfigured),
+      geminiConfigured: Boolean(latestHealth.aiConfigured ?? latestHealth.geminiConfigured),
       model: latestHealth.model,
       strongModel: latestHealth.strongModel,
       serverVersion: latestHealth.serverVersion,
@@ -4301,7 +4301,7 @@ function renderResult(result, source, previewUrls = [], meta = {}) {
 
   elements.emptyState.classList.add("is-hidden");
   elements.resultCard.classList.remove("is-hidden");
-  elements.resultSource.textContent = source === "gemini" ? "Gemini" : "Demo";
+  elements.resultSource.textContent = aiSourceLabel(source);
   setEditMode(false);
   paintResult();
   renderMatches();
@@ -4346,7 +4346,7 @@ function renderConfidenceExplanation(result) {
       ? t("confidenceMedium")
       : t("confidenceLow");
 
-  reasonKeys.push(latestResult?.source === "gemini" ? "confidenceReasonGemini" : "confidenceReasonDemo");
+  reasonKeys.push(isAiSource(latestResult?.source) ? "confidenceReasonGemini" : "confidenceReasonDemo");
   if (toArray(result.visibleFeatures).length) reasonKeys.push("confidenceReasonFeatures");
   if (Object.keys(getMeasurementsWithFallback(latestResult?.measurements || {})).length) reasonKeys.push("confidenceReasonMeasurements");
   if (toArray(result.uncertaintyWarnings).length) reasonKeys.push("confidenceReasonWarnings");
@@ -4578,6 +4578,16 @@ function renderList(target, items) {
     li.contentEditable = String(editMode);
     target.appendChild(li);
   }
+}
+
+function isAiSource(source) {
+  return Boolean(source) && source !== "demo";
+}
+
+function aiSourceLabel(source) {
+  const labels = { gemini: "Gemini", openai: "OpenAI", anthropic: "Claude", openrouter: "OpenRouter", custom: "AI" };
+  if (!isAiSource(source)) return "Demo";
+  return labels[source] || "AI";
 }
 
 function formatResultText(result, source) {
@@ -5411,7 +5421,7 @@ async function checkBackend() {
     elements.backendStatus.textContent = payload.ok
       ? t("backendOnline", {
         appMode: latestAppMode,
-        keyStatus: payload.geminiConfigured ? t("backendConfigured") : t("backendMissing"),
+        keyStatus: (payload.aiConfigured ?? payload.geminiConfigured) ? t("backendConfigured") : t("backendMissing"),
         model: payload.model,
         strongModel: payload.strongModel || payload.model,
         serverVersion: payload.serverVersion || t("unknown")
@@ -5798,7 +5808,7 @@ function reportConfidenceSection(result, source, measurements = {}) {
       ? t("confidenceMedium")
       : t("confidenceLow");
   const reasons = [
-    source === "gemini" ? t("confidenceReasonGemini") : t("confidenceReasonDemo"),
+    isAiSource(source) ? t("confidenceReasonGemini") : t("confidenceReasonDemo"),
     toArray(result.visibleFeatures).length ? t("confidenceReasonFeatures") : "",
     Object.keys(measurements || {}).length ? t("confidenceReasonMeasurements") : "",
     toArray(result.uncertaintyWarnings).length ? t("confidenceReasonWarnings") : "",

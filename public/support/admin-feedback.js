@@ -124,7 +124,7 @@
     healthSummary.textContent = `${health.appMode || "unknown"} mode. Server ${health.serverVersion || "unknown"}. Started ${formatDate(health.startedAt)}.`;
     healthStats.replaceChildren(
       statCard("Backend", health.ok ? "Online" : "Issue"),
-      statCard("Gemini", health.geminiConfigured ? "Configured" : "Missing"),
+      statCard("AI", (health.aiConfigured ?? health.geminiConfigured) ? `Configured (${(health.ai?.activeProvider || "gemini")}${health.ai?.fallbackProviders?.length ? " + " + health.ai.fallbackProviders.join(", ") : ""})` : "Missing"),
       statCard("Beta access", health.betaAccessRequired ? "Enabled" : "Disabled"),
       statCard("Automation", automation),
       statCard("Daily scans", daily),
