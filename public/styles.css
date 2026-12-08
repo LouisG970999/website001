@@ -3658,3 +3658,87 @@ li + li {
   font-size: 14px;
   padding: 0 8px;
 }
+
+/* Kleine Displays: Sicherheits-Hinweis passt ohne Scrollen */
+@media (max-width: 480px), (max-height: 760px) {
+  .safety-dialog {
+    padding: 12px;
+  }
+
+  .safety-card {
+    max-height: calc(100dvh - 24px);
+    padding: 18px;
+  }
+
+  .safety-mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+
+  .safety-card h1 {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
+  .safety-card p,
+  .safety-list {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .safety-list {
+    margin: 12px 0;
+  }
+
+  .safety-list li + li {
+    margin-top: 6px;
+  }
+}
+
+/* Versteckte Datei-Felder verursachen kein seitliches Scrollen */
+.file-action input,
+#importDatabaseInput,
+.hidden-file-input {
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+
+@media (max-width: 480px), (max-height: 760px) {
+  .safety-actions {
+    flex-direction: row;
+  }
+
+  .safety-actions .secondary-btn,
+  .safety-actions .primary-btn {
+    flex: 1;
+    width: auto;
+    margin-top: 0;
+  }
+
+  .safety-check {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 820px) {
+  .preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .preview-grid figcaption small {
+    font-size: 11px;
+  }
+}
+
+.safety-actions {
+  position: sticky;
+  bottom: -22px;
+  margin-left: -4px;
+  margin-right: -4px;
+  padding: 10px 4px 4px;
+  background: var(--panel);
+}

@@ -194,6 +194,11 @@ async function handleAnalyze(req, res) {
     return;
   }
 
+  if (!AI.chain[0] && APP_MODE === "production") {
+    sendError(res, 503, "AI_NOT_CONFIGURED", "The analysis service is not available right now. Please try again later.");
+    return;
+  }
+
   const tier = chooseModelTier({ scanMode, images, measurements });
   const primaryProvider = AI.chain[0];
   const model = primaryProvider ? AI.modelFor(primaryProvider, tier) : (tier === "strong" ? GEMINI_STRONG_MODEL : GEMINI_FAST_MODEL);

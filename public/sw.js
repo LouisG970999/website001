@@ -1,4 +1,4 @@
-const CACHE_NAME = "techspec-scanner-v88";
+const CACHE_NAME = "techspec-scanner-v89";
 const APP_SHELL = [
   "/",
   "/index.html",

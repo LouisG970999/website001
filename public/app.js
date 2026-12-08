@@ -685,7 +685,9 @@ const translations = {
     settingsGroupTechnical: "Technical details",
     settingsGroupTechnicalHelp: "Connection, diagnostics, and usage limits for support.",
     projectStats: "{scans} scans · {parts} known parts",
-    projectCreated: "Created {date}"
+    projectCreated: "Created {date}",
+    projectGeneral: "General",
+    noPartNumber: "No part number"
   },
   de: {
     appName: "TechSpec Scanner",
@@ -1183,7 +1185,9 @@ const translations = {
     settingsGroupTechnical: "Technische Details",
     settingsGroupTechnicalHelp: "Verbindung, Diagnose und Nutzungslimits für den Support.",
     projectStats: "{scans} Scans · {parts} bekannte Teile",
-    projectCreated: "Erstellt am {date}"
+    projectCreated: "Erstellt am {date}",
+    projectGeneral: "Allgemein",
+    noPartNumber: "Keine Teilenummer"
   }
 };
 
@@ -2900,8 +2904,39 @@ function renderSafetyAckStatus() {
 }
 
 function getLanguage() {
-  const value = localStorage.getItem(languageKey) || "en";
+  const value = localStorage.getItem(languageKey) || getDeviceLanguage();
   return translations[value] ? value : "en";
+}
+
+function getDeviceLanguage() {
+  const preferred = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+  for (const tag of preferred) {
+    const code = String(tag || "").slice(0, 2).toLowerCase();
+    if (translations[code]) return code;
+  }
+  return "en";
+}
+
+function formatDateTime(value, options = { dateStyle: "medium", timeStyle: "short" }) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return t("unknown");
+  try {
+    return date.toLocaleString(getLanguage(), options);
+  } catch {
+    return date.toLocaleString();
+  }
+}
+
+function projectLabel(name) {
+  return !name || name === "General" ? t("projectGeneral") : name;
+}
+
+function revealOnSmallScreen(element) {
+  if (!element || !window.matchMedia("(max-width: 820px)").matches) return;
+  window.setTimeout(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    element.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }, 60);
 }
 
 function getTheme() {
@@ -3038,7 +3073,7 @@ async function runDiagnostics() {
 
 function formatDiagnosticTime(value) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? t("unknown") : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? t("unknown") : formatDateTime(date);
 }
 
 function getRecentError() {
@@ -4365,6 +4400,7 @@ function renderResult(result, source, previewUrls = [], meta = {}) {
   setEditMode(false);
   paintResult();
   renderMatches();
+  revealOnSmallScreen(elements.resultCard);
 }
 
 function paintResult() {
@@ -4811,12 +4847,12 @@ function renderReports() {
     const row = document.createElement("article");
     row.className = "management-card";
     row.innerHTML = `
-      <img src="${item.previewUrl || ""}" alt="">
+      <img src="${escapeHtml(item.previewUrl || "")}" alt="">
       <div>
         ${item.evaluation?.verdict ? `<span class="source-pill verdict-pill ${escapeHtml(item.evaluation.verdict)}">${escapeHtml(verdictLabel(item.evaluation.verdict))}</span>` : ""}
-        <h2>${escapeHtml(item.result?.componentName || "Scan report")}</h2>
-        <p>${escapeHtml(item.projectName || "General")} · ${Math.round(Number(item.result?.confidence || 0) * 100)}% confidence</p>
-        <small>${escapeHtml(new Date(item.createdAt).toLocaleString())}${item.evaluation?.correctName ? ` &middot; ${escapeHtml(t("trueName"))}: ${escapeHtml(item.evaluation.correctName)}` : ""}</small>
+        <h2>${escapeHtml(item.result?.componentName || t("unknownComponent"))}</h2>
+        <p>${escapeHtml(projectLabel(item.projectName))} · ${Math.round(Number(item.result?.confidence || 0) * 100)}% ${escapeHtml(t("confidence"))}</p>
+        <small>${escapeHtml(formatDateTime(item.createdAt))}${item.evaluation?.correctName ? ` &middot; ${escapeHtml(t("trueName"))}: ${escapeHtml(item.evaluation.correctName)}` : ""}</small>
       </div>
       <div class="card-actions">
         <button class="secondary-btn" type="button" data-action="open">${escapeHtml(t("open"))}</button>
@@ -4935,7 +4971,7 @@ function renderTestLog() {
         <span class="source-pill verdict-pill ${escapeHtml(item.verdict)}">${escapeHtml(verdictLabel(item.verdict))}</span>
         <h2>${escapeHtml(item.correctName || item.predictedName || t("unknownComponent"))}</h2>
         <p>${escapeHtml(t("predicted"))}: ${escapeHtml(item.predictedName || t("unknownComponent"))} &middot; ${Math.round(Number(item.confidence || 0) * 100)}% ${escapeHtml(t("confidence"))}</p>
-        <small>${escapeHtml(t("trueName"))}: ${escapeHtml(item.correctName || t("unknown"))} &middot; ${escapeHtml(new Date(item.createdAt).toLocaleString())}</small>
+        <small>${escapeHtml(t("trueName"))}: ${escapeHtml(item.correctName || t("unknown"))} &middot; ${escapeHtml(formatDateTime(item.createdAt))}</small>
         ${Array.isArray(item.reasons) && item.reasons.length ? `<div class="reason-tags">${item.reasons.map(reason => `<span>${escapeHtml(reasonLabel(reason))}</span>`).join("")}</div>` : ""}
         ${item.notes ? `<p class="test-notes">${escapeHtml(item.notes)}</p>` : ""}
       </div>
@@ -5057,7 +5093,7 @@ function renderProjects() {
   for (const project of projects) {
     const option = document.createElement("option");
     option.value = project.id;
-    option.textContent = project.name;
+    option.textContent = projectLabel(project.name);
     option.selected = project.id === selected;
     elements.projectSelect.appendChild(option);
   }
@@ -5070,9 +5106,9 @@ function renderProjects() {
     row.className = "management-card no-image";
     row.innerHTML = `
       <div>
-        <h2>${escapeHtml(project.name)}</h2>
+        <h2>${escapeHtml(projectLabel(project.name))}</h2>
         <p>${escapeHtml(t("projectStats", { scans, parts }))}</p>
-        <small>${escapeHtml(t("projectCreated", { date: new Date(project.createdAt).toLocaleDateString() }))}</small>
+        <small>${escapeHtml(t("projectCreated", { date: formatDateTime(project.createdAt, { dateStyle: "medium" }) }))}</small>
       </div>
       <div class="card-actions">
         <button class="secondary-btn" type="button" data-action="select">${escapeHtml(t("use"))}</button>
@@ -5242,7 +5278,7 @@ function renderDatabase() {
     button.className = "history-item";
     thumb.src = part.previewUrl || "";
     thumb.alt = "";
-    text.innerHTML = `<strong>${escapeHtml(part.result?.componentName || "Known part")}</strong><small>${escapeHtml(part.result?.possibleStandardOrPartNumber || part.verificationStatus || "Saved locally")}</small>`;
+    text.innerHTML = `<strong>${escapeHtml(part.result?.componentName || t("unknownComponent"))}</strong><small>${escapeHtml(part.result?.possibleStandardOrPartNumber || verificationStatusText(part.verificationStatus))}</small>`;
     button.append(thumb, text);
     button.addEventListener("click", () => renderResult(part.result, "known-part", part.previewUrl ? [part.previewUrl] : [], {
       scanId: part.scanId,
@@ -5271,11 +5307,11 @@ function renderLibrary() {
     const row = document.createElement("article");
     row.className = "management-card";
     row.innerHTML = `
-      <img src="${part.previewUrl || ""}" alt="">
+      <img src="${escapeHtml(part.previewUrl || "")}" alt="">
       <div>
-        <h2>${escapeHtml(part.result?.componentName || "Known part")}</h2>
-        <p>${escapeHtml(part.result?.possibleStandardOrPartNumber || "No part number")} · ${escapeHtml(part.projectName || "General")}</p>
-        <small>${escapeHtml(part.verificationStatus || "unverified")}</small>
+        <h2>${escapeHtml(part.result?.componentName || t("unknownComponent"))}</h2>
+        <p>${escapeHtml(part.result?.possibleStandardOrPartNumber || t("noPartNumber"))} · ${escapeHtml(projectLabel(part.projectName))}</p>
+        <small>${escapeHtml(verificationStatusText(part.verificationStatus))}</small>
       </div>
       <div class="card-actions">
         <button class="secondary-btn" type="button" data-action="load">${escapeHtml(t("load"))}</button>
@@ -5529,7 +5565,7 @@ function renderUsage(usage) {
       ? "warning"
       : "ok";
   const lastScan = usage.lastScanAt
-    ? ` ${t("usageLastScan", { value: new Date(usage.lastScanAt).toLocaleString() })}`
+    ? ` ${t("usageLastScan", { value: formatDateTime(usage.lastScanAt) })}`
     : "";
   elements.usageStatus.textContent = `${t(`usage${status[0].toUpperCase()}${status.slice(1)}`)}${lastScan}`;
   elements.usageStatus.dataset.status = status;
@@ -5660,7 +5696,7 @@ function buildReportMarkup(scan) {
         <h1>${escapeHtml(title)}</h1>
         <dl class="tsr-meta">
           <div><dt>${escapeHtml(t("reportScanId"))}</dt><dd>${escapeHtml(scan.scanId || "-")}</dd></div>
-          <div><dt>${escapeHtml(t("project"))}</dt><dd>${escapeHtml(scan.projectName || "General")}</dd></div>
+          <div><dt>${escapeHtml(t("project"))}</dt><dd>${escapeHtml(projectLabel(scan.projectName))}</dd></div>
           <div><dt>${escapeHtml(t("reportSource"))}</dt><dd>${escapeHtml(aiSourceLabel(source))}</dd></div>
           <div><dt>${escapeHtml(t("verification"))}</dt><dd>${escapeHtml(verificationStatusText(scan.verificationStatus))}</dd></div>
         </dl>
@@ -5810,6 +5846,7 @@ function setLoading(isLoading) {
   if (isLoading) {
     elements.emptyState.classList.add("is-hidden");
     elements.resultCard.classList.add("is-hidden");
+    revealOnSmallScreen(elements.loadingState);
     loadingHelpTimer = window.setTimeout(() => {
       elements.loadingHelp?.classList.remove("is-hidden");
     }, 8000);
@@ -5820,17 +5857,19 @@ function setLoading(isLoading) {
 
 function showError(message, diagnosticContext = null) {
   if (diagnosticContext) recordRecentError(message, diagnosticContext);
-  const errorBoxVisible = elements.errorBox && elements.errorBox.offsetParent !== null;
-  const target = errorBoxVisible ? elements.errorBox : elements.toastBox || elements.errorBox;
+  const scanPageActive = Boolean(elements.errorBox?.closest(".app-page")?.classList.contains("is-active"));
+  const target = scanPageActive ? elements.errorBox : elements.toastBox || elements.errorBox;
   target.textContent = message;
   target.classList.remove("is-hidden", "is-info");
   target.classList.add("is-error");
-  if (target !== elements.errorBox) {
+  if (target === elements.errorBox) {
+    revealOnSmallScreen(target);
+  } else {
     window.setTimeout(() => {
       target.classList.remove("is-error");
       target.textContent = "";
       target.classList.add("is-hidden");
-    }, 2600);
+    }, 4500);
   }
 }
 
