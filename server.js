@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20260613-1";
+const SERVER_VERSION = "20261208-1";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -191,6 +191,11 @@ async function handleAnalyze(req, res) {
 
   if (!images.length) {
     sendError(res, 400, "MISSING_IMAGE", "Missing image data.");
+    return;
+  }
+
+  if (!AI.chain[0] && APP_MODE === "production") {
+    sendError(res, 503, "AI_NOT_CONFIGURED", "The analysis service is not available right now. Please try again later.");
     return;
   }
 
