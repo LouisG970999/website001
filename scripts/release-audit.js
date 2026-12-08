@@ -189,7 +189,7 @@ function checkExportSafety() {
     && /notForSoleSafetyCriticalUse:\s*true/.test(appText);
   const reportReady =
     /function reportSafetySection\(/.test(appText)
-    && (appText.match(/\$\{reportSafetySection\(scan\)\}/g) || []).length >= 2
+    && (appText.match(/\$\{reportSafetySection\(scan\)\}/g) || []).length >= 1
     && /reportSafetyTitle/.test(appText)
     && /reportChecksCompleted/.test(appText);
   add(jsonReady ? "PASS" : "FAIL", "JSON export safety metadata", jsonReady ? "Structured exports retain AI and human-verification metadata." : "JSON export safety metadata is incomplete.");

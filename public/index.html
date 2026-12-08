@@ -12,7 +12,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/icons/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
-    <link rel="stylesheet" href="/styles.css?v=20260613-1">
+    <link rel="stylesheet" href="/styles.css?v=20261208-1">
   </head>
   <body>
     <div id="appSplash" class="app-splash" aria-label="TechSpec Scanner loading">
@@ -120,18 +120,6 @@
             <div id="scanQualityList" class="quality-list"></div>
           </div>
 
-          <section class="first-scan-guide">
-            <div>
-              <strong data-i18n="firstScanGuideTitle">Best first scan</strong>
-              <p data-i18n="firstScanGuideHelp">Start with one sharp overview, then add markings and a ruler if they exist.</p>
-            </div>
-            <ol>
-              <li data-i18n="firstScanGuideOne">Fill the overview slot.</li>
-              <li data-i18n="firstScanGuideTwo">Add markings or labels.</li>
-              <li data-i18n="firstScanGuideThree">Add a scale for dimensions.</li>
-            </ol>
-          </section>
-
           <details class="capture-guide">
             <summary data-i18n="captureGuideTitle">Photo capture guide</summary>
             <div class="guide-grid">
@@ -147,39 +135,38 @@
           <div id="previewGrid" class="preview-grid"></div>
         </div>
 
-        <label class="select-label" for="scanMode" data-i18n="aiFocus">AI focus</label>
-        <select id="scanMode">
-          <option value="auto" selected data-i18n="modeAuto">Auto detect</option>
-          <option value="general" data-i18n="modeGeneral">General component</option>
-          <option value="fastener" data-i18n="modeFastener">Bolt / screw / nut</option>
-          <option value="bearing" data-i18n="modeBearing">Bearing</option>
-          <option value="gear" data-i18n="modeGear">Gear / sprocket / pulley</option>
-          <option value="shaft" data-i18n="modeShaft">Shaft / coupling</option>
-          <option value="conveyor" data-i18n="modeConveyor">Conveyor / roller part</option>
-          <option value="fluid" data-i18n="modeFluid">Hydraulic / pneumatic part</option>
-          <option value="sensor" data-i18n="modeSensor">Sensor / actuator</option>
-          <option value="seal" data-i18n="modeSeal">Seal / gasket / O-ring</option>
-          <option value="spring" data-i18n="modeSpring">Spring</option>
-          <option value="bracket" data-i18n="modeBracket">Bracket / mounting part</option>
-          <option value="linear" data-i18n="modeLinear">Linear guide / rail</option>
-          <option value="cutting" data-i18n="modeCutting">Cutting tool / insert</option>
-          <option value="belt" data-i18n="modeBelt">Belt / chain drive</option>
-          <option value="valve" data-i18n="modeValve">Valve / fitting</option>
-          <option value="motor" data-i18n="modeMotor">Motor / gearbox</option>
-          <option value="profile" data-i18n="modeProfile">Profile / extrusion</option>
-        </select>
-
-        <section class="project-select-panel">
-          <label class="select-label" for="projectSelect" data-i18n="project">Project</label>
-          <select id="projectSelect"></select>
-          <div class="inline-create">
-            <input id="newProjectName" type="text" placeholder="New project name" data-i18n-placeholder="newProjectName">
-            <button id="addProjectBtn" class="secondary-btn" type="button" data-i18n="add">Add</button>
-          </div>
-        </section>
-
         <details class="advanced-scan-panel">
           <summary data-i18n="optionalScanDetails">Optional scan details</summary>
+          <label class="select-label" for="scanMode" data-i18n="aiFocus">AI focus</label>
+          <select id="scanMode">
+            <option value="auto" selected data-i18n="modeAuto">Auto detect</option>
+            <option value="general" data-i18n="modeGeneral">General component</option>
+            <option value="fastener" data-i18n="modeFastener">Bolt / screw / nut</option>
+            <option value="bearing" data-i18n="modeBearing">Bearing</option>
+            <option value="gear" data-i18n="modeGear">Gear / sprocket / pulley</option>
+            <option value="shaft" data-i18n="modeShaft">Shaft / coupling</option>
+            <option value="conveyor" data-i18n="modeConveyor">Conveyor / roller part</option>
+            <option value="fluid" data-i18n="modeFluid">Hydraulic / pneumatic part</option>
+            <option value="sensor" data-i18n="modeSensor">Sensor / actuator</option>
+            <option value="seal" data-i18n="modeSeal">Seal / gasket / O-ring</option>
+            <option value="spring" data-i18n="modeSpring">Spring</option>
+            <option value="bracket" data-i18n="modeBracket">Bracket / mounting part</option>
+            <option value="linear" data-i18n="modeLinear">Linear guide / rail</option>
+            <option value="cutting" data-i18n="modeCutting">Cutting tool / insert</option>
+            <option value="belt" data-i18n="modeBelt">Belt / chain drive</option>
+            <option value="valve" data-i18n="modeValve">Valve / fitting</option>
+            <option value="motor" data-i18n="modeMotor">Motor / gearbox</option>
+            <option value="profile" data-i18n="modeProfile">Profile / extrusion</option>
+          </select>
+
+          <section class="project-select-panel">
+            <label class="select-label" for="projectSelect" data-i18n="project">Project</label>
+            <select id="projectSelect"></select>
+            <div class="inline-create">
+              <input id="newProjectName" type="text" placeholder="New project name" data-i18n-placeholder="newProjectName">
+              <button id="addProjectBtn" class="secondary-btn" type="button" data-i18n="add">Add</button>
+            </div>
+          </section>
           <fieldset class="measurement-field">
             <legend data-i18n="measurements">Measurements</legend>
             <p id="measurementHint" class="measurement-hint">Choose an AI focus to highlight useful measurements.</p>
@@ -260,28 +247,84 @@
               <small data-i18n="confidence">confidence</small>
             </div>
           </div>
-
-          <section id="confidencePanel" class="confidence-panel">
-            <div>
-              <strong id="confidenceLabel">Confidence explanation</strong>
-              <p id="confidenceText"></p>
-            </div>
+          <details id="confidencePanel" class="confidence-panel">
+            <summary><strong id="confidenceLabel">Confidence explanation</strong></summary>
+            <p id="confidenceText"></p>
             <ul id="confidenceReasons"></ul>
+          </details>
+
+          <section class="list-section">
+            <h3 data-i18n="evidenceSummary">Evidence summary</h3>
+            <p id="evidenceSummary"></p>
           </section>
 
-          <div class="result-actions primary-result-actions" aria-label="Main result actions">
-            <button id="copyResultBtn" class="secondary-btn" type="button" data-i18n="copyResult">Copy result</button>
-            <button id="shareResultBtn" class="secondary-btn" type="button" data-i18n="shareResult">Share result</button>
-            <button id="exportPdfBtn" class="secondary-btn" type="button" data-i18n="exportPdf">Export PDF</button>
+          <div class="result-grid">
+            <section>
+              <h3 data-i18n="likelyFunction">Likely function</h3>
+              <p id="likelyFunction"></p>
+            </section>
+            <section>
+              <h3 data-i18n="material">Material</h3>
+              <p id="possibleMaterial"></p>
+            </section>
+            <section>
+              <h3 data-i18n="partNumber">Part number</h3>
+              <p id="partNumber"></p>
+            </section>
+            <section>
+              <h3 data-i18n="markings">Markings</h3>
+              <p id="markingsText"></p>
+            </section>
+            <section>
+              <h3 data-i18n="detectedFamily">Detected family</h3>
+              <p id="componentFamily"></p>
+            </section>
+            <section>
+              <h3 data-i18n="nextPhoto">Next photo</h3>
+              <p id="nextPhoto"></p>
+            </section>
           </div>
 
-          <section class="tester-feedback-card no-print">
-            <div>
-              <h3 data-i18n="resultFeedbackTitle">Help improve this result</h3>
-              <p data-i18n="resultFeedbackHelp">Tell us if the identification was correct, confusing, or missing an important clue.</p>
-            </div>
-            <button id="resultFeedbackBtn" class="primary-btn compact" type="button" data-i18n="resultFeedback">Send scan feedback</button>
-          </section>
+          <details class="list-section" open>
+            <summary data-i18n="visibleFeatures">Visible features</summary>
+            <ul id="featuresList"></ul>
+          </details>
+
+          <details class="list-section">
+            <summary data-i18n="measurementClues">Measurement clues</summary>
+            <ul id="measurementList"></ul>
+          </details>
+
+          <details class="list-section">
+            <summary data-i18n="likelyStandards">Likely standards</summary>
+            <ul id="standardsList"></ul>
+          </details>
+
+          <details class="list-section">
+            <summary data-i18n="alternatives">Alternatives</summary>
+            <ul id="alternativesList"></ul>
+          </details>
+
+          <details class="list-section">
+            <summary data-i18n="recommendedChecks">Recommended checks</summary>
+            <ul id="checksList"></ul>
+          </details>
+
+          <details class="list-section warnings" open>
+            <summary data-i18n="uncertainty">Uncertainty</summary>
+            <ul id="warningsList"></ul>
+          </details>
+
+          <details class="list-section warnings">
+            <summary data-i18n="missingEvidence">Missing evidence</summary>
+            <ul id="missingList"></ul>
+          </details>
+
+          <div class="result-actions primary-result-actions" aria-label="Main result actions">
+            <button id="exportPdfBtn" class="primary-btn compact" type="button" data-i18n="exportPdf">Export PDF</button>
+            <button id="shareResultBtn" class="secondary-btn" type="button" data-i18n="shareResult">Share result</button>
+            <button id="copyResultBtn" class="secondary-btn" type="button" data-i18n="copyResult">Copy result</button>
+          </div>
 
           <details class="review-save-panel">
             <summary>
@@ -376,7 +419,7 @@
             </section>
           </details>
 
-          <details class="advanced-result-actions">
+          <details class="advanced-result-actions dev-only">
             <summary>
               <span data-i18n="moreActions">More actions</span>
               <small data-i18n="moreActionsHelp">Developer and structured export options.</small>
@@ -386,72 +429,13 @@
             </div>
           </details>
 
-          <div class="result-grid">
-            <section>
-              <h3 data-i18n="likelyFunction">Likely function</h3>
-              <p id="likelyFunction"></p>
-            </section>
-            <section>
-              <h3 data-i18n="material">Material</h3>
-              <p id="possibleMaterial"></p>
-            </section>
-            <section>
-              <h3 data-i18n="partNumber">Part number</h3>
-              <p id="partNumber"></p>
-            </section>
-            <section>
-              <h3 data-i18n="markings">Markings</h3>
-              <p id="markingsText"></p>
-            </section>
-            <section>
-              <h3 data-i18n="detectedFamily">Detected family</h3>
-              <p id="componentFamily"></p>
-            </section>
-            <section>
-              <h3 data-i18n="nextPhoto">Next photo</h3>
-              <p id="nextPhoto"></p>
-            </section>
-          </div>
-
-          <section class="list-section">
-            <h3 data-i18n="evidenceSummary">Evidence summary</h3>
-            <p id="evidenceSummary"></p>
+          <section class="tester-feedback-card no-print">
+            <div>
+              <h3 data-i18n="resultFeedbackTitle">Help improve this result</h3>
+              <p data-i18n="resultFeedbackHelp">Tell us if the identification was correct, confusing, or missing an important clue.</p>
+            </div>
+            <button id="resultFeedbackBtn" class="primary-btn compact" type="button" data-i18n="resultFeedback">Send scan feedback</button>
           </section>
-
-          <details class="list-section" open>
-            <summary data-i18n="visibleFeatures">Visible features</summary>
-            <ul id="featuresList"></ul>
-          </details>
-
-          <details class="list-section">
-            <summary data-i18n="measurementClues">Measurement clues</summary>
-            <ul id="measurementList"></ul>
-          </details>
-
-          <details class="list-section">
-            <summary data-i18n="likelyStandards">Likely standards</summary>
-            <ul id="standardsList"></ul>
-          </details>
-
-          <details class="list-section">
-            <summary data-i18n="alternatives">Alternatives</summary>
-            <ul id="alternativesList"></ul>
-          </details>
-
-          <details class="list-section">
-            <summary data-i18n="recommendedChecks">Recommended checks</summary>
-            <ul id="checksList"></ul>
-          </details>
-
-          <details class="list-section warnings" open>
-            <summary data-i18n="uncertainty">Uncertainty</summary>
-            <ul id="warningsList"></ul>
-          </details>
-
-          <details class="list-section warnings">
-            <summary data-i18n="missingEvidence">Missing evidence</summary>
-            <ul id="missingList"></ul>
-          </details>
         </article>
 
         <div id="errorBox" class="error-box is-hidden"></div>
@@ -496,15 +480,6 @@
               <button id="reportDoneBtn" class="secondary-btn" type="button" data-i18n="done">Done</button>
               <span data-i18n="reportPreviewTip">Print opens a system dialog. When it closes, the app returns to the scan page.</span>
               <button id="printReportBtn" class="primary-btn compact" type="button" data-i18n="printSavePdf">Print / Save PDF</button>
-            </div>
-            <div class="page-header">
-              <div>
-                <h1 data-i18n="reportPreviewTitle">Report preview</h1>
-                <p data-i18n="reportPreviewHelp">Review the report, then print or save it as a PDF.</p>
-              </div>
-              <div class="page-actions no-print">
-                <button id="backFromReportBtn" class="secondary-btn" type="button" data-i18n="backToApp">Back to app</button>
-              </div>
             </div>
             <div id="reportPreview" class="report-preview"></div>
           </div>
@@ -657,115 +632,9 @@
             </div>
             <div class="settings-grid">
               <div class="settings-group-heading settings-wide">
-                <span data-i18n="settingsGroupUsage">Usage & connection</span>
-                <p data-i18n="settingsGroupUsageHelp">Daily scan allowance and backend status.</p>
+                <span data-i18n="settingsGroupGeneral">General</span>
+                <p data-i18n="settingsGroupGeneralHelp">Language, appearance, and today's free scans.</p>
               </div>
-              <section>
-                <h2 data-i18n="backend">Backend</h2>
-                <p id="backendStatus">Not checked yet.</p>
-                <button id="checkBackendBtn" class="secondary-btn" type="button" data-i18n="checkBackend">Check backend</button>
-              </section>
-              <section>
-                <h2 data-i18n="diagnosticsTitle">App diagnostics</h2>
-                <p data-i18n="diagnosticsHelp">Useful details for support and iPhone testing.</p>
-                <dl class="diagnostics-list">
-                  <div>
-                    <dt data-i18n="diagnosticsVersion">Version</dt>
-                    <dd id="appVersionText">-</dd>
-                  </div>
-                  <div>
-                    <dt data-i18n="diagnosticsInstallMode">Install mode</dt>
-                    <dd id="installModeText">-</dd>
-                  </div>
-                  <div>
-                    <dt data-i18n="diagnosticsServiceWorker">Offline cache</dt>
-                    <dd id="serviceWorkerText">-</dd>
-                  </div>
-                  <div>
-                    <dt data-i18n="diagnosticsNetwork">Network</dt>
-                    <dd id="networkStatusText">-</dd>
-                  </div>
-                  <div>
-                    <dt data-i18n="diagnosticsOverall">Overall status</dt>
-                    <dd id="diagnosticsOverallText">-</dd>
-                  </div>
-                  <div>
-                    <dt data-i18n="diagnosticsLastError">Latest problem</dt>
-                    <dd id="lastErrorText">-</dd>
-                  </div>
-                  <div>
-                    <dt data-i18n="diagnosticsPhoneUrl">iPhone URL</dt>
-                    <dd id="phoneUrlText">-</dd>
-                  </div>
-                </dl>
-                <div class="settings-link-actions">
-                  <button id="runDiagnosticsBtn" class="primary-btn compact" type="button" data-i18n="runDiagnostics">Run checks</button>
-                  <button id="reportProblemBtn" class="secondary-btn" type="button" data-i18n="reportProblem">Report a problem</button>
-                  <button id="copyDiagnosticsBtn" class="secondary-btn" type="button" data-i18n="copyDiagnostics">Copy diagnostics</button>
-                  <button id="copyPhoneUrlBtn" class="secondary-btn" type="button" data-i18n="copyPhoneUrl">Copy iPhone URL</button>
-                  <button id="downloadSupportBundleBtn" class="secondary-btn" type="button" data-i18n="downloadSupportBundle">Download support bundle</button>
-                </div>
-                <p id="diagnosticsStatus" class="settings-note"></p>
-              </section>
-              <section>
-                <h2 data-i18n="usageTitle">Usage limits</h2>
-                <div class="free-scans-card">
-                  <span data-i18n="freeScansToday">Free scans remaining today</span>
-                  <strong id="freeScansRemainingText">-</strong>
-                  <small id="freeScansRemainingHelp" data-i18n="freeScansNotChecked">Check backend to see today's remaining scans.</small>
-                </div>
-                <p id="usageStatus" data-i18n="usageNotChecked">Not checked yet.</p>
-                <p class="install-id"><span data-i18n="installIdLabel">Install ID</span>: <code id="installIdText"></code></p>
-                <div class="usage-meter">
-                  <div class="usage-row">
-                    <span data-i18n="usageServerDaily">Server daily</span>
-                    <strong id="dailyUsageText">0 / 0</strong>
-                  </div>
-                  <div class="meter-track"><span id="dailyUsageBar"></span></div>
-                </div>
-                <div class="usage-meter">
-                  <div class="usage-row">
-                    <span data-i18n="usageServerMonthly">Server monthly</span>
-                    <strong id="monthlyUsageText">0 / 0</strong>
-                  </div>
-                  <div class="meter-track"><span id="monthlyUsageBar"></span></div>
-                </div>
-                <div class="usage-meter">
-                  <div class="usage-row">
-                    <span data-i18n="usageDeviceDaily">Device daily</span>
-                    <strong id="deviceDailyUsageText">0 / 0</strong>
-                  </div>
-                  <div class="meter-track"><span id="deviceDailyUsageBar"></span></div>
-                </div>
-                <div class="usage-meter">
-                  <div class="usage-row">
-                    <span data-i18n="usageDeviceMonthly">Device monthly</span>
-                    <strong id="deviceMonthlyUsageText">0 / 0</strong>
-                  </div>
-                  <div class="meter-track"><span id="deviceMonthlyUsageBar"></span></div>
-                </div>
-              </section>
-              <div class="settings-group-heading settings-wide">
-                <span data-i18n="settingsGroupData">Data & preferences</span>
-                <p data-i18n="settingsGroupDataHelp">Local storage, backup, language, and appearance.</p>
-              </div>
-              <section>
-                <h2 data-i18n="localData">Local data</h2>
-                <p id="storageStatus"></p>
-              </section>
-              <section class="settings-wide">
-                <h2 data-i18n="dataManagementTitle">Data management</h2>
-                <p data-i18n="dataManagementHelp">Export or restore a full local backup. Page-specific delete actions stay on their own pages.</p>
-                <div class="settings-link-actions">
-                  <button id="exportAllDataBtn" class="secondary-btn" type="button" data-i18n="exportBackup">Export backup</button>
-                  <label class="secondary-btn file-action" for="importAllDataInput" data-i18n="importBackup">Import backup</label>
-                  <input id="importAllDataInput" class="hidden-file-input" type="file" accept="application/json">
-                </div>
-                <div class="data-actions-grid">
-                  <button id="clearPreferencesDataBtn" class="secondary-btn danger" type="button" data-i18n="clearPreferences">Reset preferences</button>
-                  <button id="clearAllLocalDataBtn" class="secondary-btn danger strong-danger" type="button" data-i18n="clearAllLocalData">Clear all local data</button>
-                </div>
-              </section>
               <section>
                 <h2 data-i18n="languageTitle">Language</h2>
                 <p data-i18n="languageHelp">Choose the interface and AI result language.</p>
@@ -785,22 +654,46 @@
                   <option value="workshop" data-i18n="themeWorkshop">Workshop</option>
                 </select>
               </section>
-              <section class="dev-only">
-                <h2 data-i18n="screenshotModeTitle">Screenshot mode</h2>
-                <p data-i18n="screenshotModeHelp">Hide local testing details for App Store screenshots.</p>
-                <label class="toggle-row">
-                  <input id="screenshotModeToggle" type="checkbox">
-                  <span data-i18n="screenshotModeToggle">Hide local diagnostics</span>
-                </label>
+              <section class="settings-wide settings-free-scans">
+                <div class="free-scans-card">
+                  <span data-i18n="freeScansToday">Free scans remaining today</span>
+                  <strong id="freeScansRemainingText">-</strong>
+                  <small id="freeScansRemainingHelp" data-i18n="freeScansNotChecked">Check backend to see today's remaining scans.</small>
+                </div>
+              </section>
+              <div class="settings-group-heading settings-wide">
+                <span data-i18n="settingsGroupProjects">Projects</span>
+                <p data-i18n="settingsGroupProjectsHelp">Organize scans by machine, assembly, or test setup.</p>
+              </div>
+              <section class="settings-wide">
+                <div class="inline-create wide">
+                  <input id="projectPageName" type="text" placeholder="Project name" data-i18n-placeholder="projectName">
+                  <button id="projectPageAddBtn" class="primary-btn compact" type="button" data-i18n="addProject">Add project</button>
+                </div>
+                <div id="projectList" class="management-list"></div>
+              </section>
+              <div class="settings-group-heading settings-wide">
+                <span data-i18n="settingsGroupData">Data & preferences</span>
+                <p data-i18n="settingsGroupDataHelp">Local storage, backup, language, and appearance.</p>
+              </div>
+              <section class="settings-wide">
+                <h2 data-i18n="dataManagementTitle">Data management</h2>
+                <p id="storageStatus"></p>
+                <p class="settings-note" data-i18n="dataManagementHelp">Export or restore a full local backup. Page-specific delete actions stay on their own pages.</p>
+                <div class="settings-link-actions">
+                  <button id="exportAllDataBtn" class="secondary-btn" type="button" data-i18n="exportBackup">Export backup</button>
+                  <label class="secondary-btn file-action" for="importAllDataInput" data-i18n="importBackup">Import backup</label>
+                  <input id="importAllDataInput" class="hidden-file-input" type="file" accept="application/json">
+                </div>
+                <div class="data-actions-grid">
+                  <button id="clearPreferencesDataBtn" class="secondary-btn danger" type="button" data-i18n="clearPreferences">Reset preferences</button>
+                  <button id="clearAllLocalDataBtn" class="secondary-btn danger strong-danger" type="button" data-i18n="clearAllLocalData">Clear all local data</button>
+                </div>
               </section>
               <div class="settings-group-heading settings-wide">
                 <span data-i18n="settingsGroupSupport">Support & trust</span>
                 <p data-i18n="settingsGroupSupportHelp">Help, privacy, installation, and AI safety information.</p>
               </div>
-              <section>
-                <h2 data-i18n="installTitle">Install</h2>
-                <p data-i18n="installHelp">On iPhone, open this page in Safari, tap Share, then Add to Home Screen.</p>
-              </section>
               <section>
                 <h2 data-i18n="supportTitle">Support & privacy</h2>
                 <p data-i18n="supportHelp">Open support and privacy information inside the app.</p>
@@ -816,6 +709,106 @@
                   <button id="reviewSafetyBtn" class="secondary-btn" type="button" data-i18n="reviewSafety">Review notice</button>
                   <button id="resetSafetyAckBtn" class="secondary-btn" type="button" data-i18n="resetAcknowledgement">Reset</button>
                 </div>
+              </section>
+              <section>
+                <h2 data-i18n="installTitle">Install</h2>
+                <p data-i18n="installHelp">On iPhone, open this page in Safari, tap Share, then Add to Home Screen.</p>
+              </section>
+              <details class="settings-advanced settings-wide">
+                <summary>
+                  <span data-i18n="settingsGroupTechnical">Technical details</span>
+                  <small data-i18n="settingsGroupTechnicalHelp">Connection, diagnostics, and usage limits for support.</small>
+                </summary>
+                <div class="settings-grid">
+                  <section>
+                    <h2 data-i18n="backend">Backend</h2>
+                    <p id="backendStatus">Not checked yet.</p>
+                    <button id="checkBackendBtn" class="secondary-btn" type="button" data-i18n="checkBackend">Check backend</button>
+                  </section>
+                  <section>
+                    <h2 data-i18n="usageTitle">Usage limits</h2>
+                    <p id="usageStatus" data-i18n="usageNotChecked">Not checked yet.</p>
+                    <p class="install-id"><span data-i18n="installIdLabel">Install ID</span>: <code id="installIdText"></code></p>
+                    <div class="usage-meter">
+                      <div class="usage-row">
+                        <span data-i18n="usageServerDaily">Server daily</span>
+                        <strong id="dailyUsageText">0 / 0</strong>
+                      </div>
+                      <div class="meter-track"><span id="dailyUsageBar"></span></div>
+                    </div>
+                    <div class="usage-meter">
+                      <div class="usage-row">
+                        <span data-i18n="usageServerMonthly">Server monthly</span>
+                        <strong id="monthlyUsageText">0 / 0</strong>
+                      </div>
+                      <div class="meter-track"><span id="monthlyUsageBar"></span></div>
+                    </div>
+                    <div class="usage-meter">
+                      <div class="usage-row">
+                        <span data-i18n="usageDeviceDaily">Device daily</span>
+                        <strong id="deviceDailyUsageText">0 / 0</strong>
+                      </div>
+                      <div class="meter-track"><span id="deviceDailyUsageBar"></span></div>
+                    </div>
+                    <div class="usage-meter">
+                      <div class="usage-row">
+                        <span data-i18n="usageDeviceMonthly">Device monthly</span>
+                        <strong id="deviceMonthlyUsageText">0 / 0</strong>
+                      </div>
+                      <div class="meter-track"><span id="deviceMonthlyUsageBar"></span></div>
+                    </div>
+                  </section>
+                  <section class="settings-wide">
+                    <h2 data-i18n="diagnosticsTitle">App diagnostics</h2>
+                    <p data-i18n="diagnosticsHelp">Useful details for support and iPhone testing.</p>
+                    <dl class="diagnostics-list">
+                      <div>
+                        <dt data-i18n="diagnosticsVersion">Version</dt>
+                        <dd id="appVersionText">-</dd>
+                      </div>
+                      <div>
+                        <dt data-i18n="diagnosticsInstallMode">Install mode</dt>
+                        <dd id="installModeText">-</dd>
+                      </div>
+                      <div>
+                        <dt data-i18n="diagnosticsServiceWorker">Offline cache</dt>
+                        <dd id="serviceWorkerText">-</dd>
+                      </div>
+                      <div>
+                        <dt data-i18n="diagnosticsNetwork">Network</dt>
+                        <dd id="networkStatusText">-</dd>
+                      </div>
+                      <div>
+                        <dt data-i18n="diagnosticsOverall">Overall status</dt>
+                        <dd id="diagnosticsOverallText">-</dd>
+                      </div>
+                      <div>
+                        <dt data-i18n="diagnosticsLastError">Latest problem</dt>
+                        <dd id="lastErrorText">-</dd>
+                      </div>
+                      <div>
+                        <dt data-i18n="diagnosticsPhoneUrl">iPhone URL</dt>
+                        <dd id="phoneUrlText">-</dd>
+                      </div>
+                    </dl>
+                    <div class="settings-link-actions">
+                      <button id="runDiagnosticsBtn" class="primary-btn compact" type="button" data-i18n="runDiagnostics">Run checks</button>
+                      <button id="reportProblemBtn" class="secondary-btn" type="button" data-i18n="reportProblem">Report a problem</button>
+                      <button id="copyDiagnosticsBtn" class="secondary-btn" type="button" data-i18n="copyDiagnostics">Copy diagnostics</button>
+                      <button id="copyPhoneUrlBtn" class="secondary-btn" type="button" data-i18n="copyPhoneUrl">Copy iPhone URL</button>
+                      <button id="downloadSupportBundleBtn" class="secondary-btn" type="button" data-i18n="downloadSupportBundle">Download support bundle</button>
+                    </div>
+                    <p id="diagnosticsStatus" class="settings-note"></p>
+                  </section>
+                </div>
+              </details>
+              <section class="dev-only">
+                <h2 data-i18n="screenshotModeTitle">Screenshot mode</h2>
+                <p data-i18n="screenshotModeHelp">Hide local testing details for App Store screenshots.</p>
+                <label class="toggle-row">
+                  <input id="screenshotModeToggle" type="checkbox">
+                  <span data-i18n="screenshotModeToggle">Hide local diagnostics</span>
+                </label>
               </section>
               <div class="settings-group-heading settings-wide dev-only">
                 <span data-i18n="settingsGroupDeveloper">Developer & release</span>
@@ -891,25 +884,12 @@
                   <button id="downloadReleaseChecklistBtn" class="secondary-btn" type="button" data-i18n="downloadReleaseChecklist">Download release checklist</button>
                 </div>
               </section>
-              <div class="settings-group-heading settings-wide">
-                <span data-i18n="settingsGroupProjects">Projects</span>
-                <p data-i18n="settingsGroupProjectsHelp">Organize scans by machine, assembly, or test setup.</p>
-              </div>
-              <section class="settings-wide">
-                <h2 data-i18n="projectsTitle">Projects</h2>
-                <p data-i18n="projectsHelp">Group scans by machine, assembly, or test setup.</p>
-                <div class="inline-create wide">
-                  <input id="projectPageName" type="text" placeholder="Project name" data-i18n-placeholder="projectName">
-                  <button id="projectPageAddBtn" class="primary-btn compact" type="button" data-i18n="addProject">Add project</button>
-                </div>
-                <div id="projectList" class="management-list"></div>
-              </section>
             </div>
           </div>
         </section>
       </div>
     </div>
 
-    <script src="/app.js?v=20260613-1"></script>
+    <script src="/app.js?v=20261208-1"></script>
   </body>
 </html>
