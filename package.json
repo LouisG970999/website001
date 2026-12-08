@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "smoke": "node scripts/smoke-test.js",
+    "test:ai": "node scripts/ai-fallback-test.js",
     "native:prepare": "node native/scripts/prepare-web-assets.js && node native/scripts/generate-privacy-manifest.js",
     "native:privacy": "node native/scripts/generate-privacy-manifest.js",
     "native:audit": "node native/scripts/native-audit.js",

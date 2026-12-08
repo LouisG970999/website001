@@ -43,6 +43,16 @@ services:
         value: 2500
       - key: GEMINI_API_KEY
         sync: false
+      - key: AI_PROVIDER
+        sync: false
+      - key: AI_FALLBACK_PROVIDERS
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
       - key: BETA_ACCESS_CODE
         sync: false
       - key: FEEDBACK_ADMIN_CODE
