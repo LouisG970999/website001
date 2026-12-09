@@ -255,7 +255,24 @@ aussehen". Take the design language, never copy layouts, text or images.
 | Lists | numbered rows 01/02/03 with rules on navy | numbered steps | Process as ruled numbered list on navy |
 | Cards | 24px radius, one blue highlight card | 26px dark cards | Max 4 bento tiles in an uneven grid, one blue; never 3 equal in a row |
 | Rhythm | dark/white sections alternate | photo bands, marquee | Navy/paper alternation; one marquee band of real part types is allowed |
-| Motion | `.reveal` on scroll | reveal, marquee | Only one load animation (hero) + optional marquee; respect `prefers-reduced-motion` |
+| Motion | `.reveal` on scroll | reveal, marquee | See "Motion" below |
 
 Not taken: Inter (banned), blue→cyan gradients, centered section headings,
 stock/automotive photos, invented ratings or review counts.
+
+## Motion (Louis, 9 Dec 2026: "nicht starr, dynamische Aspekte")
+
+A few connected movements that all tell the scanning story, implemented in
+`website/assets/site.js` + the "Motion" block of `website/assets/site.css`:
+
+1. Hero headline lines rise in once on load.
+2. Hero phone runs a scan loop (9s): beam sweeps the photo, result rows appear
+   one by one, confidence counts up.
+3. Marquee band of real part types (pauses on hover).
+4. Sections and tiles reveal once on scroll (`.reveal`).
+5. "How it works" line fills with scroll progress.
+6. Hover: tiles lift 4px with a blue border, button arrows slide 4px.
+
+Nothing else moves. All motion is off with `prefers-reduced-motion` and when JS
+is off (content is visible by default; `.motion` on `<html>` enables it).
+The phone mockup is a miniature: text inside it may use 14px/32px sizes.

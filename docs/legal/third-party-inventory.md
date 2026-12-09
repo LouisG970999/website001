@@ -11,6 +11,14 @@ Review this inventory against the exact deployed backend and archived iOS build 
 | `@capacitor/core` | Native/web bridge | MIT | Native iOS app |
 | `@capacitor/ios` | Capacitor iOS runtime | MIT | Native iOS app |
 
+Website fonts (self-hosted in `website/assets/fonts/`, no external requests):
+
+| Font | Purpose | License | Included in |
+| --- | --- | --- | --- |
+| Archivo (variable) | Website headlines | SIL OFL 1.1 (`OFL-Archivo.txt`) | Website |
+| IBM Plex Sans | Website body text | SIL OFL 1.1 (`OFL-IBM-Plex-Sans.txt`) | Website |
+| JetBrains Mono | Website labels and measurements | SIL OFL 1.1 (`OFL-JetBrains-Mono.txt`) | Website |
+
 Official source and license:
 
 - https://github.com/ionic-team/capacitor
