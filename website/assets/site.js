@@ -19,6 +19,18 @@
     onScroll();
   }
 
+  // Copy contact address (works even if the system mail handler is broken).
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy");
+      var out = btn.closest(".contact-box") && btn.closest(".contact-box").querySelector(".copy-status");
+      var done = function (ok) { if (out) out.textContent = ok ? "Copied: " + text : "Select the address above and copy it"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else { done(false); }
+    });
+  });
+
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) return;
   document.documentElement.classList.add("motion");

@@ -189,6 +189,12 @@ main{flex:1;display:block}
 .cta .wrap{position:relative}
 .cta .lead{margin:var(--space-3) 0 var(--space-4)}
 
+/* Contact box (address always visible: mailto handlers can be broken) */
+.contact-box{margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--white-14);max-width:640px}
+.contact-mail{display:block;margin:var(--space-1) 0 var(--space-3);font:400 clamp(24px,4vw,48px)/1.1 var(--font-display);color:var(--white);user-select:all;word-break:break-all}
+button.btn{cursor:pointer;font-family:var(--font-body)}
+.copy-status{min-height:24px;margin-top:var(--space-2);color:var(--accent-on-ink);font:700 var(--fs-label)/16px var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
+
 /* Legal and text pages */
 .narrow{max-width:1280px;margin:0 auto;padding:var(--space-6) var(--space-6) var(--space-12)}
 .narrow>*{max-width:780px}
