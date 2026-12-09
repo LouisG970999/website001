@@ -50,7 +50,7 @@
     if (status) status.textContent = "Analysing photo …";
     setTimeout(function () {
       phone.setAttribute("data-state", "done");
-      if (status) status.textContent = "Result ready · verify width";
+      if (status) status.textContent = "Result ready · 3 checks open";
     }, 2400);
   }
   cycle();
