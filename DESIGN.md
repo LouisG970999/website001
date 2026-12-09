@@ -27,18 +27,20 @@ What the current CSS does today, and what these rules replace:
 - Shadows: soft `rgba(16,32,51,.11)` shadows on panels via `--shadow`.
 - The website has a `.grid-3` of `.card`s (rounded, bordered, three in a row). That pattern is now forbidden.
 
-## 1. Aesthetic direction: **Technical (engineering datasheet)**
+## 1. Aesthetic direction: **Technical, dark (navy + electric blue)**
 
-The app identifies mechanical parts. It should look like a good manufacturer's
-datasheet or a technical drawing: precise, dense where it matters, honest about
-uncertainty, no decoration. Hierarchy comes from **type and space**, not from
-boxes, borders and shadows.
+Inspired by sallmannshofer.com and flokensocialmediasolutions.com (see
+"Reference" at the end). The site should look like a confident Austrian tech
+studio presenting a precise tool: big condensed headlines, mono eyebrow labels,
+numbered ruled lists, and sections that alternate between deep navy and light
+paper. Hierarchy comes from **type and space**, not from boxes and shadows.
 
-- Left-aligned, on a grid. Measurements and codes in mono.
-- Thin rules (1px) separate data, like a table in a datasheet. No boxed cards.
-- One loud color (Signal orange) marks the one thing that matters on a screen.
-- Real content only: real part names, real measurements ("M8 × 1.25, ISO 4017"),
-  real German UI copy. Never Lorem ipsum, never "Feature one / Feature two".
+- Left-aligned on a 12-column grid. Measurements and codes in mono.
+- Sections alternate: navy (hero, process, final CTA) and paper (functions,
+  pricing, FAQ). That contrast replaces borders and shadows.
+- One loud color (electric blue) marks the one thing that matters per section.
+- Real content only: real part names, real measurements ("M8 × 40, ISO 4017"),
+  real German copy. Never Lorem ipsum, never "Feature one / Feature two".
 
 ## 2. Fonts
 
@@ -49,7 +51,7 @@ CDN (privacy: the site promises "no external requests"; see top of
 
 | Role | Font | Weights used | Use |
 | --- | --- | --- | --- |
-| Display | **Archivo** (variable, width axis) | 200 and 800 only | Page titles, part name on the result, website hero |
+| Display | **Archivo** (variable, width axis) | 800 condensed (`font-stretch: 62%`, uppercase) and 200 normal width | Headlines (800, uppercase, tight), contrast lines and big numbers (200) |
 | Body | **IBM Plex Sans** | 400, 600 | Running text, buttons, form labels |
 | Mono | **JetBrains Mono** | 400, 700 | Measurements, standards (DIN/ISO), confidence %, scan IDs, small labels |
 
@@ -67,49 +69,40 @@ Fallbacks in a stack are fine only after the self-hosted font.
 
 ONE dominant color, ONE accent. Everything else is a tint of those two, made with
 `color-mix()`. Defined once in `:root` and used only through variables. No hex
-values outside the `:root` blocks.
+values outside the `:root` block.
 
 ```css
 :root {
   /* the two colors */
-  --ink: #0e2235;      /* dominant: blueprint ink. Text, rules, dark surfaces */
-  --signal: #ff5f1f;   /* accent: signal orange. Primary action, key value, focus */
+  --ink: #07111f;      /* dominant: deep navy. Dark sections, text on paper */
+  --accent: #165dff;   /* accent: electric blue. Primary button, key word, focus */
 
-  /* neutrals (paper is the background, not a third color) */
-  --paper: #f5f3ee;
+  /* neutrals (backgrounds, not extra colors) */
+  --paper: #f4f5f2;    /* light sections */
+  --white: #ffffff;    /* text on navy */
 
   /* derived only, never new hues */
-  --ink-70: color-mix(in srgb, var(--ink) 70%, var(--paper));  /* secondary text */
-  --ink-40: color-mix(in srgb, var(--ink) 40%, var(--paper));  /* hint text */
-  --ink-12: color-mix(in srgb, var(--ink) 12%, var(--paper));  /* 1px rules */
-  --ink-04: color-mix(in srgb, var(--ink) 4%, var(--paper));   /* quiet fills */
-  --signal-12: color-mix(in srgb, var(--signal) 12%, var(--paper)); /* warning fills */
-  --signal-text: color-mix(in srgb, var(--signal) 60%, var(--ink)); /* orange TEXT, 5.6:1 on paper */
-}
-
-:root[data-theme="dark"],
-:root[data-theme="workshop"] {
-  --paper: #0e2235;   /* ink becomes the surface */
-  --ink: #f5f3ee;     /* paper becomes the text */
-  --signal: #ff7a3d;  /* slightly lighter for contrast on dark */
-  --signal-text: var(--signal); /* 6.2:1 on ink */
+  --ink-70: color-mix(in srgb, var(--ink) 70%, var(--paper));   /* secondary text on paper */
+  --ink-12: color-mix(in srgb, var(--ink) 12%, var(--paper));   /* 1px rules on paper */
+  --white-70: color-mix(in srgb, var(--white) 70%, var(--ink)); /* secondary text on navy */
+  --white-14: color-mix(in srgb, var(--white) 14%, var(--ink)); /* 1px rules on navy */
+  --accent-on-ink: color-mix(in srgb, var(--accent) 70%, var(--white)); /* blue text on navy */
 }
 ```
 
+Contrast (checked): ink on paper 17:1, `--accent` on paper 4.8:1, white on
+`--accent` 5.2:1, `--accent` on navy only 3.7:1, so blue **text** on navy uses
+`--accent-on-ink` (~5.5:1).
+
 Rules:
-- Signal orange appears **once or twice per screen**: the main action and/or the
-  one value the user must check. Not on headings, not as decoration.
-- Pure `--signal` on paper is only 2.7:1, so it is for fills (buttons, bars,
-  markers) with ink text on top (5.3:1). Orange **text** always uses `--signal-text`.
-- Warnings ("measure before use", low confidence) use `--signal-text` on
-  `--signal-12`. Errors and destructive buttons also use `--signal`, with an
-  explicit word ("Löschen", "Fehler"); no separate red.
-- The two dark themes (dark, workshop) become one dark theme with the same two
-  colors swapped. Workshop stays as a name in settings if needed, same tokens.
-- **Banned:** purple or indigo gradients on white (or anywhere). No gradients on
-  backgrounds at all; the current `--page-wash` and grid backgrounds go.
-- Contrast: body text ≥ 4.5:1, large display ≥ 3:1. Check `--ink-40` only on
-  hints, never on body text.
+- Blue appears **once or twice per section**: the primary button and/or one
+  highlighted word in a headline. Not on every heading, not as decoration.
+- Warnings ("measure before use") use ink text with a 2px `--accent` left rule.
+- No separate dark theme: the navy/paper rhythm is fixed
+  by section, in light and dark system mode alike.
+- **Banned:** purple or indigo anywhere, gradients on white, multi-color
+  gradients (no blue→cyan like Floken). At most one radial glow of `--accent`
+  at low strength behind the hero visual on navy.
 
 ## 4. Spacing and type scale
 
@@ -196,11 +189,11 @@ new component is really needed, add it to this table in the same PR.
 
 ## 6. Shape, lines, depth
 
-- Radius: `0` for panels and sections, `2px` for buttons and inputs, `999px` only
-  for the `.source-pill` tag. Nothing else.
+- Radius: `0` for sections, `8px` for buttons and inputs, `16px` for the
+  phone mockup and the few bento tiles, `999px` for tags. Nothing else.
 - Separation: 1px `--ink-12` rules and space. Not boxes inside boxes.
 - Shadows: **none by default.** Only two elements float and get one real shadow:
-  the safety dialog and the toast (`0 16px 48px color-mix(in srgb, var(--ink) 24%, transparent)`).
+  the hero phone mockup and the mobile menu (`0 32px 64px color-mix(in srgb, var(--ink) 40%, transparent)`).
 
 ## 7. Forbidden
 
@@ -233,17 +226,36 @@ Display, no 20px cards, no three cards in a row.
 Website section order, in the technical language of this file:
 
 1. **Nav**: wordmark left, "So funktioniert's / Preise / Support" links, one
-   `--signal` button "Beta testen" right. 64px high, 1px rule below.
+   `--accent` button "Beta testen" right. 64px high, 1px rule below.
 2. **Hero**: left-aligned H1 at `--fs-hero` (weight pair 800/200), one subhead,
    CSS-drawn store badges (App Store "bald verfügbar", Web-Beta live; no logos
-   we are not allowed to use), and a CSS-only phone frame (2px radius, ink
-   outline) showing the real result screen. No stock screenshots.
+   we are not allowed to use), and a CSS-only phone frame (16px radius) showing the real result screen. No stock screenshots.
 3. **Functions**: three functions as a **ruled, numbered list** (01/02/03, one
    row each), not three cards. CSS/mono glyphs only, no icon library.
 4. **Social proof**: real beta tester quotes only, as a ruled list with name +
    role. Until real quotes exist, show the real beta numbers instead. No
    invented ratings like "4.9 ★".
 5. **Pricing**: Free vs Pro toggle (Monat/Jahr). Pro highlighted by size and a
-   2px `--signal` top rule, not a colored box. Prices only once decided.
+   2px `--accent` top rule, not a colored box. Prices only once decided.
 6. **Footer CTA**: one line "Erstes Bauteil jetzt scannen" + button. Bloom allows
-   one gradient here; we use none, the `--ink` surface (dark band) instead.
+   one gradient here; we use the `--ink` band with at most one soft `--accent` radial glow.
+
+## Reference: sallmannshofer.com + flokensocialmediasolutions.com
+
+Louis' visual target for the website (9 Dec 2026): "so soll es ungefähr
+aussehen". Take the design language, never copy layouts, text or images.
+
+| Aspect | Sallmannshofer | Floken | What we take |
+| --- | --- | --- | --- |
+| Colors | `#07111f` navy, `#165dff` blue, `#f4f5f2` paper | `#061024` navy, `#1d4ed8` blue, white | Navy + electric blue + paper (section 3) |
+| Headline font | Inter, ~78px, weight 570 | Anton, uppercase, ~64px | Archivo 800 condensed uppercase (Anton feel, but 200/800 pair possible) |
+| Body / mono | Inter | Archivo + JetBrains Mono | IBM Plex Sans + JetBrains Mono |
+| Eyebrow | blue mono-ish caps with a short line before it | mono caps "SCHRITT 1 · …" | `--fs-label` mono caps, `--accent-on-ink`/`--accent`, 24px line before |
+| Hero | dark photo, left text, two buttons | left headline, phone mockups, rating line | Navy hero, left headline, CSS phone with the real result screen |
+| Lists | numbered rows 01/02/03 with rules on navy | numbered steps | Process as ruled numbered list on navy |
+| Cards | 24px radius, one blue highlight card | 26px dark cards | Max 4 bento tiles in an uneven grid, one blue; never 3 equal in a row |
+| Rhythm | dark/white sections alternate | photo bands, marquee | Navy/paper alternation; one marquee band of real part types is allowed |
+| Motion | `.reveal` on scroll | reveal, marquee | Only one load animation (hero) + optional marquee; respect `prefers-reduced-motion` |
+
+Not taken: Inter (banned), blue→cyan gradients, centered section headings,
+stock/automotive photos, invented ratings or review counts.
