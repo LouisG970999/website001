@@ -28,7 +28,7 @@ App, die mechanische Bauteile anhand von Smartphone-Fotos identifiziert. Node-Se
 | `docs/ios/` | iOS-Verpackung und Privacy Manifest |
 | `docs/operations/` | Deployment, Hosting, Feedback-Betrieb, n8n, Monitor |
 | `docs/legal/` | Datenschutzentwurf, Drittanbieter-Inventar |
-| `docs/website/`, `website/` | Brief und Test-Version der Firmenwebsite |
+| `docs/website/`, `website/` | Brief und öffentliche Website techspecscanner.com (statisch, siehe `website/README.md`) |
 
 ## Prüfen vor jedem Commit
 `npm run release:audit`, `npm run native:audit`, `npm run smoke`.

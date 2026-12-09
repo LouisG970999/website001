@@ -37,7 +37,7 @@
         </div>
         <ul class="safety-list">
           <li data-i18n="safetyAi">AI results can be incomplete or incorrect and must be verified with measurements, markings, manufacturer documentation, and engineering judgment.</li>
-          <li data-i18n="safetyPrivacy">Photos and scan context you submit are sent through the backend to Google Gemini for analysis.</li>
+          <li data-i18n="safetyPrivacy">Photos and scan context you submit are sent through the backend to an AI provider for analysis (normally Google Gemini).</li>
           <li data-i18n="safetyNoSoleUse">Do not use the result as the sole basis for safety-critical, purchasing, repair, or design decisions.</li>
           <li data-i18n="safetySecrets">Do not submit API keys, passwords, private documents, or unrelated personal data.</li>
         </ul>
@@ -568,7 +568,7 @@
               </section>
               <section>
                 <h2 data-i18n="privacyAiTitle">AI processing</h2>
-                <p data-i18n="privacyAiText">When AI analysis is enabled, submitted component images and scan context are sent through the backend to Google Gemini for processing.</p>
+                <p data-i18n="privacyAiText">When AI analysis is enabled, submitted component images and scan context are sent through the backend to an AI provider for processing: normally Google Gemini, or a fallback provider (OpenAI, Anthropic Claude or OpenRouter) if Gemini is unavailable.</p>
               </section>
               <section>
                 <h2 data-i18n="privacyLocalTitle">Local-first storage</h2>

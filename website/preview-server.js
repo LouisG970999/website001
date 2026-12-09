@@ -2,7 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const root = path.resolve(__dirname, "..");
+const root = __dirname;
 const port = Number(process.env.PORT || 4177);
 const mime = {
   ".html": "text/html; charset=utf-8",
@@ -18,7 +18,7 @@ const mime = {
 http
   .createServer((req, res) => {
     let pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-    if (pathname === "/") pathname = "/website/techspec-scanner_testwebsite_v1.html";
+    if (pathname.endsWith("/")) pathname += "index.html";
 
     const filePath = path.normalize(path.join(root, pathname));
     if (!filePath.startsWith(root)) {
@@ -29,8 +29,8 @@ http
 
     fs.readFile(filePath, (error, data) => {
       if (error) {
-        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-        res.end("Not found");
+        res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+        res.end(fs.readFileSync(path.join(root, "404.html")));
         return;
       }
 
