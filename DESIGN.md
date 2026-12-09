@@ -83,6 +83,7 @@ values outside the `:root` blocks.
   --ink-12: color-mix(in srgb, var(--ink) 12%, var(--paper));  /* 1px rules */
   --ink-04: color-mix(in srgb, var(--ink) 4%, var(--paper));   /* quiet fills */
   --signal-12: color-mix(in srgb, var(--signal) 12%, var(--paper)); /* warning fills */
+  --signal-text: color-mix(in srgb, var(--signal) 60%, var(--ink)); /* orange TEXT, 5.6:1 on paper */
 }
 
 :root[data-theme="dark"],
@@ -90,13 +91,16 @@ values outside the `:root` blocks.
   --paper: #0e2235;   /* ink becomes the surface */
   --ink: #f5f3ee;     /* paper becomes the text */
   --signal: #ff7a3d;  /* slightly lighter for contrast on dark */
+  --signal-text: var(--signal); /* 6.2:1 on ink */
 }
 ```
 
 Rules:
 - Signal orange appears **once or twice per screen**: the main action and/or the
   one value the user must check. Not on headings, not as decoration.
-- Warnings ("measure before use", low confidence) use `--signal` text on
+- Pure `--signal` on paper is only 2.7:1, so it is for fills (buttons, bars,
+  markers) with ink text on top (5.3:1). Orange **text** always uses `--signal-text`.
+- Warnings ("measure before use", low confidence) use `--signal-text` on
   `--signal-12`. Errors and destructive buttons also use `--signal`, with an
   explicit word ("Löschen", "Fehler"); no separate red.
 - The two dark themes (dark, workshop) become one dark theme with the same two
