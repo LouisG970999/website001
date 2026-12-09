@@ -31,103 +31,127 @@
         <div>
           <p class="eyebrow">Privacy</p>
           <h1>Privacy Policy</h1>
-          <p>This policy explains how TechSpec Scanner processes photos, notes, usage counters, feedback, and local app data.</p>
+          <p>How TechSpec Scanner processes photos, scan details, usage counters, feedback and local app data, and which rights you have under the GDPR.</p>
         </div>
         <div class="hero-card">
           <img src="/icons/icon-192.png" alt="">
           <strong>Last updated</strong>
-          <span data-support-field="publicationDate">2026-06-11</span>
+          <span data-support-field="publicationDate">2026-12-09</span>
         </div>
       </section>
 
       <section class="content-grid">
-        <article class="content-panel notice wide">
-          <h2>Current beta status</h2>
-          <p>This policy describes the hosted beta available at the date shown above. The final legal publisher identity and any native iOS services will be reviewed again before App Store submission.</p>
+        <article class="content-panel wide">
+          <h2 id="controller">1. Who is responsible</h2>
+          <p>The controller under the EU General Data Protection Regulation (GDPR) is:</p>
+          <address>
+          Louis Gurtner<br>
+          Kreuzackergasse 488<br>
+          2823 Pitten<br>
+          Austria<br>
+          Email: <a href="mailto:support@techspecscanner.com">support@techspecscanner.com</a>
+          </address>
+          <p>TechSpec Scanner is run by an individual. No data protection officer has been appointed because the law does not require one.</p>
         </article>
 
         <article class="content-panel wide">
-          <h2>Overview</h2>
-          <p>TechSpec Scanner helps users identify mechanical components from photos, notes, measurements, and related scan information. The app uses an AI backend to analyze submitted component images and return a structured technical result.</p>
-        </article>
-
-        <article class="content-panel">
-          <h2>Data we process</h2>
+          <h2 id="summary">2. Summary</h2>
           <ul>
-            <li>Photos of mechanical components that you choose to submit for analysis.</li>
-            <li>Context notes, measurements, project names, technician notes, corrections, and evaluation labels that you enter.</li>
-            <li>Beta feedback messages, optional contact email, app version, browser/device details, and the page or feature you report.</li>
-            <li>Technical request information such as request time, anonymous installation ID, usage counters, and server-side scan limits.</li>
-            <li>App settings stored locally on your device, such as language, theme, recent scans, known parts, and testing entries.</li>
+          <li>You do not need an account. We do not ask for your name.</li>
+          <li>Your scan history, known parts, projects and settings stay on your device.</li>
+          <li>Photos and scan details are sent to our server and to an AI provider <strong>only when you start an analysis</strong>. Our server does not keep the photos.</li>
+          <li>We count scans per installation with a random ID to limit costs and prevent abuse.</li>
+          <li>No advertising, no analytics, no tracking, no cookies, no sale of data.</li>
           </ul>
-        </article>
-
-        <article class="content-panel">
-          <h2>How we use data</h2>
-          <ul>
-            <li>Analyze mechanical components and generate scan results.</li>
-            <li>Display scan history, reports, known-parts matches, and testing statistics.</li>
-            <li>Maintain usage limits, prevent abuse, and control API costs.</li>
-            <li>Improve product reliability based on scan evaluations and corrections.</li>
-          </ul>
-        </article>
-
-        <article class="content-panel">
-          <h2>AI processing</h2>
-          <p>When AI analysis is enabled, submitted component images and related scan context are sent to our backend and then to Google Gemini for processing. The AI response is returned to the app as a structured component identification result.</p>
-          <p>AI results may be incomplete or incorrect. Users should verify the output using physical measurements, markings, manufacturer documentation, and engineering judgment before using the result for maintenance, purchasing, safety, or design decisions.</p>
-        </article>
-
-        <article class="content-panel">
-          <h2>Local storage</h2>
-          <p>The app stores scan history, known parts, projects, reports, testing entries, language, theme, and readiness checklist data in local browser storage on your device. This local data remains on the device/browser unless you export it, delete it, clear browser data, or later use a future cloud-sync feature.</p>
-        </article>
-
-        <article class="content-panel">
-          <h2>Server storage</h2>
-          <p>The backend stores usage counters such as daily and monthly scan counts. Anonymous per-installation usage records are automatically removed after 90 days of inactivity. Aggregate, non-identifying usage totals may be retained for service operation, capacity planning, and cost control.</p>
-          <p>The app may generate a random anonymous installation ID stored locally on the device. This ID is used to apply per-device scan limits and prevent abuse. It is not intended to identify a person by name.</p>
-          <p>Beta feedback stored by the TechSpec Scanner backend is automatically removed after 180 days. Hosting logs may include timestamps, request status, approximate technical request metadata, IP addresses, and error information for a limited period determined by the hosting provider.</p>
-          <p>The TechSpec Scanner backend processes uploaded scan images in memory and does not create a permanent photo library from them. Images and scan context are transmitted to Google Gemini for analysis and are subject to Google's applicable service terms and data-handling settings.</p>
-        </article>
-
-        <article class="content-panel">
-          <h2>Sharing with third parties</h2>
-          <p>We may share submitted scan data with service providers needed to operate the app, including Google Gemini / Google Cloud for AI analysis, hosting and infrastructure providers, and payment providers if paid plans are added later.</p>
-          <p>If feedback automation is enabled, beta feedback may also be sent to a configured workflow provider such as n8n or a similar automation service for support triage, email notifications, spreadsheets, or task tracking. Copies created in those external systems follow the retention settings of the configured provider and should be deleted there separately when required.</p>
-          <p>We do not sell personal data.</p>
-        </article>
-
-        <article class="content-panel">
-          <h2>User choices</h2>
-          <ul>
-            <li>Choose whether to submit images for analysis.</li>
-            <li>Delete local scan history, known-parts data, test logs, readiness data, preferences, acknowledgement data, or all local app data.</li>
-            <li>Export reports, JSON records, CSV test logs, known-parts libraries, or a full local backup.</li>
-            <li>Import a local backup to restore device/browser data.</li>
-            <li>Contact support to request deletion of hosted beta feedback by providing the feedback ID, approximate date, and optional contact email used.</li>
-          </ul>
-          <p><a href="/support/privacy-choices.html">Open privacy and data controls</a></p>
-        </article>
-
-        <article class="content-panel">
-          <h2>Security</h2>
-          <p>The Gemini API key is stored only on the backend and is not included in the app frontend. Production deployments should use HTTPS, server-side API protection, request size limits, usage limits, billing alerts, and secure environment variables.</p>
-        </article>
-
-        <article class="content-panel">
-          <h2>Children</h2>
-          <p>TechSpec Scanner is intended for technical and professional use and is not directed at children.</p>
         </article>
 
         <article class="content-panel wide">
-          <h2>Contact</h2>
-          <p>For privacy questions, contact:</p>
-          <p>
-            <span data-support-field="publisherName">TechSpec Scanner</span><br>
-            <a href="mailto:support@techspecscanner.com" data-support-field="supportEmail">support@techspecscanner.com</a><br>
-            <a href="/support/" data-support-field="supportWebsite">/support/</a>
-          </p>
+          <h2 id="device">3. Data stored only on your device</h2>
+          <p>The app stores scan history, photos you added to scans, results, notes, measurements, corrections, known parts, projects, test entries, language, theme and similar settings in the local storage of your device or browser. We have no access to this data. It stays there until you delete it in the app's settings, delete the app or clear your browser data. Files you export (PDF, JSON, CSV, backups) are under your control.</p>
+        </article>
+
+        <article class="content-panel wide">
+          <h2 id="analysis">4. AI analysis of your photos</h2>
+          <p><strong>What is processed:</strong> when you start an analysis, the app sends the photos you selected, the notes, measurements, project name and other scan details you entered, the app language and a random installation ID to our server. The server forwards the photos and scan details (without the installation ID) to an AI provider and returns the result to your device.</p>
+          <p><strong>Which AI provider:</strong> we normally use <strong>Google Gemini</strong> (Google). If Gemini is not available or overloaded, the request can automatically be handled by one of the following providers instead. Each request is handled by only one provider at a time.</p>
+          <div class="table-wrap">
+          <table>
+          <thead><tr><th>Provider</th><th>Company</th><th>Role</th></tr></thead>
+          <tbody>
+          <tr><td>Google Gemini API</td><td>Google Ireland Ltd., Ireland / Google LLC, USA</td><td>Standard provider</td></tr>
+          <tr><td>OpenAI API</td><td>OpenAI Ireland Ltd., Ireland / OpenAI, L.L.C., USA</td><td>Fallback (only if enabled)</td></tr>
+          <tr><td>Claude API</td><td>Anthropic, PBC, USA</td><td>Fallback (only if enabled)</td></tr>
+          <tr><td>OpenRouter</td><td>OpenRouter, Inc., USA</td><td>Fallback (only if enabled). OpenRouter passes the request on to the model provider it routes to.</td></tr>
+          </tbody>
+          </table>
+          </div>
+          <p>How long the providers keep requests, and whether they may use them to improve their services, depends on their API terms and the plan we use. Please do not photograph people, documents with personal data or confidential information.</p>
+          <p><strong>Legal basis:</strong> Art. 6(1)(b) GDPR, because the analysis is the service you request.</p>
+        </article>
+
+        <article class="content-panel wide">
+          <h2 id="server">5. Usage limits and server logs</h2>
+          <p>The app creates a random installation ID on first start. It does not contain your name or device identifiers. Our server stores, per installation ID, how many scans were made per day and month, the time of the last scan and which AI model was used. Overall totals without the installation ID are kept for cost planning.</p>
+          <p>To protect the service, the server briefly keeps the IP address and installation ID in memory to limit the number of requests per minute. Our hosting provider records technical access logs (time, IP address, requested address, status code, browser information).</p>
+          <p><strong>Legal basis:</strong> Art. 6(1)(f) GDPR. Our legitimate interest is a secure, stable service and keeping AI costs under control.</p>
+        </article>
+
+        <article class="content-panel wide">
+          <h2 id="feedback">6. Feedback and support emails</h2>
+          <p>If you send feedback in the app, we store your message, the category, rating and verdict you chose, the app page it refers to, app version, screen size, browser and device information (user agent), the installation ID and, if you enter it, your email address. If you email us, we receive your email address and the content of your message.</p>
+          <p>We use this data only to answer you and to improve the app. <strong>Legal basis:</strong> Art. 6(1)(f) GDPR (answering requests and improving the app) and, where your request concerns the use of the app, Art. 6(1)(b) GDPR.</p>
+        </article>
+
+        <article class="content-panel wide">
+          <h2 id="website">7. This website</h2>
+          <p>When you visit techspecscanner.com, the hosting provider processes the technical data your browser sends (IP address, time, requested page, referrer, browser and operating system) to deliver the page and to protect it against attacks. <strong>Legal basis:</strong> Art. 6(1)(f) GDPR.</p>
+          <p>This website does not use cookies, analytics, advertising, social media plugins or externally loaded fonts or scripts.</p>
+        </article>
+
+        <article class="content-panel wide">
+          <h2 id="recipients">8. Service providers and transfers outside the EU</h2>
+          <ul>
+          <li><strong>Hosting</strong> of the app server and this website: Render Services, Inc., USA.</li>
+          <li><strong>AI analysis:</strong> the providers listed in section 4.</li>
+          <li><strong>Email:</strong> the email provider of support@techspecscanner.com.</li>
+          <li><strong>Feedback automation</strong> (only if enabled): a workflow service such as n8n that forwards feedback to us by email or into a spreadsheet.</li>
+          </ul>
+          <p>These providers process data on our behalf on the basis of data processing agreements (Art. 28 GDPR). Some of them are located in the USA or may access data from there. Transfers take place on the basis of the EU–US Data Privacy Framework where the recipient is certified (Art. 45 GDPR) and otherwise on the basis of the EU Standard Contractual Clauses (Art. 46(2)(c) GDPR).</p>
+        </article>
+
+        <article class="content-panel wide">
+          <h2 id="retention">9. How long data is kept</h2>
+          <div class="table-wrap">
+          <table>
+          <thead><tr><th>Data</th><th>Retention</th></tr></thead>
+          <tbody>
+          <tr><td>Photos and scan details on our server</td><td>Only while the analysis runs (in memory, not saved)</td></tr>
+          <tr><td>Photos and requests at the AI provider</td><td>According to the provider's API terms, usually up to 30 days for abuse monitoring</td></tr>
+          <tr><td>Usage counters per installation ID</td><td>Deleted automatically after 90 days of inactivity (no scan)</td></tr>
+          <tr><td>Feedback stored on our server</td><td>Deleted automatically after 180 days</td></tr>
+          <tr><td>Support emails</td><td>Until the request is resolved, then at most 2 years</td></tr>
+          <tr><td>Hosting access logs</td><td>According to the hosting provider, usually a few weeks</td></tr>
+          <tr><td>Data on your device</td><td>Until you delete it</td></tr>
+          </tbody>
+          </table>
+          </div>
+        </article>
+
+        <article class="content-panel wide">
+          <h2 id="rights">10. Your rights</h2>
+          <p>You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to object to processing based on legitimate interests (Art. 21). To use these rights, write to <a href="mailto:support@techspecscanner.com">support@techspecscanner.com</a>. Because we do not know your name, it helps if you send the feedback ID or the approximate date of your feedback.</p>
+          <p>You also have the right to lodge a complaint with a supervisory authority. In Austria this is the <strong>Datenschutzbehörde</strong>, Barichgasse 40–42, 1030 Vienna, <a href="https://www.dsb.gv.at" rel="noopener">www.dsb.gv.at</a>. You can also contact the authority in the EU country where you live.</p>
+        </article>
+
+        <article class="content-panel wide">
+          <h2 id="other">11. Other information</h2>
+          <ul>
+          <li>We do not use automated decision-making with legal effect on you (Art. 22 GDPR). The AI result is only a suggestion for you.</li>
+          <li>You are not required to provide any data. Without photos, no analysis is possible.</li>
+          <li>The app is intended for technical use and is not aimed at children under 14.</li>
+          <li>The app asks for camera and photo access only to take or select photos for a scan. It does not access your location, contacts or other files.</li>
+          <li>We will update this policy when the app or our service providers change. The date at the top shows the current version.</li>
+          </ul>
         </article>
       </section>
 
