@@ -222,3 +222,27 @@ new component is really needed, add it to this table in the same PR.
 2. Grep the diff for banned fonts, hex values outside `:root`, off-grid px values.
 3. Screenshot light + dark on a phone width (390px) and desktop.
 4. Run `npm run release:audit`, `npm run native:audit`, `npm run smoke`.
+
+## Reference: Bloom (landing page structure only)
+
+Louis chose (9 Dec 2026): take Bloom's **page structure**, not its style. Colors,
+fonts, radius and all bans from sections 2–7 still apply. No violet, no Clash
+Display, no 20px cards, no three cards in a row.
+
+Website section order, in the technical language of this file:
+
+1. **Nav**: wordmark left, "So funktioniert's / Preise / Support" links, one
+   `--signal` button "Beta testen" right. 64px high, 1px rule below.
+2. **Hero**: left-aligned H1 at `--fs-hero` (weight pair 800/200), one subhead,
+   CSS-drawn store badges (App Store "bald verfügbar", Web-Beta live; no logos
+   we are not allowed to use), and a CSS-only phone frame (2px radius, ink
+   outline) showing the real result screen. No stock screenshots.
+3. **Functions**: three functions as a **ruled, numbered list** (01/02/03, one
+   row each), not three cards. CSS/mono glyphs only, no icon library.
+4. **Social proof**: real beta tester quotes only, as a ruled list with name +
+   role. Until real quotes exist, show the real beta numbers instead. No
+   invented ratings like "4.9 ★".
+5. **Pricing**: Free vs Pro toggle (Monat/Jahr). Pro highlighted by size and a
+   2px `--signal` top rule, not a colored box. Prices only once decided.
+6. **Footer CTA**: one line "Erstes Bauteil jetzt scannen" + button. Bloom allows
+   one gradient here; we use none, the `--ink` surface (dark band) instead.
