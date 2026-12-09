@@ -276,3 +276,14 @@ A few connected movements that all tell the scanning story, implemented in
 Nothing else moves. All motion is off with `prefers-reduced-motion` and when JS
 is off (content is visible by default; `.motion` on `<html>` enables it).
 The phone mockup is a miniature: text inside it may use 14px/32px sizes.
+
+## Backgrounds and header (Louis, 9 Dec 2026: closer to Sallmannshofer)
+
+- Navy sections use `.has-bg`: our own SVG `website/assets/hero-lines.svg`
+  (soft blue glow, large concentric rings, thin light lines flowing to the
+  right, a few dots). Own artwork only; never copy images from reference sites.
+- Header: same navy as the hero, 80px high, white bold links with an underline
+  for the current page, white pill button "Join the beta". Gets a hairline and
+  blur once you scroll.
+- Sub pages (support, legal, 404) open with a navy page hero: breadcrumbs,
+  eyebrow with line, big headline, one-line meta.
