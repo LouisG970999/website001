@@ -266,8 +266,8 @@ A few connected movements that all tell the scanning story, implemented in
 `website/assets/site.js` + the "Motion" block of `website/assets/site.css`:
 
 1. Hero headline lines rise in once on load.
-2. Hero phone runs a scan loop (9s): beam sweeps the photo, result rows appear
-   one by one, confidence counts up.
+2. Hero phone runs a scan loop (9s): only the beam sweeps the photo; the result
+   stays fully readable (no empty or faded states, Louis 9 Dec).
 3. Marquee band of real part types (pauses on hover).
 4. Sections and tiles reveal once on scroll (`.reveal`).
 5. "How it works" line fills with scroll progress.

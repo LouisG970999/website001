@@ -40,31 +40,17 @@
     update();
   }
 
-  // 3. Phone mockup: scan, then show result and count confidence up. Loops calmly.
+  // 3. Phone mockup: scan beam sweeps the photo, then rests. Loops calmly.
   var phone = document.querySelector(".phone");
   if (!phone) return;
   var status = phone.querySelector(".status");
-  var count = phone.querySelector("[data-count]");
-  var target = count ? Number(count.getAttribute("data-count")) : 0;
-  function countUp() {
-    if (!count) return;
-    var start = null;
-    function step(t) {
-      if (start === null) start = t;
-      var k = Math.min(1, (t - start) / 1200);
-      count.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
+  // Only the beam moves; the result stays fully readable at all times.
   function cycle() {
     phone.setAttribute("data-state", "scan");
     if (status) status.textContent = "Analysing photo …";
-    if (count) count.textContent = "0";
     setTimeout(function () {
       phone.setAttribute("data-state", "done");
       if (status) status.textContent = "Result ready · verify width";
-      countUp();
     }, 2400);
   }
   cycle();

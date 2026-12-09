@@ -210,16 +210,6 @@ hr.div{border:none;border-top:1px solid var(--ink-12)}
 /* scan cycle, driven by site.js via data-state on .phone */
 .motion .phone[data-state="scan"] .beam{opacity:1;animation:beam 1.6s ease-in-out infinite alternate}
 @keyframes beam{from{top:0}to{top:142px}}
-.motion .phone .result{transition:opacity .4s}
-.motion .phone[data-state="scan"] .result{opacity:.15}
-.motion .phone .prow{transition:opacity .4s,transform .4s var(--ease)}
-.motion .phone[data-state="scan"] .prow{opacity:0;transform:translateX(-8px)}
-.motion .phone[data-state="done"] .prow{transition-delay:.2s}
-.motion .phone[data-state="done"] .prow+.prow{transition-delay:.4s}
-.motion .phone[data-state="done"] .prow+.prow+.prow{transition-delay:.6s}
-.motion .phone .meter i{transition:transform 1.2s var(--ease)}
-.motion .phone[data-state="scan"] .meter i{transform:scaleX(0)}
-
 /* Responsive */
 @media (max-width:860px){
   .wrap,.header-inner,.footer-inner{padding-left:var(--space-2);padding-right:var(--space-2)}
