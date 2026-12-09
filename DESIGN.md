@@ -1,8 +1,9 @@
 # DESIGN.md: TechSpec Scanner design rules
 
-These rules apply every time UI is designed or changed in this repo: the web app
-(`public/`), the support pages (`public/support/`), the PDF report
-(`buildReportMarkup` in `public/app.js`) and the website (`website/`).
+**Scope (Louis, 9 Dec 2026): these rules apply to the public website
+(`website/`) only.** The web app (`public/`), its support pages and the PDF
+report stay largely as they are; do not restyle them with these rules unless
+Louis asks. The app inventory in section 5 is kept for reuse and reference.
 Read this file before touching any CSS or markup. If a rule here conflicts with a
 quick idea, the rule wins. Change the rule in this file first, then the UI.
 
