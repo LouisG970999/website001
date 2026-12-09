@@ -7,6 +7,9 @@
       var open = nav.classList.toggle("open");
       button.setAttribute("aria-expanded", open ? "true" : "false");
     });
+    var close = function () { nav.classList.remove("open"); button.setAttribute("aria-expanded", "false"); };
+    nav.addEventListener("click", function (e) { if (e.target.closest("a")) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) { close(); button.focus(); } });
   }
 
   var header = document.querySelector(".site-header");
