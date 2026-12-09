@@ -27,7 +27,7 @@ What the current CSS does today, and what these rules replace:
 - Shadows: soft `rgba(16,32,51,.11)` shadows on panels via `--shadow`.
 - The website has a `.grid-3` of `.card`s (rounded, bordered, three in a row). That pattern is now forbidden.
 
-## 1. Aesthetic direction: **Technical, dark (navy + electric blue)**
+## 1. Aesthetic direction: **Technical, dark (navy + scan cyan)**
 
 Inspired by sallmannshofer.com and flokensocialmediasolutions.com (see
 "Reference" at the end). The site should look like a confident Austrian tech
@@ -38,7 +38,7 @@ paper. Hierarchy comes from **type and space**, not from boxes and shadows.
 - Left-aligned on a 12-column grid. Measurements and codes in mono.
 - Sections alternate: navy (hero, process, final CTA) and paper (functions,
   pricing, FAQ). That contrast replaces borders and shadows.
-- One loud color (electric blue) marks the one thing that matters per section.
+- One loud color (scan cyan) marks the one thing that matters per section.
 - Real content only: real part names, real measurements ("M8 × 40, ISO 4017"),
   real German copy. Never Lorem ipsum, never "Feature one / Feature two".
 
@@ -75,7 +75,7 @@ values outside the `:root` block.
 :root {
   /* the two colors */
   --ink: #07111f;      /* dominant: deep navy. Dark sections, text on paper */
-  --accent: #165dff;   /* accent: electric blue. Primary button, key word, focus */
+  --accent: #1ec5d8;   /* accent: scan cyan, the colour of the measuring beam. Buttons (ink text), key word, focus */
 
   /* neutrals (backgrounds, not extra colors) */
   --paper: #f4f5f2;    /* light sections */
@@ -86,13 +86,15 @@ values outside the `:root` block.
   --ink-12: color-mix(in srgb, var(--ink) 12%, var(--paper));   /* 1px rules on paper */
   --white-70: color-mix(in srgb, var(--white) 70%, var(--ink)); /* secondary text on navy */
   --white-14: color-mix(in srgb, var(--white) 14%, var(--ink)); /* 1px rules on navy */
-  --accent-on-ink: color-mix(in srgb, var(--accent) 70%, var(--white)); /* blue text on navy */
+  --accent-on-ink: var(--accent);                                  /* cyan text on navy */
+  --accent-text: color-mix(in srgb, var(--accent) 55%, var(--ink)); /* cyan text and lines on paper */
 }
 ```
 
-Contrast (checked): ink on paper 17:1, `--accent` on paper 4.8:1, white on
-`--accent` 5.2:1, `--accent` on navy only 3.7:1, so blue **text** on navy uses
-`--accent-on-ink` (~5.5:1).
+Contrast (checked 9 Dec 2026): ink on paper 17:1, ink on `--accent` 9:1 (so
+buttons use **ink text**, never white), `--accent` on navy 9:1,
+`--accent-text` on paper 5.0:1 and on white 5.4:1. Bright `--accent` is never
+used for text on paper.
 
 Rules:
 - Blue appears **once or twice per section**: the primary button and/or one
@@ -189,8 +191,8 @@ new component is really needed, add it to this table in the same PR.
 
 ## 6. Shape, lines, depth
 
-- Radius: `0` for sections, `8px` for buttons and inputs, `16px` for the
-  phone mockup and the few bento tiles, `999px` for tags. Nothing else.
+- Radius: `0` for sections, `4px` for buttons, inputs and bento tiles,
+  `16px` for the phone mockup only. No pills. Nothing else.
 - Separation: 1px `--ink-12` rules and space. Not boxes inside boxes.
 - Shadows: **none by default.** Only two elements float and get one real shadow:
   the hero phone mockup and the mobile menu (`0 32px 64px color-mix(in srgb, var(--ink) 40%, transparent)`).
@@ -247,7 +249,7 @@ aussehen". Take the design language, never copy layouts, text or images.
 
 | Aspect | Sallmannshofer | Floken | What we take |
 | --- | --- | --- | --- |
-| Colors | `#07111f` navy, `#165dff` blue, `#f4f5f2` paper | `#061024` navy, `#1d4ed8` blue, white | Navy + electric blue + paper (section 3) |
+| Colors | `#07111f` navy, `#165dff` blue, `#f4f5f2` paper | `#061024` navy, `#1d4ed8` blue, white | Navy + paper from there; accent changed to scan cyan (see "Own signature") |
 | Headline font | Inter, ~78px, weight 570 | Anton, uppercase, ~64px | Archivo 800 condensed uppercase (Anton feel, but 200/800 pair possible) |
 | Body / mono | Inter | Archivo + JetBrains Mono | IBM Plex Sans + JetBrains Mono |
 | Eyebrow | blue mono-ish caps with a short line before it | mono caps "SCHRITT 1 · …" | `--fs-label` mono caps, `--accent-on-ink`/`--accent`, 24px line before |
@@ -280,10 +282,28 @@ The phone mockup is a miniature: text inside it may use 14px/32px sizes.
 ## Backgrounds and header (Louis, 9 Dec 2026: closer to Sallmannshofer)
 
 - Navy sections use `.has-bg`: our own SVG `website/assets/hero-lines.svg`
-  (soft blue glow, large concentric rings, thin light lines flowing to the
+  (soft cyan glow, large concentric rings, a measuring scale, thin light lines flowing to the
   right, a few dots). Own artwork only; never copy images from reference sites.
 - Header: same navy as the hero, 80px high, white bold links with an underline
-  for the current page, white pill button "Join the beta". Gets a hairline and
+  for the current page, cyan button "Join the beta" (4px radius). Gets a hairline and
   blur once you scroll.
 - Sub pages (support, legal, 404) open with a navy page hero: breadcrumbs,
   eyebrow with line, big headline, one-line meta.
+
+## Own signature (Louis, 9 Dec 2026: "fast zu ähnlich wie Sallmannshofer")
+
+Layout, backgrounds, fonts and motion stay. These details make the site ours,
+all taken from measuring and datasheets:
+
+- **Scan cyan instead of electric blue.** One accent, the colour of the scan
+  beam. Buttons are cyan with ink text, the header button too (no white pill).
+- **Ruler edge.** `--ticks` draws ruler ticks (minor every 8px, major every
+  40px) along the top of the marquee and the footer, instead of a plain hairline.
+- **Dimension-line eyebrow.** The eyebrow marker is `|—|`, a dimension line,
+  not a plain dash.
+- **Measuring grid.** `.grid-paper` puts a faint 40px grid (ink at 5%) on the
+  features section, like graph paper.
+- **Crop marks.** Bento tiles show two corner marks (like the scanner frame in
+  the phone) on hover; the highlighted tile is navy with cyan marks.
+- **Measuring scale in the background.** `hero-lines.svg` adds a 120-tick scale
+  around the ring, quadrant marks and a small crosshair at its centre.
