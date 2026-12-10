@@ -43,7 +43,7 @@ Update the public notices and this inventory when adding:
 
 - Any npm, Swift Package Manager, CocoaPods, or binary dependency.
 - Fonts, stock images, datasets, icons, sample CAD files, or third-party screenshots.
-- Analytics in the app, crash reporting, payments, advertising, attribution, or tracking.
+- Analytics, crash reporting, payments, advertising, attribution, or tracking.
 - A different host, AI provider, automation provider, or storage service.
 
 Creative Commons NonCommercial or NoDerivatives material must not be bundled into the commercial app without separate permission.
