@@ -1,5 +1,23 @@
-// TechSpec Scanner website. Mobile menu + motion. No tracking, no external requests.
+// TechSpec Scanner website. Mobile menu + motion + anonymous visitor count (GoatCounter, no cookies).
 (function () {
+  // Anonymous page-view count via GoatCounter's pixel endpoint. No cookies, no IP stored.
+  // Change GOATCOUNTER_CODE if the GoatCounter account uses a different code.
+  var GOATCOUNTER_CODE = "techspecscanner";
+  (function count() {
+    var host = location.hostname;
+    if (!GOATCOUNTER_CODE || host === "localhost" || host === "127.0.0.1" || location.protocol === "file:") return;
+    if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
+    var ref = document.referrer && document.referrer.indexOf(location.origin) !== 0 ? document.referrer : "";
+    var q = "p=" + encodeURIComponent(location.pathname) +
+      "&t=" + encodeURIComponent(document.title.slice(0, 200)) +
+      "&r=" + encodeURIComponent(ref) +
+      "&s=" + encodeURIComponent(screen.width + "," + screen.height + "," + (window.devicePixelRatio || 1)) +
+      "&rnd=" + Math.random().toString(36).slice(2);
+    var img = new Image();
+    img.referrerPolicy = "no-referrer-when-downgrade";
+    img.src = "https://" + GOATCOUNTER_CODE + ".goatcounter.com/count?" + q;
+  })();
+
   var button = document.querySelector(".nav-toggle");
   var nav = document.getElementById("site-nav");
   if (button && nav) {

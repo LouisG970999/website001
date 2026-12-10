@@ -33,6 +33,8 @@ The repository root currently uses Node.js built-in modules and declares no thir
 | Google Gemini / Google Cloud | AI component analysis | User-selected images, notes, measurements, scan context |
 | Render | Current beta hosting | Requests, operational logs, anonymous usage records, feedback |
 | n8n or another workflow provider | Optional feedback automation | Feedback data only when explicitly configured |
+| Google Sheets / Apps Script | Feedback backup (webhook, 180-day auto-delete) | Feedback entries incl. optional contact, install ID, user agent |
+| GoatCounter (EU, Hetzner DE/FI) | Anonymous page-view count on the public website only | Page path, referrer, title, screen size; no cookies, no stored IP |
 | Apple platform and App Store Connect | iOS packaging, distribution, system capabilities | Build metadata and platform-level operational data |
 
 ## Review Triggers

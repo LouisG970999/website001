@@ -40,7 +40,7 @@ services:
       - key: AUTOMATION_WEBHOOK_SECRET
         sync: false
       - key: AUTOMATION_WEBHOOK_TIMEOUT_MS
-        value: 2500
+        value: 10000
       - key: GEMINI_API_KEY
         sync: false
       - key: AI_PROVIDER

@@ -1,6 +1,6 @@
 # TechSpec Scanner – Website (techspecscanner.com)
 
-Statische Website ohne Build-Schritt, ohne externe Schriften, Cookies oder Tracker.
+Statische Website ohne Build-Schritt, ohne externe Schriften und ohne Cookies. Besucher werden anonym mit GoatCounter gezählt (Code `techspecscanner` in `assets/site.js`, keine Cookies, keine IP-Speicherung).
 
 | Datei | Inhalt |
 | --- | --- |

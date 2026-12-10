@@ -1,5 +1,7 @@
 # n8n Feedback Automation
 
+> Für die Render-Free-Beta ist die einfachere Variante [feedback-google-sheet.md](feedback-google-sheet.md) eingerichtet.
+
 This is an optional setup for routing TechSpec Scanner beta feedback into tools such as email, Google Sheets, Notion, Airtable, or a task tracker.
 
 The scanner works without this. Leave the webhook variables empty until an automation workflow is ready.
