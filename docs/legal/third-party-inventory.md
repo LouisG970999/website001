@@ -33,6 +33,8 @@ The repository root currently uses Node.js built-in modules and declares no thir
 | Google Gemini / Google Cloud | AI component analysis | User-selected images, notes, measurements, scan context |
 | Render | Current beta hosting | Requests, operational logs, anonymous usage records, feedback |
 | n8n or another workflow provider | Optional feedback automation | Feedback data only when explicitly configured |
+| Google Sheets / Apps Script | Feedback backup (webhook, 180-day auto-delete) | Feedback entries incl. optional contact, install ID, user agent |
+| GoatCounter (EU, Hetzner DE/FI) | Anonymous page-view count on the public website only | Page path, referrer, title, screen size; no cookies, no stored IP |
 | Apple platform and App Store Connect | iOS packaging, distribution, system capabilities | Build metadata and platform-level operational data |
 
 ## Review Triggers
@@ -41,7 +43,7 @@ Update the public notices and this inventory when adding:
 
 - Any npm, Swift Package Manager, CocoaPods, or binary dependency.
 - Fonts, stock images, datasets, icons, sample CAD files, or third-party screenshots.
-- Analytics, crash reporting, payments, advertising, attribution, or tracking.
+- Analytics in the app, crash reporting, payments, advertising, attribution, or tracking.
 - A different host, AI provider, automation provider, or storage service.
 
 Creative Commons NonCommercial or NoDerivatives material must not be bundled into the commercial app without separate permission.
