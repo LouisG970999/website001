@@ -36,7 +36,7 @@
     <ol class="crumbs"><li><a href="/">Start</a></li><li>Privacy Policy</li></ol>
     <p class="eyebrow">Privacy</p>
     <h1 class="cond">Privacy Policy</h1>
-    <p class="meta">Last updated: 9 December 2026 · Applies to the TechSpec Scanner app (iPhone app and web beta) and this website.</p>
+    <p class="meta">Last updated: 10 December 2026 · Applies to the TechSpec Scanner app (iPhone app and web beta) and this website.</p>
   </div>
 </div>
 <div class="narrow legal">
@@ -75,7 +75,7 @@
     <li>Your scan history, known parts, projects and settings stay on your device.</li>
     <li>Photos and scan details are sent to our server and to an AI provider <strong>only when you start an analysis</strong>. Our server does not keep the photos.</li>
     <li>We count scans per installation with a random ID to limit costs and prevent abuse.</li>
-    <li>No advertising, no analytics, no tracking, no cookies, no sale of data.</li>
+    <li>No advertising, no tracking across sites, no cookies, no sale of data. The website counts page views anonymously (see section 7).</li>
   </ul>
 
   <h2 id="device">3. Data stored only on your device</h2>
@@ -106,17 +106,20 @@
   <h2 id="feedback">6. Feedback and support emails</h2>
   <p>If you send feedback in the app, we store your message, the category, rating and verdict you chose, the app page it refers to, app version, screen size, browser and device information (user agent), the installation ID and, if you enter it, your email address. If you email us, we receive your email address and the content of your message.</p>
   <p>We use this data only to answer you and to improve the app. <strong>Legal basis:</strong> Art. 6(1)(f) GDPR (answering requests and improving the app) and, where your request concerns the use of the app, Art. 6(1)(b) GDPR.</p>
+  <p><strong>Backup copy:</strong> because our server does not keep data permanently, every feedback entry is also sent right away to a private spreadsheet in our own Google account (Google Sheets, Google Ireland Ltd., Ireland / Google LLC, USA). Entries in this spreadsheet are deleted automatically after 180 days.</p>
 
   <h2 id="website">7. This website</h2>
   <p>When you visit techspecscanner.com, the hosting provider processes the technical data your browser sends (IP address, time, requested page, referrer, browser and operating system) to deliver the page and to protect it against attacks. <strong>Legal basis:</strong> Art. 6(1)(f) GDPR.</p>
-  <p>This website does not use cookies, analytics, advertising, social media plugins or externally loaded fonts or scripts.</p>
+  <p><strong>Visitor count:</strong> to see how many people visit this website, we use <strong>GoatCounter</strong> (operated by Martin Tournoij, Ireland; servers at Hetzner in Germany and Finland). When a page loads, your browser sends the page address, the referring page, the screen size and the page title to GoatCounter. GoatCounter does not set cookies, does not store your IP address and only keeps aggregated statistics (for example page views per day, country, browser). It cannot identify you. If your browser sends “Do Not Track”, no visit is counted. <strong>Legal basis:</strong> Art. 6(1)(f) GDPR; our legitimate interest is knowing whether the website is used.</p>
+  <p>This website does not use cookies, advertising, social media plugins or externally loaded fonts or scripts.</p>
 
   <h2 id="recipients">8. Service providers and transfers outside the EU</h2>
   <ul>
     <li><strong>Hosting</strong> of the app server and this website: Render Services, Inc., USA.</li>
     <li><strong>AI analysis:</strong> the providers listed in section 4.</li>
     <li><strong>Email:</strong> the email provider of gurtnerlouis@gmail.com. <mark class="todo">[TODO: name the provider once the domain and mailbox are set up.]</mark></li>
-    <li><strong>Feedback automation</strong> (only if enabled): a workflow service such as n8n that forwards feedback to us by email or into a spreadsheet.</li>
+    <li><strong>Feedback backup:</strong> Google Sheets / Google Apps Script (Google Ireland Ltd., Ireland / Google LLC, USA), see section 6.</li>
+  <li><strong>Visitor count</strong> on this website: GoatCounter (EU), see section 7.</li>
   </ul>
   <p>These providers process data on our behalf on the basis of data processing agreements (Art. 28 GDPR). Some of them are located in the USA or may access data from there. Transfers take place on the basis of the EU–US Data Privacy Framework where the recipient is certified (Art. 45 GDPR) and otherwise on the basis of the EU Standard Contractual Clauses (Art. 46(2)(c) GDPR).</p>
 
@@ -128,7 +131,8 @@
       <tr><td>Photos and scan details on our server</td><td>Only while the analysis runs (in memory, not saved)</td></tr>
       <tr><td>Photos and requests at the AI provider</td><td>According to the provider's API terms, usually up to 30 days for abuse monitoring</td></tr>
       <tr><td>Usage counters per installation ID</td><td>Deleted automatically after 90 days of inactivity (no scan)</td></tr>
-      <tr><td>Feedback stored on our server</td><td>Deleted automatically after 180 days</td></tr>
+      <tr><td>Feedback (server and backup spreadsheet)</td><td>Deleted automatically after 180 days</td></tr>
+  <tr><td>Website visitor statistics (GoatCounter)</td><td>Aggregated counts only, no personal data</td></tr>
       <tr><td>Support emails</td><td>Until the request is resolved, then at most 2 years</td></tr>
       <tr><td>Hosting access logs</td><td>According to the hosting provider, usually a few weeks</td></tr>
       <tr><td>Data on your device</td><td>Until you delete it</td></tr>
