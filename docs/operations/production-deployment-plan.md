@@ -68,8 +68,8 @@ SUPPORT_FEEDBACK_URL=https://app.techspecscanner.com/support/feedback.html
 PUBLISHER_NAME=TechSpec Scanner
 PRIVACY_PUBLICATION_DATE=2026-06-11
 GEMINI_API_KEY=your_production_key
-GEMINI_FAST_MODEL=gemini-2.5-flash-lite
-GEMINI_STRONG_MODEL=gemini-2.5-flash
+GEMINI_FAST_MODEL=gemini-3.5-flash-lite
+GEMINI_STRONG_MODEL=gemini-3.8-flash
 DAILY_SCAN_LIMIT=500
 MONTHLY_SCAN_LIMIT=10000
 DAILY_WARNING_LIMIT=400
@@ -131,8 +131,8 @@ For first public testing, choose the option that gives:
 
 ## Cost Control Strategy
 
-- Use `gemini-2.5-flash-lite` for normal scans.
-- Route complex scans to `gemini-2.5-flash`.
+- Use `gemini-3.5-flash-lite` for normal scans.
+- Route complex scans to `gemini-3.8-flash`.
 - Keep image compression active.
 - Limit number of images per scan.
 - Keep daily/monthly caps.

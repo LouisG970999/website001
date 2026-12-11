@@ -22,8 +22,8 @@ function createAiProviders(env = process.env) {
       kind: "gemini",
       baseUrl: clean(env.GEMINI_BASE_URL) || "https://generativelanguage.googleapis.com/v1beta",
       apiKey: clean(env.GEMINI_API_KEY),
-      fastModel: clean(env.GEMINI_FAST_MODEL) || clean(env.GEMINI_MODEL) || "gemini-2.5-flash-lite",
-      strongModel: clean(env.GEMINI_STRONG_MODEL) || "gemini-2.5-flash"
+      fastModel: clean(env.GEMINI_FAST_MODEL) || clean(env.GEMINI_MODEL) || "gemini-3.5-flash-lite",
+      strongModel: clean(env.GEMINI_STRONG_MODEL) || "gemini-3.8-flash"
     },
     openai: {
       id: "openai",
@@ -165,7 +165,10 @@ async function callGemini(provider, model, { prompt, schema, images, timeoutMs }
     }
   );
 
-  return parseJsonResult(data.candidates?.[0]?.content?.parts?.[0]?.text, provider.label);
+  // Gemini 3.x can return thought parts before the answer; use the first real text part.
+  const parts = data.candidates?.[0]?.content?.parts || [];
+  const answerPart = parts.find(part => typeof part?.text === "string" && !part.thought) || parts[0];
+  return parseJsonResult(answerPart?.text, provider.label);
 }
 
 async function callOpenAiCompatible(provider, model, { prompt, schema, images, timeoutMs }) {
