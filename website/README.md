@@ -41,3 +41,7 @@ Die Beta-App (`techspec-scanner-beta`) bleibt davon unberührt.
 ## Zwei Sprachen
 
 Jede Seite gibt es auf Englisch (Wurzel) und Deutsch (`/de/`). Der Umschalter in Kopfzeile und Fußzeile führt immer zur gleichen Seite in der anderen Sprache. Bei Änderungen an Rechtstexten immer beide Fassungen anpassen; bei den Nutzungsbedingungen gilt die deutsche Fassung.
+
+## Hero-Bild der Startseite
+
+`assets/img/hero-glass-render.jpg` ist eine eigene 3D-Szene (three.js), Quelle: `assets/src/hero-scene.html` (wird nicht ausgeliefert, nur als Vorlage; braucht `three` aus npm). Neu rendern: Datei lokal mit `three` im Ordner `node_modules` öffnen, mit `?w=2400&h=1500&spot=1400` aufrufen und als JPEG speichern. Darüber liegen die animierten Lichtimpulse aus `assets/hero-pulses.svg`.

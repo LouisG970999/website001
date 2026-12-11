@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1500" preserveAspectRatio="xMaxYMid slice" fill="none">
+<!-- TechSpec Scanner: animated light pulses over hero-glass-render.jpg. Own artwork, (c) 2026 TechSpec Scanner. -->
+<style>@media (prefers-reduced-motion:no-preference){.s{animation:flow var(--d) linear infinite}}@keyframes flow{from{stroke-dashoffset:3200}to{stroke-dashoffset:0}}</style>
+<defs><linearGradient id="g" x1="0" y1="0" x2="2400" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#9fc0ff" stop-opacity="0"/><stop offset=".25" stop-color="#cfe0ff"/><stop offset=".85" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>
+<path class="s" d="M-40 1189 C800 1139 1600 898 2440 445" stroke="url(#g)" stroke-width="2.5" opacity="0.61" stroke-linecap="round" style="--d:7.7s;stroke-dasharray:240 3000;stroke-dashoffset:1020"/>
+<path class="s" d="M-40 1191 C800 1141 1600 882 2440 483" stroke="url(#g)" stroke-width="2" opacity="0.70" stroke-linecap="round" style="--d:6.9s;stroke-dasharray:160 3000;stroke-dashoffset:2350"/>
+<path class="s" d="M-40 1147 C800 1097 1600 925 2440 502" stroke="url(#g)" stroke-width="1.5" opacity="0.72" stroke-linecap="round" style="--d:8.8s;stroke-dasharray:160 3000;stroke-dashoffset:294"/>
+<path class="s" d="M-40 1135 C800 1085 1600 925 2440 525" stroke="url(#g)" stroke-width="1.5" opacity="0.74" stroke-linecap="round" style="--d:5.0s;stroke-dasharray:160 3000;stroke-dashoffset:679"/>
+<path class="s" d="M-40 1216 C800 1166 1600 1001 2440 534" stroke="url(#g)" stroke-width="2.5" opacity="0.70" stroke-linecap="round" style="--d:8.1s;stroke-dasharray:160 3000;stroke-dashoffset:2828"/>
+<path class="s" d="M-40 1142 C800 1092 1600 1025 2440 604" stroke="url(#g)" stroke-width="1.5" opacity="0.49" stroke-linecap="round" style="--d:5.8s;stroke-dasharray:160 3000;stroke-dashoffset:1080"/>
+<path class="s" d="M-40 1127 C800 1077 1600 1032 2440 593" stroke="url(#g)" stroke-width="1.5" opacity="0.59" stroke-linecap="round" style="--d:8.5s;stroke-dasharray:160 3000;stroke-dashoffset:1269"/>
+<path class="s" d="M-40 1159 C800 1109 1600 1069 2440 623" stroke="url(#g)" stroke-width="1.5" opacity="0.54" stroke-linecap="round" style="--d:8.5s;stroke-dasharray:160 3000;stroke-dashoffset:1049"/>
+<path class="s" d="M-40 1227 C800 1177 1600 1085 2440 635" stroke="url(#g)" stroke-width="2" opacity="0.36" stroke-linecap="round" style="--d:8.9s;stroke-dasharray:240 3000;stroke-dashoffset:1541"/>
+<path class="s" d="M-40 1184 C800 1134 1600 1057 2440 664" stroke="url(#g)" stroke-width="1.5" opacity="0.60" stroke-linecap="round" style="--d:9.8s;stroke-dasharray:160 3000;stroke-dashoffset:1007"/>
+<path class="s" d="M-40 1222 C800 1172 1600 1166 2440 749" stroke="url(#g)" stroke-width="2" opacity="0.71" stroke-linecap="round" style="--d:6.3s;stroke-dasharray:240 3000;stroke-dashoffset:442"/>
+<path class="s" d="M-40 1185 C800 1135 1600 1188 2440 768" stroke="url(#g)" stroke-width="2" opacity="0.36" stroke-linecap="round" style="--d:9.7s;stroke-dasharray:160 3000;stroke-dashoffset:853"/>
+<path class="s" d="M-40 1157 C800 1107 1600 1251 2440 787" stroke="url(#g)" stroke-width="2" opacity="0.46" stroke-linecap="round" style="--d:8.5s;stroke-dasharray:160 3000;stroke-dashoffset:1279"/>
+<path class="s" d="M-40 1195 C800 1145 1600 1252 2440 798" stroke="url(#g)" stroke-width="2.5" opacity="0.41" stroke-linecap="round" style="--d:8.4s;stroke-dasharray:240 3000;stroke-dashoffset:661"/>
+</svg>

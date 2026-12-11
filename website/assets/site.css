@@ -105,7 +105,7 @@ img{max-width:100%;display:block}
 .has-bg{background:url(hero-lines.svg) right center/auto 100% no-repeat,var(--ink)}
 @media (max-width:860px){.has-bg{background-size:cover;background-position:70% 0}}
 /* Each page gets its own artwork in the same language (own SVGs, see assets/bg-*.svg) */
-.has-bg.bg-glass{background-image:url(bg-glass.svg)}
+.has-bg.bg-glass{background:url(hero-pulses.svg) right center/auto 100% no-repeat,linear-gradient(90deg,var(--ink) 0,color-mix(in srgb,var(--ink) 88%,transparent) 30%,color-mix(in srgb,var(--ink) 35%,transparent) 50%,transparent 62%),url(img/hero-glass-render.jpg) right center/auto 100% no-repeat,var(--ink)}
 .has-bg.bg-layers{background-image:url(bg-layers.svg)}
 .has-bg.bg-grid{background-image:url(bg-grid.svg)}
 .has-bg.bg-waves{background-image:url(bg-waves.svg)}
@@ -330,4 +330,5 @@ hr.div{border:none;border-top:1px solid var(--ink-12)}
 @media (max-width:600px){.page-hero h1{font-size:clamp(30px,9.4vw,48px);overflow-wrap:break-word;hyphens:auto}}
 .phone-fig figcaption{padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 78%,transparent);backdrop-filter:blur(6px);color:var(--white-70)}
 .phone .status{font-size:11px;letter-spacing:.04em}
-@media (max-width:860px){.has-bg.bg-glass{background-image:linear-gradient(180deg,var(--ink) 28%,color-mix(in srgb,var(--ink) 55%,transparent) 48%,transparent 72%),url(bg-glass.svg);background-size:cover,cover;background-position:center,70% 100%}}
+@media (max-width:860px){.has-bg.bg-glass{background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,transparent) 50%,transparent 75%),url(img/hero-glass-render.jpg) 72% 100%/auto 70% no-repeat,var(--ink)}}
+.phone-fig::before{content:"";position:absolute;inset:-48px -64px;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 85%,transparent),transparent);pointer-events:none}
