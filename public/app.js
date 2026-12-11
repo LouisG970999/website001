@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261208-1";
+const appBuildVersion = "20261211-1";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -272,6 +272,7 @@ const translations = {
     confidenceReasonWarnings: "Uncertainty warnings are present.",
     confidenceReasonMissingEvidence: "Some evidence is missing.",
     confidenceReasonMeasurements: "Manual measurements are attached.",
+    noGuarantee: "AI assessment based on your photos, without guarantee. Briefly double-check before installing.",
     copyResult: "Copy result",
     shareResult: "Share result",
     exportPdf: "Export PDF",
@@ -773,6 +774,7 @@ const translations = {
     confidenceReasonWarnings: "Unsicherheitswarnungen sind vorhanden.",
     confidenceReasonMissingEvidence: "Einige Hinweise fehlen.",
     confidenceReasonMeasurements: "Manuelle Messwerte sind angehängt.",
+    noGuarantee: "KI-Einschätzung anhand deiner Fotos, ohne Garantie. Vor dem Einbau kurz gegenprüfen.",
     copyResult: "Ergebnis kopieren",
     shareResult: "Ergebnis teilen",
     exportPdf: "PDF exportieren",
@@ -1284,6 +1286,7 @@ translations.fr = {
   confidenceReasonWarnings: "Des avertissements d'incertitude sont presents.",
   confidenceReasonMissingEvidence: "Certaines preuves manquent.",
   confidenceReasonMeasurements: "Des mesures manuelles sont jointes.",
+  noGuarantee: "Evaluation IA basee sur vos photos, sans garantie. Verifiez rapidement avant le montage.",
   copyResult: "Copier le resultat",
   shareResult: "Partager le resultat",
   exportPdf: "Exporter PDF",
@@ -1737,6 +1740,7 @@ translations.es = {
   confidenceReasonWarnings: "Hay advertencias de incertidumbre.",
   confidenceReasonMissingEvidence: "Faltan algunas evidencias.",
   confidenceReasonMeasurements: "Hay medidas manuales adjuntas.",
+  noGuarantee: "Evaluacion IA basada en tus fotos, sin garantia. Comprueba brevemente antes del montaje.",
   copyResult: "Copiar resultado",
   shareResult: "Compartir resultado",
   exportPdf: "Exportar PDF",
@@ -4421,7 +4425,7 @@ function paintResult() {
   const result = latestResult.result;
   elements.componentName.textContent = result.componentName || t("unknownComponent");
   elements.category.textContent = result.detectedCategory || result.category || t("uncategorized");
-  const confidence = Number(result.confidence || 0);
+  const confidence = scanConfidence(result.confidence);
   elements.confidenceValue.textContent = `${Math.round(confidence * 100)}%`;
   elements.confidenceValue.parentElement.classList.toggle("is-low", confidence < 0.55);
   elements.confidenceValue.parentElement.classList.toggle("is-medium", confidence >= 0.55 && confidence < 0.78);
@@ -4446,7 +4450,7 @@ function paintResult() {
 
 function renderConfidenceExplanation(result) {
   if (!elements.confidencePanel || !elements.confidenceLabel || !elements.confidenceText || !elements.confidenceReasons) return;
-  const confidence = Number(result.confidence || 0);
+  const confidence = scanConfidence(result.confidence);
   const reasonKeys = [];
   elements.confidenceLabel.textContent = t("confidenceExplanation");
   elements.confidenceText.textContent = confidence >= 0.78
@@ -4481,7 +4485,7 @@ function normalizeResult(result) {
     possibleStandardOrPartNumber: result.possibleStandardOrPartNumber || "",
     markingsText: result.markingsText || "",
     recommendedNextPhoto: result.recommendedNextPhoto || "",
-    confidence: Number(result.confidence || 0),
+    confidence: scanConfidence(result.confidence),
     visibleFeatures: toArray(result.visibleFeatures),
     measurementClues: toArray(result.measurementClues),
     likelyStandards: toArray(result.likelyStandards),
@@ -4709,7 +4713,7 @@ function formatResultText(result, source) {
     `Component: ${result.componentName || "Unknown"}`,
     `Detected category: ${result.detectedCategory || result.category || "Uncategorized"}`,
     `Component family: ${result.componentFamily || "Unknown"}`,
-    `Confidence: ${Math.round(Number(result.confidence || 0) * 100)}%`,
+    `Confidence: ${Math.round(scanConfidence(result.confidence) * 100)}%`,
     "",
     `Technician notes: ${elements.resultNotes.value.trim() || "None"}`,
     `Measurements: ${formatMeasurementsText(latestResult?.measurements || {})}`,
@@ -4738,7 +4742,7 @@ function formatResultText(result, source) {
 
 function buildResultFeedbackUrl() {
   const result = latestResult?.result || {};
-  const confidence = Math.round(Number(result.confidence || 0) * 100);
+  const confidence = Math.round(scanConfidence(result.confidence) * 100);
   const params = new URLSearchParams({
     category: "scan-result",
     page: "scan result",
@@ -4824,7 +4828,7 @@ function renderHistory() {
     const button = document.createElement("button");
     const thumb = document.createElement("img");
     const text = document.createElement("span");
-    const confidence = Math.round(Number(item.result?.confidence || 0) * 100);
+    const confidence = Math.round(scanConfidence(item.result?.confidence) * 100);
 
     button.type = "button";
     button.className = "history-item";
@@ -4864,7 +4868,7 @@ function renderReports() {
       <div>
         ${item.evaluation?.verdict ? `<span class="source-pill verdict-pill ${escapeHtml(item.evaluation.verdict)}">${escapeHtml(verdictLabel(item.evaluation.verdict))}</span>` : ""}
         <h2>${escapeHtml(item.result?.componentName || t("unknownComponent"))}</h2>
-        <p>${escapeHtml(projectLabel(item.projectName))} · ${Math.round(Number(item.result?.confidence || 0) * 100)}% ${escapeHtml(t("confidence"))}</p>
+        <p>${escapeHtml(projectLabel(item.projectName))} · ${Math.round(scanConfidence(item.result?.confidence) * 100)}% ${escapeHtml(t("confidence"))}</p>
         <small>${escapeHtml(formatDateTime(item.createdAt))}${item.evaluation?.correctName ? ` &middot; ${escapeHtml(t("trueName"))}: ${escapeHtml(item.evaluation.correctName)}` : ""}</small>
       </div>
       <div class="card-actions">
@@ -4934,7 +4938,7 @@ function saveEvaluation() {
     notes: evaluation.notes,
     predictedName: latestResult.result.componentName,
     predictedCategory: latestResult.result.detectedCategory || latestResult.result.category,
-    confidence: Number(latestResult.result.confidence || 0),
+    confidence: scanConfidence(latestResult.result.confidence),
     source: latestResult.source,
     verificationStatus: elements.verificationStatus.value,
     previewUrl: latestResult.previewUrls?.[0] || "",
@@ -4983,7 +4987,7 @@ function renderTestLog() {
       <div>
         <span class="source-pill verdict-pill ${escapeHtml(item.verdict)}">${escapeHtml(verdictLabel(item.verdict))}</span>
         <h2>${escapeHtml(item.correctName || item.predictedName || t("unknownComponent"))}</h2>
-        <p>${escapeHtml(t("predicted"))}: ${escapeHtml(item.predictedName || t("unknownComponent"))} &middot; ${Math.round(Number(item.confidence || 0) * 100)}% ${escapeHtml(t("confidence"))}</p>
+        <p>${escapeHtml(t("predicted"))}: ${escapeHtml(item.predictedName || t("unknownComponent"))} &middot; ${Math.round(scanConfidence(item.confidence) * 100)}% ${escapeHtml(t("confidence"))}</p>
         <small>${escapeHtml(t("trueName"))}: ${escapeHtml(item.correctName || t("unknown"))} &middot; ${escapeHtml(formatDateTime(item.createdAt))}</small>
         ${Array.isArray(item.reasons) && item.reasons.length ? `<div class="reason-tags">${item.reasons.map(reason => `<span>${escapeHtml(reasonLabel(reason))}</span>`).join("")}</div>` : ""}
         ${item.notes ? `<p class="test-notes">${escapeHtml(item.notes)}</p>` : ""}
@@ -5381,7 +5385,7 @@ function renderMatches() {
 
   for (const match of matches) {
     const item = document.createElement("button");
-    const confidence = Math.round(match.score * 100);
+    const confidence = Math.round(scanConfidence(match.score) * 100);
     item.type = "button";
     item.className = "match-item";
     item.innerHTML = `<strong>${escapeHtml(match.part.result.componentName || "Known part")}</strong><span>${confidence}% match</span><small>${escapeHtml(match.reason)}</small>`;
@@ -5504,7 +5508,7 @@ function buildTestLogCsv(log) {
     item.correctName,
     item.predictedName,
     item.predictedCategory,
-    Math.round(Number(item.confidence || 0) * 100),
+    Math.round(scanConfidence(item.confidence) * 100),
     Array.isArray(item.reasons) ? item.reasons.map(reasonLabel).join("; ") : "",
     item.notes,
     item.source,
@@ -5655,12 +5659,20 @@ function getReadiness() {
   }
 }
 
+// No scan may ever claim certainty: confidence is capped below 100 % (liability).
+function scanConfidence(value) {
+  let number = Number(value || 0);
+  if (!Number.isFinite(number)) return 0;
+  if (number > 1 && number <= 100) number /= 100; // tolerate percent values
+  return Math.max(0, Math.min(0.95, number));
+}
+
 function buildReportMarkup(scan) {
   const { result, source, previewUrls } = scan;
   const de = getLanguage() === "de";
   const title = result.componentName || (de ? "Bauteilscan" : "Component scan");
   const category = result.detectedCategory || result.category || "";
-  const confidence = Math.max(0, Math.min(1, Number(result.confidence || 0)));
+  const confidence = scanConfidence(result.confidence);
   const percent = Math.round(confidence * 100);
   const level = confidence >= 0.78 ? "high" : confidence >= 0.55 ? "medium" : "low";
   const levelText = t(level === "high" ? "reportLevelHigh" : level === "medium" ? "reportLevelMedium" : "reportLevelLow");
@@ -5777,11 +5789,12 @@ function reportSafetySection(scan) {
       <p class="tsr-progress">${escapeHtml(t("reportChecksCompleted", { done: safety.completedChecks.length, total: safety.totalChecks }))}</p>
       <ul class="tsr-checks">${checks}</ul>
       <p>${escapeHtml(t("reportSafetyText"))}</p>
+      <p>${escapeHtml(t("noGuarantee"))}</p>
     </section>`;
 }
 
 function reportConfidenceSection(result, source, measurements = {}) {
-  const confidence = Number(result.confidence || 0);
+  const confidence = scanConfidence(result.confidence);
   const explanation = confidence >= 0.78
     ? t("confidenceHigh")
     : confidence >= 0.55
