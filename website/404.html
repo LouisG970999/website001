@@ -4,17 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found – TechSpec Scanner</title>
-<meta name="description" content="This page does not exist.">
+<meta name="description" content="This page does not exist or has moved.">
 <meta property="og:title" content="Page not found – TechSpec Scanner">
-<meta property="og:description" content="This page does not exist.">
+<meta property="og:description" content="This page does not exist or has moved.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="/assets/logo.png">
+<link rel="alternate" hreflang="en" href="/">
+<link rel="alternate" hreflang="de" href="/de/">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#07111f">
-<link rel="icon" href="/assets/logo.png" type="image/png">
-<link rel="apple-touch-icon" href="/assets/logo.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
+<script>if(/^\/de(\/|$)/.test(location.pathname)&&location.pathname!=="/de/404.html")location.replace("/de/404.html");</script>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="header-inner">
@@ -23,14 +28,15 @@
     <nav aria-label="Main">
       <ul class="nav" id="site-nav">
         <li><a href="/#how">How it works</a></li>
-        <li><a href="support.html">Support</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="/support.html">Support</a></li>
+        <li><a href="/privacy.html">Privacy</a></li>
+        <li><a class="lang-switch" href="/de/" hreflang="de" lang="de">Deutsch</a></li>
         <li><a class="btn btn-primary" href="/#join">Join the beta</a></li>
       </ul>
     </nav>
   </div>
 </header>
-<main id="main" class="navy has-bg">
+<main id="main" class="navy has-bg bg-grid">
 <div>
   <div class="wrap page-hero">
     <ol class="crumbs"><li><a href="/">Start</a></li><li>404</li></ol>
@@ -48,8 +54,9 @@
       <li><a href="/support.html">Support</a></li>
       <li><a href="/privacy.html">Privacy Policy</a></li>
       <li><a href="/terms.html">Terms of Use</a></li>
-      <li><a href="/imprint.html">Impressum / Imprint</a></li>
-      <li><a href="mailto:gurtnerlouis@gmail.com">gurtnerlouis@gmail.com</a></li>
+      <li><a href="/imprint.html">Imprint</a></li>
+      <li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li>
+      <li><a href="mailto:__KONTAKT__">__KONTAKT__</a></li>
     </ul>
   </div>
 </footer>

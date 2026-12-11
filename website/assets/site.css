@@ -85,6 +85,9 @@ img{max-width:100%;display:block}
 .nav a{position:relative;color:var(--white);text-decoration:none;font-weight:600;font-size:14px}
 .nav a:not(.btn)::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:2px;background:var(--signal);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
 .nav a:not(.btn):hover::after,.nav a[aria-current="page"]::after{transform:scaleX(1)}
+.nav a.lang-switch{padding:4px 12px;border:1px solid var(--white-14);border-radius:999px;transition:border-color .2s}
+.nav a.lang-switch::after{display:none}
+.nav a.lang-switch:hover{border-color:var(--signal)}
 .nav .btn,.navy .nav .btn{min-height:48px;padding:0 var(--space-3);border-radius:999px;background:var(--accent);color:var(--white);font-size:14px}
 .nav .btn:hover{background:color-mix(in srgb,var(--accent) 88%,var(--white))}
 .nav-toggle{display:none;background:none;border:1px solid var(--white-14);color:var(--white);border-radius:8px;min-height:40px;padding:0 var(--space-2);font:600 var(--fs-body)/24px var(--font-body);cursor:pointer}
@@ -95,11 +98,21 @@ img{max-width:100%;display:block}
   .nav li{width:100%}
   .nav a{display:block;padding:var(--space-1) 0}
   .nav .btn{display:inline-flex;margin-top:var(--space-1)}
+  .nav a.lang-switch{display:inline-block;margin:var(--space-1) 0}
 }
 
 /* Atmospheric backgrounds (own SVG artwork: rings, light lines, glow) */
 .has-bg{background:url(hero-lines.svg) right center/auto 100% no-repeat,var(--ink)}
 @media (max-width:860px){.has-bg{background-size:cover;background-position:70% 0}}
+/* Each page gets its own artwork in the same language (own SVGs, see assets/bg-*.svg) */
+.has-bg.bg-glass{background-image:url(bg-glass.svg)}
+.has-bg.bg-layers{background-image:url(bg-layers.svg)}
+.has-bg.bg-grid{background-image:url(bg-grid.svg)}
+.has-bg.bg-waves{background-image:url(bg-waves.svg)}
+/* subpage heroes are short: scale the artwork to the width so it stays visible */
+.has-bg:has(>.page-hero){background-size:max(100%,1200px) auto;background-position:right 45%}
+.page-hero{min-height:400px;display:flex;flex-direction:column;justify-content:flex-end}
+@media (max-width:860px){.has-bg:has(>.page-hero){background-size:cover;background-position:70% 50%}.page-hero{min-height:320px}}
 
 /* Page hero (support, legal) */
 .page-hero{padding-top:var(--space-8);padding-bottom:var(--space-6)}
@@ -279,3 +292,5 @@ hr.div{border:none;border-top:1px solid var(--ink-12)}
 }
 @media (max-width:600px){.bento{grid-template-columns:1fr}.tile.wide{grid-column:auto}.narrow{padding-left:var(--space-2);padding-right:var(--space-2)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+.has-bg.bg-layers:has(>.page-hero){background-position:right 28%}
+@media (max-width:600px){.page-hero h1{font-size:clamp(30px,9.4vw,48px);overflow-wrap:break-word;hyphens:auto}}

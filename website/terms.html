@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terms of Use – TechSpec Scanner</title>
-<meta name="description" content="Terms of use for the TechSpec Scanner app and private beta, including the AI disclaimer, permitted use and liability.">
+<meta name="description" content="Terms of use for the TechSpec Scanner app and private beta: AI results as non-binding suggestions, your duty to verify, permitted use and liability.">
 <meta property="og:title" content="Terms of Use – TechSpec Scanner">
-<meta property="og:description" content="Terms of use for the TechSpec Scanner app and private beta, including the AI disclaimer, permitted use and liability.">
+<meta property="og:description" content="Terms of use for the TechSpec Scanner app and private beta: AI results as non-binding suggestions, your duty to verify, permitted use and liability.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="/assets/logo.png">
+<link rel="alternate" hreflang="en" href="/terms.html">
+<link rel="alternate" hreflang="de" href="/de/nutzungsbedingungen.html">
 <meta name="theme-color" content="#07111f">
-<link rel="icon" href="/assets/logo.png" type="image/png">
-<link rel="apple-touch-icon" href="/assets/logo.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
@@ -23,59 +26,97 @@
     <nav aria-label="Main">
       <ul class="nav" id="site-nav">
         <li><a href="/#how">How it works</a></li>
-        <li><a href="support.html">Support</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="/support.html">Support</a></li>
+        <li><a href="/privacy.html">Privacy</a></li>
+        <li><a class="lang-switch" href="/de/nutzungsbedingungen.html" hreflang="de" lang="de">Deutsch</a></li>
         <li><a class="btn btn-primary" href="/#join">Join the beta</a></li>
       </ul>
     </nav>
   </div>
 </header>
 <main id="main">
-<div class="navy has-bg">
+<div class="navy has-bg bg-grid">
   <div class="wrap page-hero">
     <ol class="crumbs"><li><a href="/">Start</a></li><li>Terms of Use</li></ol>
     <p class="eyebrow">Terms</p>
     <h1 class="cond">Terms of Use</h1>
-    <p class="meta">Last updated: 9 December 2026</p>
+    <p class="meta">Last updated: 11 December 2026 · Translation; the German version prevails.</p>
   </div>
 </div>
 <div class="narrow legal">
+<div class="toc">
+    <strong>Contents</strong>
+    <ol>
+      <li><a href="#scope">Scope</a></li>
+      <li><a href="#ai-results">AI results are non-binding suggestions</a></li>
+      <li><a href="#verify">Your duty to verify</a></li>
+      <li><a href="#use">Permitted use</a></li>
+      <li><a href="#availability">Beta, availability and limits</a></li>
+      <li><a href="#rights">Rights to the app</a></li>
+      <li><a href="#liability">Liability</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#changes">Changes and termination</a></li>
+      <li><a href="#law">Applicable law and jurisdiction</a></li>
+      <li><a href="#final">Final provisions</a></li>
+    </ol>
+  </div>
 
-  <h2>1. Scope</h2>
-  <p>These terms apply to the use of the TechSpec Scanner app (iPhone app and web beta) offered by Louis Gurtner, Kreuzackergasse 488, 2823 Pitten, Austria (“we”). If you install the app from Apple's App Store or TestFlight, Apple's terms also apply. The app is currently free of charge.</p>
+  <h2 id="scope">1. Scope</h2>
+  <p>These terms apply to the use of the TechSpec Scanner app (iPhone app and web beta) offered by Louis Gurtner, Kreuzackergasse 488, 2823 Pitten, Austria (“we”). The app is currently free of charge. By confirming the notice in the app or by starting your first analysis, you agree to these terms. If you install the app from Apple's App Store or TestFlight, Apple's terms also apply.</p>
 
-  <h2 id="ai-results">2. AI results require verification</h2>
-  <p>TechSpec Scanner gives AI-assisted suggestions, <strong>not certified engineering verification</strong>. Results, including component types, dimensions, standards, part numbers, materials and confidence values, can be incomplete or wrong. A high confidence value does not guarantee a correct result.</p>
-  <p>Always check results with physical measurements, markings, manufacturer documentation and qualified technical judgment. Do not use a result as the only basis for safety-critical, purchasing, repair, maintenance, operating or design decisions.</p>
-
-  <h2>3. Permitted use</h2>
+  <h2 id="ai-results">2. AI results are non-binding suggestions</h2>
+  <p>TechSpec Scanner sends your photos and details to an AI model of an external provider. The model creates the results <strong>automatically</strong>. Nobody reviews them before they are shown. All results, including component types, dimensions, standards, part numbers, materials, manufacturers, confidence values and recommendations, are therefore <strong>non-binding suggestions</strong>.</p>
   <ul>
-    <li>Use the app for lawful technical documentation, inspection support, maintenance, learning and similar purposes.</li>
-    <li>Upload only photos and information you are allowed to use. Do not upload photos of people, personal documents, passwords or confidential third-party information.</li>
-    <li>Do not overload, attack, reverse engineer or bypass the limits of the service, and do not try to extract access keys.</li>
-    <li>You may create, keep and share the reports you generate for your own purposes or your organisation.</li>
+    <li>Results can be incomplete, inaccurate or wrong, even if they sound certain or show a high confidence value. The confidence value is only the model's own estimate.</li>
+    <li>A result is <strong>not</strong> a warranted characteristic, a guarantee, an expert opinion, a technical inspection, advice or an approval of a component.</li>
+    <li>We do not promise that a result is fit for any particular purpose.</li>
   </ul>
 
-  <h2>4. Availability and limits</h2>
-  <p>The app is in beta. Features may change, and the service may be unavailable at times, for example because of maintenance, outages of hosting or AI providers, or usage limits. To control costs and abuse we limit the number of analyses per device and day. There is no right to a certain availability or number of analyses.</p>
+  <h2 id="verify">3. Your duty to verify</h2>
+  <p>You decide yourself whether and how you use a result, and you are responsible for that. Before you use a result, you check it yourself, in particular by:</p>
+  <ul>
+    <li>measuring with suitable measuring tools,</li>
+    <li>comparing it with markings, stampings and type plates,</li>
+    <li>comparing it with manufacturer documentation, data sheets and standards,</li>
+    <li>qualified technical judgment, where necessary by a qualified specialist.</li>
+  </ul>
+  <p><strong>Never use a result as the only basis</strong> for safety, purchasing, repair, maintenance, operating or design decisions. The app is <strong>not intended for safety-critical applications</strong>, for example lifting and rigging equipment, brakes, steering, pressure equipment, load-bearing connections, vehicle and aircraft parts, medical devices and protective devices. There you may use a result at most as a first hint and must have the component identified and approved on the basis of original documentation.</p>
 
-  <h2>5. Rights to the app</h2>
+  <h2 id="use">4. Permitted use</h2>
+  <ul>
+    <li>You may use the app for lawful technical documentation, inspection and maintenance support, learning and similar purposes.</li>
+    <li>Upload only photos and information you are allowed to use. Do not upload photos of people, personal documents, passwords or confidential third-party information.</li>
+    <li>Do not overload, attack, reverse engineer or bypass the limits of the service, and do not try to extract access keys.</li>
+    <li>You may create, keep and share the reports you generate for your own purposes or your organisation. If you share them, do not remove the note that they were created by AI.</li>
+  </ul>
+
+  <h2 id="availability">5. Beta, availability and limits</h2>
+  <p>The app is in a test phase (beta) and is provided free of charge in its current state. Features may change or be removed. The service may be unavailable at times, for example because of maintenance, outages of hosting or AI providers, or usage limits. To control costs and abuse we limit the number of analyses per device and day. There is no right to a certain availability, feature or number of analyses. Your data in the app is stored only on your device. Back up important results yourself, for example with the export.</p>
+
+  <h2 id="rights">6. Rights to the app</h2>
   <p>The app, its source code, design, name, logo and all website and store material are protected. All rights reserved. You receive a simple, non-transferable right to use the app for the purposes described here. You keep all rights to your own photos, notes and reports.</p>
 
-  <h2>6. Liability</h2>
-  <p>We provide the app free of charge and with care, but without any guarantee that results are correct or complete. We are liable without limitation for intent and gross negligence and for personal injury. For slight negligence we are liable only where mandatory law requires it. Mandatory consumer protection law remains unaffected.</p>
+  <h2 id="liability">7. Liability</h2>
+  <p><strong>7.1 Unlimited liability.</strong> We are liable without limitation for damage we cause intentionally or through gross negligence, and for personal injury (injury to life, body or health).</p>
+  <p><strong>7.2 No liability for slight negligence.</strong> We are not liable for any other damage that we cause only through slight negligence. This applies in particular to damage that arises because an AI result is wrong, inaccurate or incomplete, or because you used a result without the check described in section 3, for example wrongly ordered parts, damage to machines or workpieces, downtime, working time, lost profit or loss of data.</p>
+  <p><strong>7.3 Businesses.</strong> If you use the app as a business, we are not liable for gross negligence either. This does not apply to intent, extremely gross negligence and personal injury. Towards businesses, compensation for lost profit, consequential damage and pure financial loss is excluded, except in case of intent.</p>
+  <p><strong>7.4 Your own fault.</strong> If you use a result contrary to section 3, this is your own fault, which is taken into account against you in any claim.</p>
+  <p><strong>7.5 Third-party services.</strong> We are liable for outages, content and errors of the external AI and hosting providers only if we ourselves acted intentionally or with gross negligence.</p>
+  <p><strong>7.6 Mandatory law.</strong> Liability under the Austrian Product Liability Act remains unaffected.</p>
+  <p><strong>7.7 No promises.</strong> Because the app is free of charge, we do not promise any particular characteristics, results or availability. If the app or a feature becomes paid later, separate terms and the statutory warranty rights will apply to it.</p>
 
-  <h2>7. Privacy</h2>
+  <h2 id="privacy">8. Privacy</h2>
   <p>How we process data is explained in the <a href="/privacy.html">Privacy Policy</a>.</p>
 
-  <h2>8. Changes and termination</h2>
-  <p>We may change these terms if the app or the legal situation changes. The current version is always published on this page. You can stop using the app at any time by deleting it.</p>
+  <h2 id="changes">9. Changes and termination</h2>
+  <p>We may change these terms if the app or the legal situation changes. The current version is always published on this page. We announce significant changes in the app. You can stop using the app at any time by deleting it. We may end the beta at any time.</p>
 
-  <h2>9. Applicable law</h2>
-  <p>Austrian law applies, excluding its conflict-of-law rules and the UN Convention on Contracts for the International Sale of Goods. If you are a consumer, the mandatory protection of the law of the country where you live remains unaffected.</p>
+  <h2 id="law">10. Applicable law and jurisdiction</h2>
+  <p>Austrian law applies, excluding its conflict-of-law rules and the UN Convention on Contracts for the International Sale of Goods. If you are a consumer, the mandatory protection of the law of the country where you live remains unaffected. Claims against consumers living in Austria are brought at the court of their place of residence. Towards businesses, the competent court in Wiener Neustadt, Austria, has jurisdiction.</p>
 
-  <h2>10. Contact</h2>
-  <p>Questions about these terms: <a href="mailto:gurtnerlouis@gmail.com">gurtnerlouis@gmail.com</a></p>
+  <h2 id="final">11. Final provisions</h2>
+  <p>These terms are available in <a href="/de/nutzungsbedingungen.html" hreflang="de" lang="de">German</a> and English. If the versions differ, the German version prevails. If a provision is invalid, the other provisions remain valid.</p>
+  <p>Questions about these terms: <a href="mailto:__KONTAKT__">__KONTAKT__</a></p>
 </div>
 </main>
 <footer class="site-footer">
@@ -85,8 +126,9 @@
       <li><a href="/support.html">Support</a></li>
       <li><a href="/privacy.html">Privacy Policy</a></li>
       <li><a href="/terms.html">Terms of Use</a></li>
-      <li><a href="/imprint.html">Impressum / Imprint</a></li>
-      <li><a href="mailto:gurtnerlouis@gmail.com">gurtnerlouis@gmail.com</a></li>
+      <li><a href="/imprint.html">Imprint</a></li>
+      <li><a href="/de/nutzungsbedingungen.html" hreflang="de" lang="de">Deutsch</a></li>
+      <li><a href="mailto:__KONTAKT__">__KONTAKT__</a></li>
     </ul>
   </div>
 </footer>

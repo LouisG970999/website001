@@ -10,11 +10,12 @@
 <meta property="og:type" content="website">
 <link rel="alternate" hreflang="en" href="/">
 <link rel="alternate" hreflang="de" href="/de/">
-<script>(function(){try{var q=location.search,l=(navigator.languages&&navigator.languages[0])||navigator.language||"";if(q.indexOf("lang=en")<0&&/^de\b/i.test(l)&&document.referrer.indexOf(location.origin+"/de/")!==0){location.replace("/de/"+location.hash);}}catch(e){}})();</script>
+<script>(function(){try{var q=location.search,l=(navigator.languages&&navigator.languages[0])||navigator.language||"";if(q.indexOf("lang=en")<0&&/^de\b/i.test(l)&&document.referrer.indexOf(location.origin+"/")!==0){location.replace("/de/"+location.hash);}}catch(e){}})();</script>
 <meta property="og:image" content="/assets/logo.png">
 <meta name="theme-color" content="#07111f">
-<link rel="icon" href="/assets/logo.png" type="image/png">
-<link rel="apple-touch-icon" href="/assets/logo.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 </head>
@@ -27,9 +28,9 @@
     <nav aria-label="Main">
       <ul class="nav" id="site-nav">
         <li><a href="#how">How it works</a></li>
-        <li><a href="support.html">Support</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-        <li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li>
+        <li><a href="/support.html">Support</a></li>
+        <li><a href="/privacy.html">Privacy</a></li>
+        <li><a class="lang-switch" href="/de/" hreflang="de" lang="de">Deutsch</a></li>
         <li><a class="btn btn-primary" href="#join">Join the beta</a></li>
       </ul>
     </nav>
@@ -37,7 +38,7 @@
 </header>
 
 <main id="main">
-<div class="navy has-bg">
+<div class="navy has-bg bg-glass">
   <div class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <div>
@@ -120,12 +121,12 @@
 <section class="section" aria-label="AI disclaimer">
   <div class="wrap">
     <div class="notice reveal">
-      <p><strong>AI results require verification.</strong> TechSpec Scanner gives AI-assisted suggestions, not certified engineering verification. Results can be incomplete or wrong. Do not use them as the only basis for safety-critical, purchasing, repair, operating or design decisions. See the <a href="/terms.html#ai-results">Terms of Use</a>.</p>
+      <p><strong>AI results are non-binding suggestions.</strong> An AI model creates them automatically. They are not a guarantee, expert opinion or engineering approval and can be incomplete or wrong. Always check them yourself before use. Do not use them as the only basis for safety-critical, purchasing, repair, operating or design decisions. See the <a href="/terms.html#ai-results">Terms of Use</a>.</p>
     </div>
   </div>
 </section>
 
-<section class="navy has-bg cta section" id="join" aria-labelledby="status-title">
+<section class="navy has-bg bg-waves cta section" id="join" aria-labelledby="status-title">
   <div class="wrap reveal">
     <p class="eyebrow">Join the beta</p>
     <h2 id="status-title" class="cond">Private beta. Join now.</h2>
@@ -150,7 +151,7 @@
       <li><a href="/support.html">Support</a></li>
       <li><a href="/privacy.html">Privacy Policy</a></li>
       <li><a href="/terms.html">Terms of Use</a></li>
-      <li><a href="/imprint.html">Impressum / Imprint</a></li>
+      <li><a href="/imprint.html">Imprint</a></li>
       <li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li>
       <li><a href="mailto:gurtnerlouis@gmail.com">gurtnerlouis@gmail.com</a></li>
     </ul>
