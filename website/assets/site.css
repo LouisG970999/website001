@@ -105,7 +105,7 @@ img{max-width:100%;display:block}
 .has-bg{background:url(hero-lines.svg) right center/auto 100% no-repeat,var(--ink)}
 @media (max-width:860px){.has-bg{background-size:cover;background-position:70% 0}}
 /* Each page gets its own artwork in the same language (own SVGs, see assets/bg-*.svg) */
-.has-bg.bg-glass{background-image:url(bg-glass.svg)}
+.has-bg.bg-glass{background:url(hero-pulses.svg) right center/auto 100% no-repeat,linear-gradient(90deg,var(--ink) 0,color-mix(in srgb,var(--ink) 88%,transparent) 30%,color-mix(in srgb,var(--ink) 35%,transparent) 50%,transparent 62%),url(img/hero-glass-render.jpg) right center/auto 100% no-repeat,var(--ink)}
 .has-bg.bg-layers{background-image:url(bg-layers.svg)}
 .has-bg.bg-grid{background-image:url(bg-grid.svg)}
 .has-bg.bg-waves{background-image:url(bg-waves.svg)}
@@ -162,6 +162,40 @@ img{max-width:100%;display:block}
 .prow{display:flex;justify-content:space-between;padding:var(--space-1) 0;border-bottom:1px solid var(--ink-12);font-size:14px;line-height:16px}
 .prow span:last-child{font-family:var(--font-mono)}
 .prow .hi{color:var(--accent-text);font-weight:700}
+
+/* Phone shows the app's real result layout (light app theme: white cards on a pale blue surface) */
+.phone{--app-ink:#102033;--app-muted:#5a6b7d;--app-line:#d5e0ea;--app-surface:#eef5fb;--app-accent:#2563eb;--app-badge:#1d4f86;
+  width:320px;border-radius:40px;border:10px solid #0d1b2e;background:var(--app-surface);color:var(--app-ink);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--white) 26%,transparent),0 0 0 2px #0d1b2e,0 40px 80px color-mix(in srgb,#000 55%,transparent),0 0 120px color-mix(in srgb,var(--accent) 45%,transparent)}
+.phone-bar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:10px 20px 4px;font:600 13px/16px var(--font-body);color:var(--app-ink)}
+.phone-notch{position:absolute;left:50%;top:6px;width:88px;height:22px;margin-left:-44px;border-radius:999px;background:#0d1b2e}
+.phone-sig{display:flex;gap:2px;align-items:flex-end}
+.phone-sig i{display:block;width:3px;background:var(--app-ink);border-radius:1px}
+.phone-sig i:nth-child(1){height:5px}.phone-sig i:nth-child(2){height:8px}.phone-sig i:nth-child(3){height:11px}
+.app-top{display:flex;align-items:center;gap:8px;padding:8px 16px 4px;font:600 14px/20px var(--font-body);color:var(--app-ink)}
+.app-top img{width:24px;height:24px;border-radius:6px}
+.app-top span{margin-left:auto;padding:2px 10px;border-radius:999px;background:var(--app-accent);color:#fff;font-size:12px;line-height:20px}
+.phone-body{padding:4px 12px 14px}
+.shot{height:176px;border-radius:14px;margin-top:4px}
+.shot-tag{position:absolute;left:8px;bottom:8px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#000 55%,transparent);color:#fff;font:600 11px/16px var(--font-body)}
+.phone .status{margin:8px 4px;color:var(--app-accent);letter-spacing:.06em}
+.app-card{background:#fff;border:1px solid var(--app-line);border-radius:16px;padding:12px;box-shadow:0 8px 24px color-mix(in srgb,var(--app-ink) 8%,transparent)}
+.app-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;background:#dbeafe;color:var(--app-accent);font:600 11px/18px var(--font-body)}
+.app-title{margin-top:4px;font:600 22px/26px var(--font-body);color:var(--app-ink)}
+.app-sub{font-size:13px;line-height:18px;color:var(--app-muted)}
+.badge{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;padding:8px 6px;border-radius:12px;background:var(--app-badge);color:#fff}
+.badge b{font:600 20px/24px var(--font-body);font-variant-numeric:tabular-nums}
+.badge span{font-size:11px;line-height:14px;color:color-mix(in srgb,#fff 80%,var(--app-badge))}
+.acc{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:8px 10px;border:1px solid var(--app-line);border-radius:10px;font:600 12px/16px var(--font-body);background:#f8fbff}
+.acc i{width:7px;height:7px;border:solid var(--app-ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px)}
+.cap{margin-top:10px;font:600 10px/14px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--app-muted)}
+.sum{margin-top:2px;font-size:12px;line-height:17px;color:var(--app-ink)}
+.fields{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;border:1px solid var(--app-line);border-radius:10px;overflow:hidden}
+.fields div{padding:6px 8px;font-size:12px;line-height:16px;color:var(--app-ink);border-top:1px solid var(--app-line)}
+.fields div:nth-child(-n+2){border-top:0}
+.fields div:nth-child(odd){border-right:1px solid var(--app-line)}
+.fields span{display:block;font:600 9px/12px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--app-muted)}
 
 /* Marquee */
 .marquee{position:relative;overflow:hidden;padding:var(--space-4) 0 var(--space-3)}
@@ -269,7 +303,7 @@ hr.div{border:none;border-top:1px solid var(--ink-12)}
 @keyframes marquee{to{transform:translateX(-50%)}}
 /* scan cycle, driven by site.js via data-state on .phone */
 .motion .phone[data-state="scan"] .beam{opacity:1;animation:beam 1.6s ease-in-out infinite alternate}
-@keyframes beam{from{top:0}to{top:222px}}
+@keyframes beam{from{top:0}to{top:174px}}
 /* Responsive */
 @media (max-width:860px){
   .header-inner{height:64px}
@@ -294,3 +328,7 @@ hr.div{border:none;border-top:1px solid var(--ink-12)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 .has-bg.bg-layers:has(>.page-hero){background-position:right 28%}
 @media (max-width:600px){.page-hero h1{font-size:clamp(30px,9.4vw,48px);overflow-wrap:break-word;hyphens:auto}}
+.phone-fig figcaption{padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 78%,transparent);backdrop-filter:blur(6px);color:var(--white-70)}
+.phone .status{font-size:11px;letter-spacing:.04em}
+@media (max-width:860px){.has-bg.bg-glass{background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,transparent) 50%,transparent 75%),url(img/hero-glass-render.jpg) 72% 100%/auto 70% no-repeat,var(--ink)}}
+.phone-fig::before{content:"";position:absolute;inset:-48px -64px;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 85%,transparent),transparent);pointer-events:none}
