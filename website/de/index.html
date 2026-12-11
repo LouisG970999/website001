@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechSpec Scanner – Mechanische Bauteile per Foto bestimmen</title>
+<meta name="description" content="Mechanische Bauteile fotografieren, Maße und Kontext ergänzen, KI-gestützte Bestimmung mit Begründung und Unsicherheit prüfen und technische Berichte exportieren.">
+<meta property="og:title" content="TechSpec Scanner – Mechanische Bauteile per Foto bestimmen">
+<meta property="og:description" content="Mechanische Bauteile fotografieren, Maße und Kontext ergänzen, KI-gestützte Bestimmung mit Begründung und Unsicherheit prüfen und technische Berichte exportieren.">
+<link rel="alternate" hreflang="en" href="/">
+<link rel="alternate" hreflang="de" href="/de/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/assets/logo.png">
+<meta name="theme-color" content="#07111f">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/logo.png">
+<link rel="preload" href="/assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/de/"><img src="/assets/logo.png" alt="" width="32" height="32"><span>TechSpec <em>Scanner</em></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
+    <nav aria-label="Hauptmenü">
+      <ul class="nav" id="site-nav">
+        <li><a href="#how">So funktioniert’s</a></li>
+        <li><a href="/support.html">Support</a></li>
+        <li><a href="/privacy.html">Datenschutz</a></li>
+        <li><a href="/?lang=en" hreflang="en" lang="en">English</a></li>
+        <li><a class="btn btn-primary" href="#join">Beta testen</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="navy has-bg">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">Private Beta · iPhone-App folgt bald</p>
+        <h1 id="hero-title" class="cond"><span class="line">Foto rein.</span><span class="line"><em>Bauteil</em></span><span class="line">erkannt.</span></h1>
+        <p class="lead">Fotografiere eine Schraube, ein Lager oder eine Dichtung. TechSpec Scanner schlägt Bauteiltyp, Norm und wichtige Maße vor, zeigt die Begründung für jeden Wert und sagt dir, was du mit dem Messschieber nachprüfen solltest.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#join">Beta-Zugang anfragen <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#how">So funktioniert’s</a>
+        </div>
+        <ul class="facts">
+          <li><b>1–4</b> Fotos pro Scan</li>
+          <li><b>Typ</b> + Norm + Maße</li>
+          <li><b>Daten</b> bleiben auf deinem Gerät</li>
+        </ul>
+      </div>
+
+      <figure class="phone-fig">
+      <div class="phone" data-state="done" role="img" aria-label="Echter, unbearbeiteter Scan aus der Beta: Antriebsritzel, 85 Prozent Sicherheit, Teilenummer 420-13T aus der Prägung gelesen, 13 Zähne, Kettengröße 420, Bohrung mit Keilverzahnung, wahrscheinliche Norm ISO 606. Maße müssen noch gemessen werden.">
+        <div class="phone-bar" aria-hidden="true"><span>9:41</span><span>TechSpec</span></div>
+        <div class="phone-body" aria-hidden="true">
+          <div class="shot"><img src="/assets/img/scan-sprocket-420-13t.jpg" alt="" width="864" height="672"><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><span class="beam"></span></div>
+          <p class="status">Ergebnis fertig · 2 Prüfungen offen</p>
+          <div class="result">
+            <p class="label">Gemini · Antriebsritzel</p>
+            <p class="name cond">Ritzel 420-13T</p>
+            <div class="conf"><b>85 %</b><span class="label">Sicherheit</span></div>
+            <div class="meter"><i></i></div>
+          </div>
+          <div class="prow"><span>Prägung</span><span>420-13T</span></div>
+          <div class="prow"><span>Zähne</span><span>13</span></div>
+          <div class="prow"><span>Kettengröße</span><span>420</span></div>
+          <div class="prow"><span>Bohrung</span><span>verzahnt</span></div>
+          <div class="prow"><span>Wahrsch. Norm</span><span>ISO 606</span></div>
+          <div class="prow"><span>Maße</span><span class="hi">messen</span></div>
+        </div>
+      </div>
+      <figcaption>Echter Scan aus der Beta, eigenes Foto, Werte unbearbeitet. Die App hat die Prägung „420-13T“ selbst gelesen und will trotzdem ein Foto mit Maßstab, bevor sie Maßen vertraut.</figcaption>
+      </figure>
+    </section>
+  </div>
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track cond">
+      <span>Sechskantschrauben</span><i>+</i><span>Kugellager</span><i>+</i><span>O-Ringe</span><i>+</i><span>Stirnräder</span><i>+</i><span>Passfedern</span><i>+</i><span>Sechskantmuttern</span><i>+</i><span>Sicherungsringe</span><i>+</i>
+      <span>Sechskantschrauben</span><i>+</i><span>Kugellager</span><i>+</i><span>O-Ringe</span><i>+</i><span>Stirnräder</span><i>+</i><span>Passfedern</span><i>+</i><span>Sechskantmuttern</span><i>+</i><span>Sicherungsringe</span><i>+</i>
+    </div>
+  </div>
+</div>
+
+<section class="section grid-paper" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">Für die Technik gebaut</p><h2 id="features-title" class="cond">Vom Foto zum Datenblatt.</h2></div>
+      <p>Kein Blättern mehr in Katalogen. Die App sagt dir, was sie sieht, warum sie das glaubt und wo sie unsicher ist.</p>
+    </div>
+    <div class="bento">
+      <article class="tile wide blue reveal"><span class="label">01 / Begründung</span><h3 class="cond">Belege statt Raten</h3><p>Jedes Ergebnis nennt die sichtbaren Merkmale, auf denen es beruht, einen Sicherheitswert, offene Unsicherheiten und was du als Nächstes prüfen solltest.</p></article>
+      <article class="tile reveal"><span class="label">02 / Bibliothek</span><h3 class="cond">Bekannte Teile</h3><p>Speichere geprüfte Bauteile mit deinen Notizen und Korrekturen für spätere Aufträge.</p></article>
+      <article class="tile reveal"><span class="label">03 / Berichte</span><h3 class="cond">Saubere Berichte</h3><p>Ein gut lesbares PDF mit Fotos, Ergebnissen und Technikernotizen, dazu JSON und CSV.</p></article>
+      <article class="tile wide reveal"><span class="label">04 / Lokal</span><h3 class="cond">Deine Daten bleiben bei dir</h3><p>Scan-Verlauf, bekannte Teile, Projekte und Einstellungen bleiben auf deinem Gerät. Kein Konto, keine Cloud-Synchronisierung, kein Tracking. Fotos verlassen dein Gerät nur, wenn du eine Analyse startest.</p></article>
+    </div>
+  </div>
+</section>
+
+<div class="navy has-bg" id="how">
+  <section class="section wrap" aria-labelledby="how-title">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">So funktioniert’s</p><h2 id="how-title" class="cond">Vier Schritte. Kein Rätselraten.</h2></div>
+      <p>Aufgebaut wie Techniker wirklich Teile bestimmen: ansehen, messen, vergleichen, dokumentieren.</p>
+    </div>
+    <ol class="steps">
+      <li class="step reveal"><span class="n">01</span><h3 class="cond">Fotografieren</h3><p>Geführte Fotoplätze für Übersicht, Beschriftung, Seitenansicht und Maßstab. Oder Fotos aus der Galerie wählen.</p></li>
+      <li class="step reveal"><span class="n">02</span><h3 class="cond">Analysieren</h3><p>Bekannte Maße und Kontext ergänzen, dann die KI-gestützte Bestimmung starten.</p></li>
+      <li class="step reveal"><span class="n">03</span><h3 class="cond">Prüfen</h3><p>Begründung, Sicherheit und Unsicherheiten ansehen. Markierte Werte nachmessen und Falsches korrigieren.</p></li>
+      <li class="step reveal"><span class="n">04</span><h3 class="cond">Exportieren</h3><p>PDF-, JSON- oder CSV-Berichte und lokale Sicherungen für deine Dokumentation erstellen.</p></li>
+    </ol>
+  </section>
+</div>
+
+<section class="section" aria-label="Hinweis zu KI-Ergebnissen">
+  <div class="wrap">
+    <div class="notice reveal">
+      <p><strong>KI-Ergebnisse müssen geprüft werden.</strong> TechSpec Scanner liefert KI-gestützte Vorschläge, keine zertifizierte technische Prüfung. Ergebnisse können unvollständig oder falsch sein. Nutze sie nie als einzige Grundlage für sicherheitskritische, Einkaufs-, Reparatur-, Betriebs- oder Konstruktionsentscheidungen. Siehe <a href="/terms.html#ai-results" hreflang="en">Nutzungsbedingungen (englisch)</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="navy has-bg cta section" id="join" aria-labelledby="status-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Beta testen</p>
+    <h2 id="status-title" class="cond">Private Beta. Jetzt mitmachen.</h2>
+    <p class="lead">TechSpec Scanner wird gerade in einer privaten Beta getestet. Die iPhone-App wird für TestFlight und den App Store vorbereitet. Die App spricht Deutsch und Englisch. Schick eine kurze E-Mail mit deinem Gerät, dann bekommst du den Zugang.</p>
+    <div class="contact-box">
+      <span class="label">E-Mail</span>
+      <span class="contact-mail" id="contact-mail">gurtnerlouis@gmail.com</span>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" data-copy="gurtnerlouis@gmail.com">Adresse kopieren</button>
+        <a class="btn btn-ghost" href="mailto:gurtnerlouis@gmail.com?subject=TechSpec%20Scanner%20Beta-Zugang">Mail-App öffnen <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <p class="copy-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>&copy; 2026 TechSpec Scanner. Alle Rechte vorbehalten.</div>
+    <ul class="footer-links">
+      <li><a href="/support.html">Support</a></li>
+      <li><a href="/privacy.html">Datenschutz (englisch)</a></li>
+      <li><a href="/terms.html">Nutzungsbedingungen (englisch)</a></li>
+      <li><a href="/imprint.html">Impressum</a></li>
+      <li><a href="/?lang=en" hreflang="en" lang="en">English</a></li>
+      <li><a href="mailto:gurtnerlouis@gmail.com">gurtnerlouis@gmail.com</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

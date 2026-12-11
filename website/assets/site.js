@@ -42,7 +42,8 @@
     btn.addEventListener("click", function () {
       var text = btn.getAttribute("data-copy");
       var out = btn.closest(".contact-box") && btn.closest(".contact-box").querySelector(".copy-status");
-      var done = function (ok) { if (out) out.textContent = ok ? "Copied: " + text : "Select the address above and copy it"; };
+      var de = document.documentElement.lang === "de";
+      var done = function (ok) { if (out) out.textContent = ok ? (de ? "Kopiert: " : "Copied: ") + text : (de ? "Adresse oben markieren und kopieren" : "Select the address above and copy it"); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
       } else { done(false); }
