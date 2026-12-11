@@ -88,10 +88,10 @@
   // Only the beam moves; the result stays fully readable at all times.
   function cycle() {
     phone.setAttribute("data-state", "scan");
-    if (status) status.textContent = "Analysing photo …";
+    if (status) status.textContent = document.documentElement.lang === "de" ? "Foto wird analysiert …" : "Analysing photo …";
     setTimeout(function () {
       phone.setAttribute("data-state", "done");
-      if (status) status.textContent = "Result ready · 2 checks open";
+      if (status) status.textContent = document.documentElement.lang === "de" ? "Ergebnis fertig · 2 Prüfungen offen" : "Result ready · 2 checks open";
     }, 2400);
   }
   cycle();
