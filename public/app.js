@@ -272,7 +272,7 @@ const translations = {
     confidenceReasonWarnings: "Uncertainty warnings are present.",
     confidenceReasonMissingEvidence: "Some evidence is missing.",
     confidenceReasonMeasurements: "Manual measurements are attached.",
-    noGuarantee: "AI result without guarantee. Confidence is never 100\u00a0%. Always verify before use.",
+    noGuarantee: "AI assessment based on your photos, without guarantee. Briefly double-check before installing.",
     copyResult: "Copy result",
     shareResult: "Share result",
     exportPdf: "Export PDF",
@@ -774,7 +774,7 @@ const translations = {
     confidenceReasonWarnings: "Unsicherheitswarnungen sind vorhanden.",
     confidenceReasonMissingEvidence: "Einige Hinweise fehlen.",
     confidenceReasonMeasurements: "Manuelle Messwerte sind angehängt.",
-    noGuarantee: "KI-Ergebnis ohne Garantie. Die Sicherheit liegt nie bei 100\u00a0%. Vor Verwendung immer selbst prüfen.",
+    noGuarantee: "KI-Einschätzung anhand deiner Fotos, ohne Garantie. Vor dem Einbau kurz gegenprüfen.",
     copyResult: "Ergebnis kopieren",
     shareResult: "Ergebnis teilen",
     exportPdf: "PDF exportieren",
@@ -1286,7 +1286,7 @@ translations.fr = {
   confidenceReasonWarnings: "Des avertissements d'incertitude sont presents.",
   confidenceReasonMissingEvidence: "Certaines preuves manquent.",
   confidenceReasonMeasurements: "Des mesures manuelles sont jointes.",
-  noGuarantee: "Resultat IA sans garantie. La confiance n'est jamais de 100\u00a0%. Verifiez toujours avant utilisation.",
+  noGuarantee: "Evaluation IA basee sur vos photos, sans garantie. Verifiez rapidement avant le montage.",
   copyResult: "Copier le resultat",
   shareResult: "Partager le resultat",
   exportPdf: "Exporter PDF",
@@ -1740,7 +1740,7 @@ translations.es = {
   confidenceReasonWarnings: "Hay advertencias de incertidumbre.",
   confidenceReasonMissingEvidence: "Faltan algunas evidencias.",
   confidenceReasonMeasurements: "Hay medidas manuales adjuntas.",
-  noGuarantee: "Resultado IA sin garantia. La confianza nunca es del 100\u00a0%. Verifica siempre antes de usar.",
+  noGuarantee: "Evaluacion IA basada en tus fotos, sin garantia. Comprueba brevemente antes del montaje.",
   copyResult: "Copiar resultado",
   shareResult: "Compartir resultado",
   exportPdf: "Exportar PDF",
@@ -5789,7 +5789,7 @@ function reportSafetySection(scan) {
       <p class="tsr-progress">${escapeHtml(t("reportChecksCompleted", { done: safety.completedChecks.length, total: safety.totalChecks }))}</p>
       <ul class="tsr-checks">${checks}</ul>
       <p>${escapeHtml(t("reportSafetyText"))}</p>
-      <p><strong>${escapeHtml(t("noGuarantee"))}</strong></p>
+      <p>${escapeHtml(t("noGuarantee"))}</p>
     </section>`;
 }
 
