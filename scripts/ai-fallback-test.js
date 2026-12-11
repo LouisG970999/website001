@@ -107,7 +107,7 @@ async function main() {
     assert(openAiCall.body.response_format?.json_schema?.strict === true, "Strict JSON schema missing");
     assert(openAiCall.body.messages[0].content[1].image_url.url.startsWith("data:image/jpeg;base64,"), "Image not sent as data URL");
     const geminiCall = calls.find(call => call.url.startsWith("/gemini/"));
-    assert(geminiCall.url.startsWith("/gemini/models/gemini-2.5-flash-lite:generateContent"), "Gemini default model/path changed");
+    assert(geminiCall.url.startsWith("/gemini/models/gemini-3.5-flash-lite:generateContent"), "Gemini default model/path changed");
 
     console.log("AI fallback test passed: gemini (429) -> openai (503) -> custom (ok).");
   } catch (error) {
