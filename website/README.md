@@ -44,4 +44,4 @@ Jede Seite gibt es auf Englisch (Wurzel) und Deutsch (`/de/`). Der Umschalter in
 
 ## Hero-Bild der Startseite
 
-`assets/img/hero-glass-render.jpg` ist eine eigene 3D-Szene (three.js), Quelle: `docs/website/hero-scene.html` im Repo (liegt außerhalb von `website/`, wird also nicht ausgeliefert; braucht `three` aus npm). Neu rendern: Datei lokal mit `three` im Ordner `node_modules` öffnen, mit `?w=2400&h=1500&spot=1400` aufrufen und als JPEG speichern. Darüber liegen die animierten Lichtimpulse aus `assets/hero-pulses.svg`.
+`assets/img/hero-glass-render.jpg` ist eine eigene 3D-Szene (three.js), Quelle: `docs/website/hero-scene.html` im Repo (liegt außerhalb von `website/`, wird also nicht ausgeliefert; braucht `three` aus npm). Neu rendern: Datei lokal mit `three` im Ordner `node_modules` öffnen, mit `?w=2400&h=1500&spot=1400&em=0.85` aufrufen und als JPEG speichern. Darüber liegen die animierten Lichtimpulse aus `assets/hero-pulses.svg`.
