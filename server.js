@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261208-1";
+const SERVER_VERSION = "20261211-1";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -209,7 +209,7 @@ async function handleAnalyze(req, res) {
       source: "demo",
       model,
       usage,
-      result: demoComponentResult(notes, scanMode, language)
+      result: capConfidence(demoComponentResult(notes, scanMode, language))
     });
     return;
   }
@@ -222,8 +222,18 @@ async function handleAnalyze(req, res) {
     model: analysis.model,
     fallbackUsed: analysis.attempts.length > 0,
     usage,
-    result: analysis.result
+    result: capConfidence(analysis.result)
   });
+}
+
+// Liability: no scan result may ever claim 100 % certainty.
+const MAX_CONFIDENCE = 0.95;
+function capConfidence(result) {
+  if (!result || typeof result !== "object") return result;
+  let value = Number(result.confidence);
+  if (value > 1 && value <= 100) value /= 100; // tolerate percent values
+  const confidence = Number.isFinite(value) ? Math.max(0, Math.min(MAX_CONFIDENCE, value)) : 0;
+  return { ...result, confidence };
 }
 
 async function handleBetaAccess(req, res) {
@@ -428,7 +438,7 @@ function buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, p
     "identificationAlternatives should list plausible alternatives only when they are genuinely possible from the image, with a short reason for each.",
     "recommendedChecks should be practical next steps a technician can do, such as measure OD/ID/width, thread pitch, count teeth, inspect markings, or photograph a side view.",
     "missingEvidence should list the information that prevents exact identification.",
-    "Confidence must be a number from 0 to 1. Keep confidence under 0.75 when no readable markings or scale are visible, and under 0.6 when the image is blurry, cropped, or shows only one ambiguous view.",
+    "Confidence must be a number from 0 to 0.95; never claim certainty. Keep confidence under 0.75 when no readable markings or scale are visible, and under 0.6 when the image is blurry, cropped, or shows only one ambiguous view.",
     notes ? `User notes: ${notes}` : "User notes: none"
   ].join("\n");
 

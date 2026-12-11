@@ -58,7 +58,7 @@ Only priorities 1 to 3 should normally interrupt the TestFlight preparation trac
 Remote audit on 2026-08-17 showed the hosted Render beta is behind the local release-preparation source:
 
 - Remote build: `20260608-1`
-- Local build: `20261208-1`
+- Local build: `20261211-1`
 - Missing hosted page: `/support/notices.html`
 
 Before TestFlight setup, deploy the latest audited source to Render and re-run:
