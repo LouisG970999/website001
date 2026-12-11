@@ -4,13 +4,14 @@ Statische Website ohne Build-Schritt, ohne externe Schriften und ohne Cookies. B
 
 | Datei | Inhalt |
 | --- | --- |
-| `index.html` | Startseite |
+| `index.html` | Startseite (Englisch; deutsche Browser werden beim ersten Aufruf von außen auf `/de/` geleitet) |
 | `support.html` | Support-URL für den App Store |
 | `privacy.html` | Datenschutzerklärung (Privacy-URL für den App Store) |
 | `terms.html` | Nutzungsbedingungen |
 | `imprint.html` | Impressum (ECG / MedienG) |
 | `404.html` | Fehlerseite |
-| `assets/` | CSS, JS (nur Mobile-Menü), Logo |
+| `de/` | Deutsche Fassung: `index.html`, `support.html`, `datenschutz.html`, `nutzungsbedingungen.html`, `impressum.html`, `404.html` (die englische 404 leitet `/de/…` dorthin um) |
+| `assets/` | CSS, JS, Logo, Favicons (abgerundet), Hintergrundbilder `bg-*.svg` + `hero-lines.svg` (eigene Grafiken) |
 
 ## Lokal ansehen
 
@@ -36,3 +37,7 @@ grep -rn 'class="todo"' website/
 4. Unter Redirects/Rewrites: Not-Found-Seite `/404.html`.
 
 Die Beta-App (`techspec-scanner-beta`) bleibt davon unberührt.
+
+## Zwei Sprachen
+
+Jede Seite gibt es auf Englisch (Wurzel) und Deutsch (`/de/`). Der Umschalter in Kopfzeile und Fußzeile führt immer zur gleichen Seite in der anderen Sprache. Bei Änderungen an Rechtstexten immer beide Fassungen anpassen; bei den Nutzungsbedingungen gilt die deutsche Fassung.

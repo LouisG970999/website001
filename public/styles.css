@@ -241,6 +241,15 @@ textarea {
   font-weight: 800;
 }
 
+.safety-terms {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+}
+
+.safety-terms a {
+  font-weight: 600;
+}
+
 .safety-check input {
   width: 18px;
   height: 18px;
