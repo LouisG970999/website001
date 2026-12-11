@@ -9,6 +9,10 @@ const testLogKey = "component-scanner-test-log-v1";
 const readinessKey = "component-scanner-readiness-v1";
 const installIdKey = "component-scanner-install-id-v1";
 const safetyAckKey = "component-scanner-safety-ack-v1";
+// Bump when the Terms of Use change materially: users must accept again.
+const TERMS_VERSION = "2026-12-11";
+const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
+const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
 const appBuildVersion = "20261208-1";
@@ -453,7 +457,8 @@ const translations = {
     safetyPrivacy: "Photos and scan context you submit are sent through the backend to an AI provider for analysis (normally Google Gemini).",
     safetyNoSoleUse: "Do not use the result as the sole basis for safety-critical, purchasing, repair, or design decisions.",
     safetySecrets: "Do not submit API keys, passwords, private documents, or unrelated personal data.",
-    safetyAgree: "I understand and will verify AI results before use.",
+    safetyAgree: "I accept the Terms of Use. I understand that AI results are non-binding suggestions and I will verify them myself before any use.",
+    safetyTermsLink: "Read the Terms of Use",
     safetyAccept: "Acknowledge",
     safetySettingsTitle: "AI safety acknowledgement",
     safetyAckMissing: "Not acknowledged on this device yet.",
@@ -953,7 +958,8 @@ const translations = {
     safetyPrivacy: "Fotos und Scankontext, die du einreichst, werden über das Backend zur Analyse an einen KI-Anbieter gesendet (normalerweise Google Gemini).",
     safetyNoSoleUse: "Nutze das Ergebnis nicht als alleinige Grundlage für sicherheitskritische Entscheidungen, Einkauf, Reparatur oder Konstruktion.",
     safetySecrets: "Keine API-Schlüssel, Passwörter, privaten Dokumente oder fremden personenbezogenen Daten einreichen.",
-    safetyAgree: "Ich verstehe das und werde KI-Ergebnisse vor Verwendung prüfen.",
+    safetyAgree: "Ich akzeptiere die Nutzungsbedingungen. Mir ist klar, dass KI-Ergebnisse unverbindliche Vorschläge sind, und ich prüfe sie vor jeder Verwendung selbst.",
+    safetyTermsLink: "Nutzungsbedingungen lesen",
     safetyAccept: "Bestätigen",
     safetySettingsTitle: "KI-Sicherheitsbestätigung",
     safetyAckMissing: "Auf diesem Gerät noch nicht bestätigt.",
@@ -1456,7 +1462,8 @@ translations.fr = {
   safetyPrivacy: "Les photos et le contexte de scan soumis sont envoyes via le backend a un fournisseur d'IA pour analyse (normalement Google Gemini).",
   safetyNoSoleUse: "N'utilisez pas le resultat comme seule base pour des decisions critiques, achat, reparation ou conception.",
   safetySecrets: "Ne soumettez pas de cles API, mots de passe, documents prives ou donnees personnelles non liees.",
-  safetyAgree: "Je comprends et verifierai les resultats IA avant utilisation.",
+  safetyAgree: "J'accepte les conditions d'utilisation. Les resultats IA sont des suggestions non contraignantes et je les verifierai moi-meme avant toute utilisation.",
+  safetyTermsLink: "Lire les conditions d'utilisation (anglais)",
   safetyAccept: "Valider",
   safetySettingsTitle: "Validation de securite IA",
   safetyAckMissing: "Pas encore valide sur cet appareil.",
@@ -1908,7 +1915,8 @@ translations.es = {
   safetyPrivacy: "Las fotos y el contexto enviados pasan por el backend a un proveedor de IA para analisis (normalmente Google Gemini).",
   safetyNoSoleUse: "No uses el resultado como unica base para decisiones criticas, compra, reparacion o diseno.",
   safetySecrets: "No envies claves API, contrasenas, documentos privados o datos personales no relacionados.",
-  safetyAgree: "Entiendo y verificare los resultados de IA antes de usarlos.",
+  safetyAgree: "Acepto las condiciones de uso. Los resultados de IA son sugerencias no vinculantes y los verificare yo mismo antes de cualquier uso.",
+  safetyTermsLink: "Leer las condiciones de uso (ingles)",
   safetyAccept: "Confirmar",
   safetySettingsTitle: "Confirmacion de seguridad IA",
   safetyAckMissing: "Aun no confirmado en este dispositivo.",
@@ -2100,6 +2108,7 @@ const elements = {
   toastBox: document.querySelector("#toastBox"),
   safetyDialog: document.querySelector("#safetyDialog"),
   safetyAgreeInput: document.querySelector("#safetyAgreeInput"),
+  safetyTermsLink: document.querySelector("#safetyTermsLink"),
   acceptSafetyBtn: document.querySelector("#acceptSafetyBtn"),
   reviewPrivacyFromSafetyBtn: document.querySelector("#reviewPrivacyFromSafetyBtn"),
   navButtons: Array.from(document.querySelectorAll(".nav-btn")),
@@ -2811,7 +2820,7 @@ function showInitialPageFromUrl() {
 function hasSafetyAcknowledgement() {
   try {
     const value = JSON.parse(localStorage.getItem(safetyAckKey) || "null");
-    return Boolean(value?.acceptedAt);
+    return Boolean(value?.acceptedAt) && value?.termsVersion === TERMS_VERSION;
   } catch {
     return false;
   }
@@ -2847,7 +2856,8 @@ function acceptSafetyAcknowledgement() {
   if (!elements.safetyAgreeInput.checked) return;
   localStorage.setItem(safetyAckKey, JSON.stringify({
     acceptedAt: new Date().toISOString(),
-    version: 1,
+    version: 2,
+    termsVersion: TERMS_VERSION,
     language: getLanguage()
   }));
   hideSafetyDialog();
@@ -3804,6 +3814,9 @@ function applyLanguage() {
   document.documentElement.lang = getLanguage();
   for (const element of document.querySelectorAll("[data-i18n]")) {
     element.textContent = t(element.dataset.i18n);
+  }
+  if (elements.safetyTermsLink) {
+    elements.safetyTermsLink.href = TERMS_URLS[getLanguage()] || TERMS_URLS.en;
   }
   for (const element of document.querySelectorAll("[data-i18n-placeholder]")) {
     element.placeholder = t(element.dataset.i18nPlaceholder);
