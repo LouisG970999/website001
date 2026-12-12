@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261211-1";
+const SERVER_VERSION = "20261212-1";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -33,6 +33,10 @@ const RATE_LIMIT_MAX_REQUESTS = Number(process.env.RATE_LIMIT_MAX_REQUESTS || 12
 const MAX_ANALYZE_BODY_BYTES = Number(process.env.MAX_ANALYZE_BODY_BYTES || 14 * 1024 * 1024);
 const MAX_FEEDBACK_BODY_BYTES = Number(process.env.MAX_FEEDBACK_BODY_BYTES || 128 * 1024);
 const MAX_IMAGE_BASE64_CHARS = Number(process.env.MAX_IMAGE_BASE64_CHARS || 6_500_000);
+// Text that goes into the AI prompt is capped so it cannot inflate cost or be abused.
+const MAX_NOTES_CHARS = 1000;
+const MAX_PROJECT_NAME_CHARS = 120;
+const MAX_MEASUREMENT_CHARS = 60;
 const FEEDBACK_RETENTION_DAYS = clampNumber(process.env.FEEDBACK_RETENTION_DAYS || 180, 1, 3650) || 180;
 const INSTALL_USAGE_RETENTION_DAYS = clampNumber(process.env.INSTALL_USAGE_RETENTION_DAYS || 90, 1, 3650) || 90;
 const BETA_ACCESS_CODE = (process.env.BETA_ACCESS_CODE || "").trim();
@@ -47,6 +51,11 @@ const NATIVE_ALLOWED_ORIGINS = new Set(
     .filter(Boolean)
 );
 const rateLimitBuckets = new Map();
+// Brute-force protection for the beta and admin codes: after too many wrong codes
+// from one client, all code checks from that client are refused for a while.
+const CODE_ATTEMPT_WINDOW_MS = 15 * 60_000;
+const CODE_ATTEMPT_MAX_FAILURES = 8;
+const failedCodeAttempts = new Map();
 
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
@@ -158,10 +167,7 @@ server.listen(PORT, "0.0.0.0", () => {
 
 async function handleAnalyze(req, res) {
   const installId = getInstallId(req);
-  if (!hasValidBetaAccess(req)) {
-    sendError(res, 403, "BETA_ACCESS_REQUIRED", "A valid beta access code is required for this app build.");
-    return;
-  }
+  if (!checkBetaAccess(req, res, "A valid beta access code is required for this app build.")) return;
 
   const clientId = `${getClientId(req)}:${installId}`;
   const rateCheck = checkRateLimit(clientId);
@@ -182,7 +188,8 @@ async function handleAnalyze(req, res) {
   }
 
   const body = await readJsonBody(req, MAX_ANALYZE_BODY_BYTES);
-  const { notes, projectName } = body;
+  const notes = sanitizeText(body.notes, MAX_NOTES_CHARS);
+  const projectName = sanitizeText(body.projectName, MAX_PROJECT_NAME_CHARS);
   const scanMode = normalizeScanMode(body.scanMode);
   const photoChecklist = normalizeChecklist(body.photoChecklist);
   const measurements = normalizeMeasurements(body.measurements);
@@ -202,9 +209,8 @@ async function handleAnalyze(req, res) {
   const tier = chooseModelTier({ scanMode, images, measurements });
   const primaryProvider = AI.chain[0];
   const model = primaryProvider ? AI.modelFor(primaryProvider, tier) : (tier === "strong" ? GEMINI_STRONG_MODEL : GEMINI_FAST_MODEL);
-  const usage = incrementUsage({ model, source: primaryProvider ? primaryProvider.id : "demo", installId });
-
   if (!primaryProvider) {
+    const usage = incrementUsage({ model, source: "demo", installId });
     sendJson(res, 200, {
       source: "demo",
       model,
@@ -216,6 +222,8 @@ async function handleAnalyze(req, res) {
 
   const { prompt, schema } = buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, projectName, language });
   const analysis = await analyzeWithProviders(AI, { prompt, schema, images, tier });
+  // Count the scan only after the AI returned a result, so failed scans do not use up the free quota.
+  const usage = incrementUsage({ model: analysis.model, source: analysis.provider.id, installId });
   sendJson(res, 200, {
     source: analysis.provider.id,
     provider: analysis.provider.label,
@@ -245,20 +253,25 @@ async function handleBetaAccess(req, res) {
     return;
   }
 
+  const lock = getCodeLock(req, "beta");
+  if (lock.locked) {
+    sendCodeLockedError(res, lock);
+    return;
+  }
+
   if (code && safeEqual(code, BETA_ACCESS_CODE)) {
+    clearFailedCodes(req, "beta");
     sendJson(res, 200, { ok: true, required: true });
     return;
   }
 
+  recordFailedCode(req, "beta");
   sendError(res, 403, "INVALID_BETA_CODE", "Invalid beta access code.");
 }
 
 async function handleFeedback(req, res) {
   const installId = getInstallId(req);
-  if (!hasValidBetaAccess(req)) {
-    sendError(res, 403, "BETA_ACCESS_REQUIRED", "A valid beta access code is required to send beta feedback.");
-    return;
-  }
+  if (!checkBetaAccess(req, res, "A valid beta access code is required to send beta feedback.")) return;
 
   const clientId = `${getClientId(req)}:${installId}:feedback`;
   const rateCheck = checkRateLimit(clientId);
@@ -301,10 +314,7 @@ async function handleFeedback(req, res) {
 }
 
 function handleFeedbackExport(req, res) {
-  if (!hasValidFeedbackAdminAccess(req)) {
-    sendError(res, 403, "ADMIN_ACCESS_REQUIRED", "A valid feedback admin code is required.");
-    return;
-  }
+  if (!checkFeedbackAdminAccess(req, res)) return;
 
   const feedback = readFeedback();
   sendJson(res, 200, {
@@ -316,10 +326,7 @@ function handleFeedbackExport(req, res) {
 }
 
 async function handleFeedbackDelete(req, res) {
-  if (!hasValidFeedbackAdminAccess(req)) {
-    sendError(res, 403, "ADMIN_ACCESS_REQUIRED", "A valid feedback admin code is required.");
-    return;
-  }
+  if (!checkFeedbackAdminAccess(req, res)) return;
 
   const body = await readJsonBody(req, MAX_FEEDBACK_BODY_BYTES);
   const id = sanitizeText(body.id, 120);
@@ -581,9 +588,9 @@ function normalizeScanMode(value) {
 function normalizeChecklist(value) {
   if (!Array.isArray(value)) return [];
   return value
-    .map(item => String(item).trim())
-    .filter(Boolean)
-    .slice(0, 8);
+    .slice(0, 8)
+    .map(item => sanitizeText(item, MAX_MEASUREMENT_CHARS))
+    .filter(Boolean);
 }
 
 function normalizeMeasurements(value) {
@@ -602,7 +609,7 @@ function normalizeMeasurements(value) {
 
   return Object.entries(labels)
     .map(([key, label]) => {
-      const raw = String(value[key] || "").trim();
+      const raw = sanitizeText(value[key], MAX_MEASUREMENT_CHARS);
       if (!raw) return "";
       const unit = key.endsWith("Mm") ? " mm" : key === "weightG" ? " g" : "";
       return `${label}: ${raw}${unit}`;
@@ -958,6 +965,73 @@ function writeJsonFile(filePath, value) {
 
 function isBetaAccessRequired() {
   return Boolean(BETA_ACCESS_CODE);
+}
+
+function checkBetaAccess(req, res, message) {
+  if (!isBetaAccessRequired()) return true;
+  const lock = getCodeLock(req, "beta");
+  if (lock.locked) {
+    sendCodeLockedError(res, lock);
+    return false;
+  }
+  if (hasValidBetaAccess(req)) return true;
+  if (String(req.headers["x-techspec-beta-code"] || "").trim()) recordFailedCode(req, "beta");
+  sendError(res, 403, "BETA_ACCESS_REQUIRED", message);
+  return false;
+}
+
+function checkFeedbackAdminAccess(req, res) {
+  const lock = getCodeLock(req, "admin");
+  if (lock.locked) {
+    sendCodeLockedError(res, lock);
+    return false;
+  }
+  if (hasValidFeedbackAdminAccess(req)) {
+    clearFailedCodes(req, "admin");
+    return true;
+  }
+  if (String(req.headers["x-techspec-admin-code"] || "").trim()) recordFailedCode(req, "admin");
+  sendError(res, 403, "ADMIN_ACCESS_REQUIRED", "A valid feedback admin code is required.");
+  return false;
+}
+
+function codeAttemptKey(req, scope) {
+  return `${scope}:${getClientId(req)}`;
+}
+
+function getCodeLock(req, scope) {
+  const now = Date.now();
+  for (const [key, value] of failedCodeAttempts) {
+    if (now - value.windowStart >= CODE_ATTEMPT_WINDOW_MS) failedCodeAttempts.delete(key);
+  }
+  const entry = failedCodeAttempts.get(codeAttemptKey(req, scope));
+  if (!entry || entry.failures < CODE_ATTEMPT_MAX_FAILURES) return { locked: false, retryAfterSeconds: 0 };
+  return {
+    locked: true,
+    retryAfterSeconds: Math.max(1, Math.ceil((CODE_ATTEMPT_WINDOW_MS - (now - entry.windowStart)) / 1000))
+  };
+}
+
+function recordFailedCode(req, scope) {
+  const key = codeAttemptKey(req, scope);
+  const now = Date.now();
+  const entry = failedCodeAttempts.get(key);
+  if (!entry || now - entry.windowStart >= CODE_ATTEMPT_WINDOW_MS) {
+    failedCodeAttempts.set(key, { windowStart: now, failures: 1 });
+    return;
+  }
+  entry.failures += 1;
+}
+
+function clearFailedCodes(req, scope) {
+  failedCodeAttempts.delete(codeAttemptKey(req, scope));
+}
+
+function sendCodeLockedError(res, lock) {
+  res.setHeader("Retry-After", String(lock.retryAfterSeconds));
+  sendError(res, 429, "CODE_ATTEMPTS_LOCKED", "Too many wrong codes. Please wait and try again later.", {
+    retryAfterSeconds: lock.retryAfterSeconds
+  });
 }
 
 function hasValidBetaAccess(req) {
@@ -1471,7 +1545,7 @@ function applyCorsHeaders(req, res) {
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Content-Type, X-TechSpec-Install-Id, X-TechSpec-Beta-Code, X-TechSpec-Feedback-Admin"
+    "Content-Type, X-TechSpec-Install-Id, X-TechSpec-Beta-Code, X-TechSpec-Admin-Code"
   );
   res.setHeader("Access-Control-Max-Age", "600");
   res.setHeader("Vary", "Origin");

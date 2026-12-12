@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261211-1";
+const appBuildVersion = "20261212-1";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -23,6 +23,11 @@ const isNativeRuntime = runtimeConfig.native === true;
 const backendBaseUrl = String(runtimeConfig.apiBaseUrl || "").replace(/\/+$/, "");
 const publicBaseUrl = String(runtimeConfig.publicBaseUrl || backendBaseUrl).replace(/\/+$/, "");
 const maxHistoryItems = 8;
+// Saved scans keep only a small preview image (see createStoredThumbnail).
+const storedPreviewMaxSide = 480;
+const storedPreviewQuality = 0.72;
+const oversizedStoredPreviewChars = 150_000;
+const storedPreviewMap = new Map();
 const maxDatabaseMatches = 4;
 const maxTestLogItems = 200;
 const minimumUsefulImageSide = 900;
@@ -248,6 +253,9 @@ const translations = {
     demoScanCleared: "Screenshot demo cleared.",
     betaAccessPrompt: "Enter the beta access code to use AI scans.",
     betaAccessInvalid: "Invalid beta access code.",
+    errorCodeLocked: "Too many wrong codes. Please wait about 15 minutes and try again.",
+    storageFullWarning: "Device storage is full. Older saved scans were removed so this one could be saved.",
+    storageSaveFailed: "This scan could not be saved on this device because storage is full. Delete older scans or library entries.",
     betaAccessRequired: "A beta access code is required before scanning.",
     firstScanGuideTitle: "Best first scan",
     firstScanGuideHelp: "Start with one sharp overview, then add markings and a ruler if they exist.",
@@ -750,6 +758,9 @@ const translations = {
     demoScanCleared: "Screenshot-Demo geleert.",
     betaAccessPrompt: "Beta-Zugangscode eingeben, um KI-Scans zu nutzen.",
     betaAccessInvalid: "Ungültiger Beta-Zugangscode.",
+    errorCodeLocked: "Zu viele falsche Codes. Bitte etwa 15 Minuten warten und erneut versuchen.",
+    storageFullWarning: "Der Gerätespeicher ist voll. Ältere gespeicherte Scans wurden entfernt, damit dieser gespeichert werden konnte.",
+    storageSaveFailed: "Dieser Scan konnte auf dem Gerät nicht gespeichert werden, weil der Speicher voll ist. Lösche ältere Scans oder Bibliothekseinträge.",
     betaAccessRequired: "Vor dem Scannen ist ein Beta-Zugangscode erforderlich.",
     firstScanGuideTitle: "Bester erster Scan",
     firstScanGuideHelp: "Starte mit einer scharfen Übersicht, danach Markierungen und Lineal ergänzen, falls vorhanden.",
@@ -1254,6 +1265,9 @@ translations.fr = {
   demoScanCleared: "Demo de capture effacee.",
   betaAccessPrompt: "Entrez le code beta pour utiliser les scans IA.",
   betaAccessInvalid: "Code beta invalide.",
+  errorCodeLocked: "Trop de codes erronés. Veuillez patienter environ 15 minutes puis réessayer.",
+  storageFullWarning: "Le stockage de l'appareil est plein. Des scans plus anciens ont été supprimés pour enregistrer celui-ci.",
+  storageSaveFailed: "Ce scan n'a pas pu être enregistré car le stockage est plein. Supprimez d'anciens scans ou entrées de la bibliothèque.",
   betaAccessRequired: "Un code beta est requis avant le scan.",
   firstScanGuideTitle: "Meilleur premier scan",
   firstScanGuideHelp: "Commencez par une vue generale nette, puis ajoutez marquages et regle si disponibles.",
@@ -1708,6 +1722,9 @@ translations.es = {
   demoScanCleared: "Demo de captura borrada.",
   betaAccessPrompt: "Introduce el codigo beta para usar scans IA.",
   betaAccessInvalid: "Codigo beta no valido.",
+  errorCodeLocked: "Demasiados códigos incorrectos. Espera unos 15 minutos y vuelve a intentarlo.",
+  storageFullWarning: "El almacenamiento del dispositivo está lleno. Se eliminaron escaneos antiguos para guardar este.",
+  storageSaveFailed: "No se pudo guardar este escaneo porque el almacenamiento está lleno. Elimina escaneos antiguos o entradas de la biblioteca.",
   betaAccessRequired: "Se requiere codigo beta antes de escanear.",
   firstScanGuideTitle: "Mejor primer scan",
   firstScanGuideHelp: "Empieza con una vista general nitida y luego anade marcas y regla si existen.",
@@ -2282,7 +2299,8 @@ let safetyPrivacyReviewActive = false;
 let reportPrintPending = false;
 let focusBeforeSafetyDialog = null;
 let latestHealth = null;
-let latestAppMode = "development";
+// Start in production mode so a sleeping or unreachable backend never reveals developer tools.
+let latestAppMode = "production";
 let supportConfigText = "";
 
 hideAppSplashWhenReady();
@@ -2317,6 +2335,12 @@ updateScanQuality();
 showInitialPageFromUrl();
 showSafetyDialogIfNeeded();
 checkBackend();
+compactStoredPreviews().then(() => {
+  renderHistory();
+  renderDatabase();
+  renderTestLog();
+  renderStorageStatus();
+}).catch(() => {});
 
 for (const button of elements.navButtons) {
   button.addEventListener("click", () => showPage(button.dataset.page));
@@ -2400,7 +2424,8 @@ elements.analyzeBtn.addEventListener("click", async () => {
   try {
     const betaAccessReady = await ensureBetaAccess();
     if (!betaAccessReady) {
-      showError(t("betaAccessRequired"));
+      // ensureBetaAccess already shows a specific message for wrong or locked codes.
+      if (elements.errorBox.classList.contains("is-hidden")) showError(t("betaAccessRequired"));
       return;
     }
 
@@ -2998,23 +3023,36 @@ async function ensureBetaAccess() {
   if (!latestHealth?.betaAccessRequired) return true;
 
   const existing = getBetaAccessCode();
-  if (existing && await validateBetaAccess(existing)) return true;
+  if (existing) {
+    const existingStatus = await validateBetaAccess(existing);
+    if (existingStatus === "ok") return true;
+    if (existingStatus === "locked") {
+      showError(t("errorCodeLocked"));
+      return false;
+    }
+  }
 
   const entered = window.prompt(t("betaAccessPrompt"));
   if (!entered) return false;
   const code = entered.trim();
-  if (await validateBetaAccess(code)) {
+  const status = await validateBetaAccess(code);
+  if (status === "ok") {
     localStorage.setItem(betaAccessCodeKey, code);
     return true;
   }
 
+  if (status === "locked") {
+    showError(t("errorCodeLocked"));
+    return false;
+  }
   localStorage.removeItem(betaAccessCodeKey);
   showError(t("betaAccessInvalid"));
   return false;
 }
 
+// Returns "ok", "locked" (too many wrong codes) or "invalid".
 async function validateBetaAccess(code) {
-  if (!code) return false;
+  if (!code) return "invalid";
   try {
     const response = await fetch(resolveBackendUrl("/api/beta-access"), {
       method: "POST",
@@ -3025,9 +3063,10 @@ async function validateBetaAccess(code) {
       body: JSON.stringify({ code })
     });
     const payload = await response.json().catch(() => ({}));
-    return response.ok && payload.ok;
+    if (response.status === 429 && payload.code === "CODE_ATTEMPTS_LOCKED") return "locked";
+    return response.ok && payload.ok ? "ok" : "invalid";
   } catch {
-    return false;
+    return "invalid";
   }
 }
 
@@ -3882,6 +3921,7 @@ function apiErrorMessage(payload = {}, status = 0) {
     UNSUPPORTED_IMAGE_TYPE: "errorUnsupportedImage",
     MISSING_IMAGE: "errorMissingImage",
     INVALID_JSON: "errorInvalidRequest",
+    CODE_ATTEMPTS_LOCKED: "errorCodeLocked",
     GEMINI_AUTH: "errorGeminiAuth",
     GEMINI_QUOTA_OR_RATE_LIMIT: "errorGeminiQuota",
     GEMINI_NETWORK: "errorGeminiNetwork",
@@ -4080,6 +4120,86 @@ function getSlotLabel(slot) {
   return labels[slot] || slot;
 }
 
+// Saved scans keep only a small preview image. Full-size photos (often 300 KB+ each)
+// quickly filled the ~5 MB browser storage, after which saving silently failed.
+
+function createStoredThumbnail(sourceCanvas) {
+  const scale = Math.min(1, storedPreviewMaxSide / Math.max(sourceCanvas.width, sourceCanvas.height));
+  const thumbCanvas = document.createElement("canvas");
+  thumbCanvas.width = Math.max(1, Math.round(sourceCanvas.width * scale));
+  thumbCanvas.height = Math.max(1, Math.round(sourceCanvas.height * scale));
+  thumbCanvas.getContext("2d").drawImage(sourceCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+  return thumbCanvas.toDataURL("image/jpeg", storedPreviewQuality);
+}
+
+function toStoredPreview(previewUrl) {
+  if (!previewUrl) return "";
+  return storedPreviewMap.get(previewUrl) || previewUrl;
+}
+
+// Writes a newest-first list to localStorage. If storage is full it first drops
+// oversized old previews, then the oldest entries, and never throws.
+// Returns "saved", "trimmed" or "failed".
+function writeStoredList(key, items) {
+  const tryWrite = list => {
+    try {
+      localStorage.setItem(key, JSON.stringify(list));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  if (tryWrite(items)) return "saved";
+
+  let list = items.map((item, index) => index > 0 && typeof item?.previewUrl === "string" && item.previewUrl.length > oversizedStoredPreviewChars
+    ? { ...item, previewUrl: "" }
+    : item);
+  if (tryWrite(list)) return "trimmed";
+
+  while (list.length > 1) {
+    list = list.slice(0, -1);
+    if (tryWrite(list)) return "trimmed";
+  }
+
+  if (list.length === 1 && list[0]?.previewUrl && tryWrite([{ ...list[0], previewUrl: "" }])) return "trimmed";
+  return "failed";
+}
+
+// Shrinks full-size previews that older app versions saved, so existing data frees up storage.
+async function compactStoredPreviews() {
+  for (const key of [historyKey, databaseKey, testLogKey]) {
+    let items;
+    try {
+      items = JSON.parse(localStorage.getItem(key) || "[]");
+    } catch {
+      continue;
+    }
+    if (!Array.isArray(items)) continue;
+    let changed = false;
+    for (const item of items) {
+      if (typeof item?.previewUrl !== "string" || item.previewUrl.length <= oversizedStoredPreviewChars) continue;
+      try {
+        const image = await loadImage(item.previewUrl);
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        item.previewUrl = createStoredThumbnail(canvas);
+      } catch {
+        item.previewUrl = "";
+      }
+      changed = true;
+    }
+    if (changed) writeStoredList(key, items);
+  }
+}
+
+function reportStoredListResult(status) {
+  if (status === "trimmed") showToast(t("storageFullWarning"));
+  if (status === "failed") showError(t("storageSaveFailed"));
+}
+
 async function prepareImage(file, slot, slotLabel) {
   const dataUrl = await readFileAsDataUrl(file);
   const image = await loadImage(dataUrl);
@@ -4105,10 +4225,14 @@ async function prepareImage(file, slot, slotLabel) {
     compressed = canvas.toDataURL(outputMimeType, quality);
   }
 
+  const thumbUrl = createStoredThumbnail(canvas);
+  storedPreviewMap.set(compressed, thumbUrl);
+
   return {
     slot,
     slotLabel,
     fileName: file.name || `${slotLabel} photo`,
+    thumbUrl,
     mimeType: outputMimeType,
     imageBase64: compressed.split(",")[1],
     previewUrl: compressed,
@@ -4800,11 +4924,11 @@ function saveHistory(result, source, previewUrl, meta = {}) {
     verificationStatus: meta.verificationStatus || "unverified",
     technicianNotes: meta.technicianNotes || "",
     evaluation: meta.evaluation || null,
-    previewUrl,
+    previewUrl: toStoredPreview(previewUrl),
     result: normalizeResult(result)
   };
 
-  localStorage.setItem(historyKey, JSON.stringify([item, ...history].slice(0, maxHistoryItems)));
+  reportStoredListResult(writeStoredList(historyKey, [item, ...history].slice(0, maxHistoryItems)));
   renderHistory();
   renderReports();
   renderStorageStatus();
@@ -4941,12 +5065,12 @@ function saveEvaluation() {
     confidence: scanConfidence(latestResult.result.confidence),
     source: latestResult.source,
     verificationStatus: elements.verificationStatus.value,
-    previewUrl: latestResult.previewUrls?.[0] || "",
+    previewUrl: toStoredPreview(latestResult.previewUrls?.[0]),
     result: normalizeResult(latestResult.result)
   };
 
   latestResult.evaluation = evaluation;
-  localStorage.setItem(testLogKey, JSON.stringify([item, ...existing].slice(0, maxTestLogItems)));
+  reportStoredListResult(writeStoredList(testLogKey, [item, ...existing].slice(0, maxTestLogItems)));
   updateHistoryEvaluation(item);
   renderTestLog();
   renderStorageStatus();
@@ -5039,7 +5163,7 @@ function updateHistoryEvaluation(evaluationItem) {
       }
     };
   });
-  localStorage.setItem(historyKey, JSON.stringify(nextHistory));
+  writeStoredList(historyKey, nextHistory);
   renderHistory();
   renderReports();
 }
@@ -5258,19 +5382,23 @@ function saveKnownPart() {
     verificationChecklist: latestResult.verificationChecklist || {},
     verificationStatus: elements.verificationStatus.value,
     technicianNotes: elements.resultNotes.value.trim(),
-    previewUrl: latestResult.previewUrls?.[0] || "",
+    previewUrl: toStoredPreview(latestResult.previewUrls?.[0]),
     result: normalizeResult(latestResult.result)
   };
 
   const nextDatabase = editingKnownPartId
     ? database.map(part => part.id === editingKnownPartId ? knownPart : part)
     : [knownPart, ...database];
-  localStorage.setItem(databaseKey, JSON.stringify(nextDatabase.slice(0, 80)));
+  const saveStatus = writeStoredList(databaseKey, nextDatabase.slice(0, 80));
+  if (saveStatus === "failed") {
+    showError(t("storageSaveFailed"));
+    return;
+  }
   editingKnownPartId = knownPart.id;
   renderDatabase();
   renderMatches();
   renderStorageStatus();
-  showToast(t("knownPartSaved"));
+  showToast(t(saveStatus === "trimmed" ? "storageFullWarning" : "knownPartSaved"));
 }
 
 function getDatabase() {
@@ -5550,7 +5678,7 @@ async function checkBackend() {
     updateReleaseBlockers();
   } catch {
     latestHealth = null;
-    latestAppMode = "development";
+    // Keep the last known mode; an unreachable backend must not switch to development mode.
     applyAppMode();
     elements.backendStatus.textContent = t("backendOffline");
     renderAppDiagnostics();
