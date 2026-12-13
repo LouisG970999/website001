@@ -414,3 +414,5 @@ hr.div{border:none;border-top:1px solid var(--ink-12)}
 .motion .bento .tile::before,.motion .bento .tile::after{transform:scale(.4);transition:opacity .3s,transform .5s var(--ease-out)}
 .motion .bento .tile.t-in::before,.motion .bento .tile.t-in::after{transform:none;transition-delay:calc(var(--td,0ms) + 500ms)}
 @media (prefers-reduced-motion:reduce){.motion .bento .tile.reveal,.motion .bento .tile>*{opacity:1!important;transform:none!important;clip-path:none!important}}
+/* Kein seitliches Scrollen durch Leuchteffekte am Handy-Bild */
+main{overflow-x:clip}
