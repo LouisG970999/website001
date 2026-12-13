@@ -416,3 +416,46 @@ hr.div{border:none;border-top:1px solid var(--ink-12)}
 @media (prefers-reduced-motion:reduce){.motion .bento .tile.reveal,.motion .bento .tile>*{opacity:1!important;transform:none!important;clip-path:none!important}}
 /* Kein seitliches Scrollen durch Leuchteffekte am Handy-Bild */
 main{overflow-x:clip}
+
+/* ===== Handy und Tablet: Feinschliff Dez. 2026 ===== */
+.brand{white-space:nowrap}
+@media (max-width:860px){
+  /* Schritte: große Nummer bekommt eigene Spalte mit Abstand zum Titel */
+  .step{grid-template-columns:64px 1fr;gap:var(--space-1) var(--space-2)}
+  .step .n{font-size:40px;line-height:32px}
+  /* Beta-Kapsel kompakter */
+  .hero .eyebrow{font-size:11px;letter-spacing:.06em;line-height:16px}
+}
+/* Tablet und Handy quer: Text und Handy nebeneinander statt viel Leerraum */
+@media (min-width:640px) and (max-width:860px){
+  .hero{grid-template-columns:1fr 272px;gap:var(--space-4);align-items:start}
+  .phone,.phone-fig{max-width:272px}
+  .hero h1{font-size:clamp(48px,8.4vw,72px)}
+}
+/* Handy hochkant */
+@media (max-width:639px){
+  .phone-fig{margin:0 auto}
+  .hero .actions .btn{flex:1 1 100%;justify-content:center}
+  .contact-box .actions .btn{flex:1 1 100%;justify-content:center}
+}
+@media (max-width:360px){
+  .brand{font-size:14px}.brand img{width:28px;height:28px}
+  .hero h1{font-size:52px}
+}
+/* Kleine Handys: sicherer Abstand zwischen Logo und Menü-Knopf */
+@media (max-width:400px){
+  .header-inner{gap:var(--space-3)}
+  .brand{font-size:13px;letter-spacing:.03em;gap:6px;min-width:0}
+  .brand img{width:26px;height:26px}
+  .nav-toggle{flex:none;min-height:40px;padding:0 12px;font-size:15px}
+}
+/* Menü-Knopf ganz nach außen (das leere nav-Element schob ihn sonst in die Mitte) */
+@media (max-width:860px){.header-inner{justify-content:flex-start}.nav-toggle{margin-left:auto}}
+/* Großer Bildschirm: Kärtchen rechts neben das Handy, damit nichts überlappt */
+@media (min-width:1200px){
+  .hero{grid-template-columns:1fr 320px 168px;gap:var(--space-6)}
+  .hero>.phone-fig{grid-column:2}
+  .chip.c-a{left:calc(100% + 24px);top:120px}
+  .chip.c-b{left:calc(100% + 24px);top:440px}
+}
+@media (max-width:860px){.header-inner>nav{position:absolute;left:0;right:0;top:0}}
