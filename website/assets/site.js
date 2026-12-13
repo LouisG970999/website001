@@ -97,3 +97,31 @@
   cycle();
   setInterval(cycle, 9000);
 })();
+
+// Feinschliff Dez. 2026: Maus-Licht, Handy-Neigung, Kärtchen, Wort-Einblendung, aktiver Schritt, Kachel-Einblendung
+(function(){
+ var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var hero=document.querySelector('.navy.has-bg');
+ if(hero){var s=document.createElement('div');s.className='hero-spot';hero.prepend(s);
+  hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();hero.style.setProperty('--mx',(e.clientX-r.left)+'px');hero.style.setProperty('--my',(e.clientY-r.top)+'px');
+   var ph=document.querySelector('.phone');if(ph&&!reduce){var x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);ph.style.setProperty('--ry',(x*16-4)+'deg');ph.style.setProperty('--rx',(-y*10)+'deg');}});}
+ var fig=document.querySelector('.phone-fig');
+ if(fig){var de=(document.documentElement.lang||'').indexOf('de')===0;fig.insertAdjacentHTML('beforeend',de?'<div class="chip c-a" aria-hidden="true">Erkannt<b>Kettenritzel</b><i>420 · 13 Zähne</i></div><div class="chip c-b" aria-hidden="true">Nächster Schritt<b>Seitenansicht</b><i>dann nachmessen</i></div>':'<div class="chip c-a" aria-hidden="true">Detected<b>Chain sprocket</b><i>420 · 13 teeth</i></div><div class="chip c-b" aria-hidden="true">Next step<b>Side view</b><i>then measure</i></div>');}
+ document.querySelectorAll('.tile').forEach(function(t){var g=document.createElement('span');g.className='glow';t.prepend(g);
+  t.addEventListener('pointermove',function(e){var r=t.getBoundingClientRect();t.style.setProperty('--tx',(e.clientX-r.left)+'px');t.style.setProperty('--ty',(e.clientY-r.top)+'px');});});
+ document.querySelectorAll('.sec-head h2, .cta h2').forEach(function(h){
+  var i=0;h.innerHTML=h.textContent.split(' ').map(function(w){return '<span class="w" style="transition-delay:'+(i++*70)+'ms">'+w+'</span>';}).join(' ');
+  new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){h.classList.add('is-words');o.disconnect();}});},{threshold:.4}).observe(h);});
+ var steps=[].slice.call(document.querySelectorAll('.step'));
+ function upd(){var mid=innerHeight*.55,best=null,bd=1e9;steps.forEach(function(s){var r=s.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-mid);if(d<bd){bd=d;best=s;}});steps.forEach(function(s){s.classList.toggle('on',s===best);});}
+ addEventListener('scroll',upd,{passive:true});upd();
+})();
+
+(function(){
+ var tiles=[].slice.call(document.querySelectorAll('.bento .tile'));
+ if(!('IntersectionObserver' in window)){tiles.forEach(function(t){t.classList.add('t-in');});return;}
+ tiles.forEach(function(t,i){t.style.setProperty('--td',((i%2)*120)+'ms');});
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('t-in');io.unobserve(e.target);}});},{threshold:.25,rootMargin:'0px 0px -8% 0px'});
+ tiles.forEach(function(t){io.observe(t);});
+})();
+
