@@ -449,3 +449,13 @@ main{overflow-x:clip}
   .brand img{width:26px;height:26px}
   .nav-toggle{flex:none;min-height:40px;padding:0 12px;font-size:15px}
 }
+/* Menü-Knopf ganz nach außen (das leere nav-Element schob ihn sonst in die Mitte) */
+@media (max-width:860px){.header-inner{justify-content:flex-start}.nav-toggle{margin-left:auto}}
+/* Großer Bildschirm: Kärtchen rechts neben das Handy, damit nichts überlappt */
+@media (min-width:1200px){
+  .hero{grid-template-columns:1fr 320px 168px;gap:var(--space-6)}
+  .hero>.phone-fig{grid-column:2}
+  .chip.c-a{left:calc(100% + 24px);top:120px}
+  .chip.c-b{left:calc(100% + 24px);top:440px}
+}
+@media (max-width:860px){.header-inner>nav{position:absolute;left:0;right:0;top:0}}
