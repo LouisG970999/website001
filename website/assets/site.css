@@ -202,7 +202,6 @@ img{max-width:100%;display:block}
 .marquee::before,.footer-inner::before,.ruler::before{content:"";position:absolute;top:0;left:0;right:0;height:12px;color:var(--white-14);background:var(--ticks);transform:scaleY(-1)} /* signature: ruler edge */
 .marquee-track{display:flex;width:max-content;font-size:var(--fs-display);line-height:48px}
 .marquee-track span{padding-right:var(--space-6)}
-.marquee-track i{font-style:normal;color:var(--signal);padding-right:var(--space-6)}
 
 /* Sections */
 .section{padding-top:var(--space-12);padding-bottom:var(--space-12)}
@@ -332,3 +331,86 @@ hr.div{border:none;border-top:1px solid var(--ink-12)}
 .phone .status{font-size:11px;letter-spacing:.04em}
 @media (max-width:860px){.has-bg.bg-glass{background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,transparent) 50%,transparent 75%),url(img/hero-glass-render.jpg) 72% 100%/auto 70% no-repeat,var(--ink)}}
 .phone-fig::before{content:"";position:absolute;inset:-48px -64px;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 85%,transparent),transparent);pointer-events:none}
+
+
+/* ===== Feinschliff Dez. 2026: Tiefe, Bewegung, Orange-Akzente (Blau bleibt Hauptfarbe) ===== */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+/* Hero: Licht folgt der Maus */
+.hero-spot{position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(600px circle at var(--mx,70%) var(--my,40%),color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%);transition:background .2s}
+.navy.has-bg{position:relative}
+.hero{z-index:1}
+/* Hero-Wort „Bauteil“ mit wanderndem Glanz */
+.hero h1 em{background:linear-gradient(100deg,var(--accent-on-ink) 0 40%,#fff 50%,var(--accent-on-ink) 60% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4.5s var(--ease-out) 1.2s infinite}
+@keyframes shine{0%{background-position:100% 0}60%,100%{background-position:-50% 0}}
+/* Handy: 3D-Neigung + schwebende Glas-Chips */
+.phone-fig{perspective:1200px}
+.phone{transform:rotateY(var(--ry,-8deg)) rotateX(var(--rx,4deg));transform-style:preserve-3d;transition:transform .6s var(--ease-out);box-shadow:0 0 0 1px color-mix(in srgb,#fff 22%,transparent),0 0 0 2px #0d1b2e,0 60px 120px -30px rgb(0 0 0 / .8),0 0 140px -20px color-mix(in srgb,var(--accent) 60%,transparent)}
+.chip{position:absolute;z-index:3;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 55%,transparent);border:1px solid color-mix(in srgb,#fff 18%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font:700 11px/14px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;box-shadow:0 20px 40px -12px rgb(0 0 0 / .6);animation:float 6s ease-in-out infinite}
+.chip b{display:block;font:200 28px/32px var(--font-display);letter-spacing:0;text-transform:none;color:#fff}
+.chip i{font-style:normal;color:var(--signal)}
+.chip.c-a{left:-96px;top:140px}
+.chip.c-b{left:-72px;top:500px;animation-delay:-3s}
+@keyframes float{50%{transform:translateY(-10px)}}
+/* Knöpfe: Lichtstreif beim Darüberfahren */
+.btn{position:relative;overflow:hidden;transition:background-color .2s var(--ease-out),border-color .2s var(--ease-out),transform .16s var(--ease-out)}
+.btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgb(255 255 255 / .35) 50%,transparent 70%);transform:translateX(-120%)}
+@media (hover:hover){.btn-primary:hover::after{transform:translateX(120%);transition:transform .7s var(--ease-out)}}
+.btn:active{transform:scale(.97)}
+.btn-primary{box-shadow:0 10px 30px -10px color-mix(in srgb,var(--accent) 80%,transparent)}
+/* Laufband: weiche Ränder */
+.marquee{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+/* Kacheln: Licht-Rand folgt der Maus */
+.tile{overflow:hidden;transition:border-color .25s var(--ease-out),transform .3s var(--ease-out),box-shadow .3s var(--ease-out)}
+.tile .glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(360px circle at var(--tx,50%) var(--ty,50%),color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%)}
+.tile:hover .glow{opacity:1}
+.tile:hover{transform:translateY(-4px);box-shadow:0 30px 60px -30px color-mix(in srgb,var(--ink) 45%,transparent)}
+.tile.blue{background:radial-gradient(120% 140% at 100% 0,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent) 45%,color-mix(in srgb,var(--accent) 75%,var(--ink)))}
+.tile.blue .glow{background:radial-gradient(360px circle at var(--tx,50%) var(--ty,50%),rgb(255 255 255 / .22),transparent 60%)}
+.tile.blue .label,.tile.blue p{color:#fff}
+/* Überschriften: Wort für Wort beim Scrollen */
+.w{display:inline-block;opacity:0;transform:translateY(.4em);filter:blur(6px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out),filter .6s var(--ease-out)}
+.is-words .w{opacity:1;transform:none;filter:none}
+/* Schritte: große dünne Nummer, aktiver Schritt leuchtet */
+.step{transition:opacity .4s var(--ease-out);opacity:.35}
+.step.on{opacity:1}
+.step .n{font:200 56px/48px var(--font-display);color:var(--accent-on-ink)}
+.step.on .n{color:#fff;text-shadow:0 0 30px var(--accent)}
+/* Abschluss: blaues Licht */
+.cta::before{content:"";position:absolute;left:50%;top:-30%;width:900px;height:900px;margin-left:-450px;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 40%,transparent),transparent);pointer-events:none;animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.55;transform:scale(1.08)}}
+@media (max-width:860px){.chip{display:none}.phone{transform:none}}
+@media (prefers-reduced-motion:reduce){.w{opacity:1;transform:none;filter:none}.step{opacity:1}}
+.marquee-track{align-items:center}
+/* Karomuster weg → ruhiges Papier mit weichem blauem Licht */
+.grid-paper{background:radial-gradient(900px 520px at 88% 0,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%),radial-gradient(700px 480px at 0 100%,color-mix(in srgb,var(--signal) 7%,transparent),transparent 70%),linear-gradient(180deg,#f7f8f5,var(--paper))}
+
+:root{--orange:#ff7a00;--orange-hi:#ff9a3d;--orange-soft:#ffbd73}
+/* Hauptknöpfe orange, dunkle Schrift für Kontrast */
+.btn-primary,.navy .btn-primary,.nav .btn,.navy .nav .btn{background:var(--orange);color:var(--ink);box-shadow:0 10px 30px -10px color-mix(in srgb,var(--orange) 85%,transparent),inset 0 1px 0 rgb(255 255 255 / .3)}
+.btn-primary:hover,.nav .btn:hover{background:var(--orange-hi)}
+/* Beta-Plakette oben als Kapsel mit orangem Punkt */
+.hero .eyebrow{display:inline-flex;padding:6px 14px;border:1px solid color-mix(in srgb,var(--orange) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--orange) 10%,transparent);color:var(--orange-soft)}
+.hero .eyebrow::before{width:6px;height:6px;border:0;border-radius:50%;background:var(--orange);box-shadow:0 0 8px var(--orange)}
+/* ein Wort orange */
+.hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--orange);animation:none;text-shadow:0 0 40px color-mix(in srgb,var(--orange) 35%,transparent)}
+/* schwebende Kärtchen: oranger Rand + oranger Untertext */
+.chip{border-color:color-mix(in srgb,var(--orange) 55%,transparent)}
+.chip i{color:var(--orange-soft)}
+.tile::before,.tile::after{border-color:var(--orange)!important}
+.tile.blue::before,.tile.blue::after{border-color:var(--orange-soft)!important}
+/* Umrandung von „So funktioniert’s“ kaum sichtbar → klarer Rand + Glasfläche */
+.navy .btn-ghost{border:1px solid rgb(255 255 255 / .38);background:rgb(255 255 255 / .06);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.navy .btn-ghost:hover{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 10%,transparent)}
+/* Laufband-Trenner: vierzackiger Funkelstern in Orange */
+.marquee-track i{font-size:0;line-height:0;padding:0;margin-right:var(--space-6);flex:none;width:26px;height:26px;opacity:1;filter:drop-shadow(0 0 8px rgb(255 122 0 / .55));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffbd73'/%3E%3Cstop offset='1' stop-color='%23ff7a00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M12 0C12.9 7.2 16.8 11.1 24 12 16.8 12.9 12.9 16.8 12 24 11.1 16.8 7.2 12.9 0 12 7.2 11.1 11.1 7.2 12 0Z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Kacheln sollen beim Scrollen erscheinen, mit Maß */
+.motion .bento .tile.reveal{opacity:0;transform:translateY(40px) scale(.97);clip-path:inset(18% 0 0 0 round 16px);transition:opacity .7s var(--ease-out),transform .9s var(--ease-out),clip-path .9s var(--ease-out),border-color .25s,box-shadow .3s;transition-delay:var(--td,0ms)}
+.motion .bento .tile.reveal.t-in{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 16px)}
+.motion .bento .tile.reveal.t-in:hover{transform:translateY(-4px)}
+.motion .bento .tile>.label,.motion .bento .tile>h3,.motion .bento .tile>p{opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
+.motion .bento .tile.t-in>.label{opacity:1;transform:none;transition-delay:calc(var(--td,0ms) + 250ms)}
+.motion .bento .tile.t-in>h3{opacity:1;transform:none;transition-delay:calc(var(--td,0ms) + 330ms)}
+.motion .bento .tile.t-in>p{opacity:1;transform:none;transition-delay:calc(var(--td,0ms) + 410ms)}
+.motion .bento .tile::before,.motion .bento .tile::after{transform:scale(.4);transition:opacity .3s,transform .5s var(--ease-out)}
+.motion .bento .tile.t-in::before,.motion .bento .tile.t-in::after{transform:none;transition-delay:calc(var(--td,0ms) + 500ms)}
+@media (prefers-reduced-motion:reduce){.motion .bento .tile.reveal,.motion .bento .tile>*{opacity:1!important;transform:none!important;clip-path:none!important}}
