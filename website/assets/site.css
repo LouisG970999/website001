@@ -442,3 +442,10 @@ main{overflow-x:clip}
   .brand{font-size:14px}.brand img{width:28px;height:28px}
   .hero h1{font-size:52px}
 }
+/* Kleine Handys: sicherer Abstand zwischen Logo und Menü-Knopf */
+@media (max-width:400px){
+  .header-inner{gap:var(--space-3)}
+  .brand{font-size:13px;letter-spacing:.03em;gap:6px;min-width:0}
+  .brand img{width:26px;height:26px}
+  .nav-toggle{flex:none;min-height:40px;padding:0 12px;font-size:15px}
+}
