@@ -459,3 +459,6 @@ main{overflow-x:clip}
   .chip.c-b{left:calc(100% + 24px);top:440px}
 }
 @media (max-width:860px){.header-inner>nav{position:absolute;left:0;right:0;top:0}}
+/* Kärtchen immer einzeilig (englische Wörter sind länger), Platz rechts dafür breiter */
+.chip{white-space:nowrap;width:max-content}
+@media (min-width:1200px){ .hero{grid-template-columns:1fr 320px 216px;gap:var(--space-6) 40px} }
