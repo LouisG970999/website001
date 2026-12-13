@@ -416,3 +416,29 @@ hr.div{border:none;border-top:1px solid var(--ink-12)}
 @media (prefers-reduced-motion:reduce){.motion .bento .tile.reveal,.motion .bento .tile>*{opacity:1!important;transform:none!important;clip-path:none!important}}
 /* Kein seitliches Scrollen durch Leuchteffekte am Handy-Bild */
 main{overflow-x:clip}
+
+/* ===== Handy und Tablet: Feinschliff Dez. 2026 ===== */
+.brand{white-space:nowrap}
+@media (max-width:860px){
+  /* Schritte: große Nummer bekommt eigene Spalte mit Abstand zum Titel */
+  .step{grid-template-columns:64px 1fr;gap:var(--space-1) var(--space-2)}
+  .step .n{font-size:40px;line-height:32px}
+  /* Beta-Kapsel kompakter */
+  .hero .eyebrow{font-size:11px;letter-spacing:.06em;line-height:16px}
+}
+/* Tablet und Handy quer: Text und Handy nebeneinander statt viel Leerraum */
+@media (min-width:640px) and (max-width:860px){
+  .hero{grid-template-columns:1fr 272px;gap:var(--space-4);align-items:start}
+  .phone,.phone-fig{max-width:272px}
+  .hero h1{font-size:clamp(48px,8.4vw,72px)}
+}
+/* Handy hochkant */
+@media (max-width:639px){
+  .phone-fig{margin:0 auto}
+  .hero .actions .btn{flex:1 1 100%;justify-content:center}
+  .contact-box .actions .btn{flex:1 1 100%;justify-content:center}
+}
+@media (max-width:360px){
+  .brand{font-size:14px}.brand img{width:28px;height:28px}
+  .hero h1{font-size:52px}
+}
