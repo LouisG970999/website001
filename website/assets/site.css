@@ -471,3 +471,12 @@ main{overflow-x:clip}
   .lead{max-width:600px}
   .sec-head p{max-width:520px}
 }
+/* ===== AKZENT: LIMETTE (aktiv seit 14.12.2026) =====
+   Zurück auf Orange: diesen ganzen Block bis "ENDE AKZENT" löschen.
+   Orange ist oben definiert (--orange #ff7a00). Siehe docs/website/akzentfarben.md */
+:root{--orange:#b8f53a;--orange-hi:#cbf86b;--orange-soft:#d4f98a;--lime-dark:#4d7a00}
+.marquee-track i{filter:drop-shadow(0 0 8px rgb(184 245 58 / .5));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e6fcb0'/%3E%3Cstop offset='1' stop-color='%23b8f53a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M12 0C12.9 7.2 16.8 11.1 24 12 16.8 12.9 12.9 16.8 12 24 11.1 16.8 7.2 12.9 0 12 7.2 11.1 11.1 7.2 12 0Z'/%3E%3C/svg%3E")}
+/* helle Flächen: dunkles Grün statt Limette, damit lesbar */
+.tile:not(.blue)::before,.tile:not(.blue)::after{border-color:var(--lime-dark)!important}
+.btn-primary,.nav .btn{color:#0b1a00}
+/* ===== ENDE AKZENT ===== */
