@@ -471,6 +471,10 @@ main{overflow-x:clip}
   .lead{max-width:600px}
   .sec-head p{max-width:520px}
 }
+/* Schritte: aktiver Schritt und Fortschrittslinie in der Akzentfarbe (Orange bzw. Limette) */
+.steps::after{background:linear-gradient(180deg,var(--signal),var(--orange));box-shadow:0 0 12px color-mix(in srgb,var(--orange) 50%,transparent)}
+.step.on .n{color:var(--orange);text-shadow:0 0 28px color-mix(in srgb,var(--orange) 55%,transparent)}
+.step.on h3{color:#fff}
 /* ===== AKZENT: LIMETTE (aktiv seit 14.12.2026) =====
    Zurück auf Orange: diesen ganzen Block bis "ENDE AKZENT" löschen.
    Orange ist oben definiert (--orange #ff7a00). Siehe docs/website/akzentfarben.md */
