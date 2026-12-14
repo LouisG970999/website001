@@ -462,3 +462,12 @@ main{overflow-x:clip}
 /* Kärtchen immer einzeilig (englische Wörter sind länger), Platz rechts dafür breiter */
 .chip{white-space:nowrap;width:max-content}
 @media (min-width:1200px){ .hero{grid-template-columns:1fr 320px 216px;gap:var(--space-6) 40px} }
+/* Große Bildschirme: Platz nutzen statt schmaler Mittelspalte (Handy und Tablet unverändert) */
+@media (min-width:1440px){
+  .wrap,.header-inner,.footer-inner,.narrow{max-width:1680px;padding-left:var(--space-8);padding-right:var(--space-8)}
+  .footer-inner::before{left:var(--space-8);right:var(--space-8)}
+  .hero{grid-template-columns:1fr 340px 240px;gap:var(--space-8) 48px}
+  .phone,.phone-fig{width:340px}
+  .lead{max-width:600px}
+  .sec-head p{max-width:520px}
+}
