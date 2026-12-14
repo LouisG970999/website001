@@ -1,6 +1,6 @@
 # Akzentfarben der Website
 
-Blau (`--accent #165dff`) bleibt immer die Hauptfarbe. Dazu gibt es einen zweiten Akzent für Knöpfe, Beta-Kapsel, das hervorgehobene Wort im Hero, Kärtchen-Rand, Laufband-Sterne und Kachel-Ecken.
+Blau (`--accent #165dff`) bleibt immer die Hauptfarbe. Dazu gibt es einen zweiten Akzent für Knöpfe, Beta-Kapsel, das hervorgehobene Wort im Hero, Kärtchen-Rand, Laufband-Sterne, Kachel-Ecken sowie aktive Schritt-Nummer und Fortschrittslinie bei „So funktioniert’s“.
 
 | Variante | Farbe | Hover | Text auf Dunkel | Knopfschrift | Kontrast Knopf |
 | --- | --- | --- | --- | --- | --- |
