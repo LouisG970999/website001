@@ -1490,3 +1490,117 @@ body.is-result-view .result-top.has-photo {
     linear-gradient(90deg, rgba(var(--acc-rgb), 0.9) 0 4px, transparent 4px) left top / 100% 100% no-repeat,
     linear-gradient(180deg, rgba(11, 12, 14, 0.2), rgba(11, 12, 14, 0.6) 55%, var(--bg) 100%);
 }
+
+/* ===== Einheitlicher Innenabstand (Build 20261215-5) ===== */
+:root {
+  --pad: 16px;
+}
+
+.history-panel {
+  margin-top: 14px;
+  padding: var(--pad);
+  border-top: 1px solid var(--edge);
+}
+
+.history-header {
+  margin-bottom: 12px;
+}
+
+.history-list {
+  gap: 10px;
+}
+
+.history-item {
+  padding: 10px 14px 10px 10px;
+  gap: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--edge-soft);
+  background: var(--field-bg);
+  overflow: hidden;
+}
+
+.history-item img {
+  border-radius: 10px;
+}
+
+.history-item > span,
+.history-item > div {
+  min-width: 0;
+}
+
+.management-list > article,
+.management-card {
+  padding: 14px var(--pad);
+}
+
+.photo-slot {
+  padding: 14px var(--pad);
+}
+
+.info-page-panel .secondary-btn,
+.info-page-panel .button-link,
+.info-grid .secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--pad);
+  line-height: 1.2;
+}
+
+/* ===== Eigene Kachel-Icons ===== */
+.photo-slot .slot-icon.has-svg {
+  display: grid;
+  place-items: center;
+  color: var(--slot-icon-line);
+}
+
+.photo-slot .slot-icon.has-svg::before {
+  display: none;
+}
+
+.slot-icon .ui-icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.photo-slot[data-slot-card="overview"] .slot-icon.has-svg {
+  color: var(--acc-ink);
+}
+
+.photo-slot.is-complete .slot-icon.has-svg {
+  color: var(--acc);
+}
+
+.photo-slot[data-slot-card="overview"].is-complete .slot-icon.has-svg {
+  color: var(--acc-ink);
+}
+
+@media (max-width: 380px) {
+  .app-nav {
+    left: 8px;
+    right: 8px;
+    padding: 6px 4px;
+  }
+
+  .nav-btn {
+    font-size: 10.5px;
+  }
+}
+
+.photo-slot .slot-icon.has-svg {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+.photo-slot .slot-icon.has-svg .ui-icon {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.7;
+}
