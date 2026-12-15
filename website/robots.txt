@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://techspec-scanner-website.onrender.com/sitemap.xml

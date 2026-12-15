@@ -136,7 +136,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "GET" && req.url === "/api/usage") {
-      sendJson(res, 200, getUsageSnapshot(undefined, getInstallId(req)));
+      const snapshot = getUsageSnapshot(undefined, getInstallId(req));
+      sendJson(res, 200, canSeeServerDetails(req) ? snapshot : publicUsageSnapshot(snapshot));
       return;
     }
 
@@ -196,7 +197,7 @@ async function handleAnalyze(req, res) {
   if (!rateCheck.allowed) {
     sendError(res, 429, "RATE_LIMITED", "Too many scan requests. Please wait a moment and try again.", {
       retryAfterSeconds: rateCheck.retryAfterSeconds,
-      usage: getUsageSnapshot(undefined, installId)
+      usage: publicUsageSnapshot(getUsageSnapshot(undefined, installId))
     });
     return;
   }
@@ -204,7 +205,7 @@ async function handleAnalyze(req, res) {
   const limitCheck = checkUsageLimit(installId);
   if (!limitCheck.allowed) {
     sendError(res, 429, limitCheck.code || "USAGE_LIMIT_REACHED", limitCheck.message, {
-      usage: getUsageSnapshot(undefined, installId)
+      usage: publicUsageSnapshot(getUsageSnapshot(undefined, installId))
     });
     return;
   }
@@ -251,7 +252,7 @@ async function handleAnalyze(req, res) {
     provider: analysis.provider.label,
     model: analysis.model,
     fallbackUsed: analysis.attempts.length > 0,
-    usage,
+    usage: APP_MODE === "production" ? publicUsageSnapshot(usage) : usage,
     result: capConfidence(analysis.result)
   });
 }
@@ -830,6 +831,18 @@ function incrementUsage({ model, source, installId }) {
   cleanupInstallations(usage);
   writeUsage(usage);
   return getUsageSnapshot(usage, installId);
+}
+
+// What any app user may see: only the own device quota, never server-wide totals,
+// model or source counts. Full numbers stay behind the feedback admin code.
+function publicUsageSnapshot(snapshot) {
+  const installation = snapshot?.installation || null;
+  return {
+    daily: installation?.daily || null,
+    monthly: installation?.monthly || null,
+    installation,
+    rateLimit: snapshot?.rateLimit || null
+  };
 }
 
 function getUsageSnapshot(existingUsage, installId = "anonymous") {
@@ -1575,6 +1588,10 @@ function securityHeaders(res) {
   };
   if (res?.techSpecCorsOrigin) {
     headers["Cross-Origin-Resource-Policy"] = "cross-origin";
+  }
+  if (APP_MODE === "production") {
+    // Render serves only HTTPS; tell browsers never to fall back to plain HTTP.
+    headers["Strict-Transport-Security"] = "max-age=31536000";
   }
   return headers;
 }
