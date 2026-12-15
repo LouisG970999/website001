@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261215-3";
+const appBuildVersion = "20261215-4";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -4764,6 +4764,13 @@ function paintResultTop(result, confidence) {
   const ring = document.querySelector("#resultRing");
   ring.style.setProperty("--value", String(percent));
   ring.classList.toggle("is-low", confidence < 0.55);
+  const top = document.querySelector("#resultTop");
+  const photo = toArray(latestResult?.previewUrls).find(url => typeof url === "string" && url);
+  if (top) {
+    top.classList.toggle("has-photo", Boolean(photo));
+    if (photo) top.style.setProperty("--result-photo", `url("${photo.replace(/"/g, "%22")}")`);
+    else top.style.removeProperty("--result-photo");
+  }
   const time = document.querySelector("#resultTime");
   if (time) {
     const scan = getHistory().find(item => item.scanId === latestResult?.scanId);
