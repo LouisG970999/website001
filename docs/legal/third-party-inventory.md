@@ -19,6 +19,14 @@ Fonts (self-hosted in `website/assets/fonts/` and `public/fonts/`, no external r
 | IBM Plex Sans | Body text | SIL OFL 1.1 (`OFL-IBM-Plex-Sans.txt`) | Website, app |
 | JetBrains Mono | Labels and measurements | SIL OFL 1.1 (`OFL-JetBrains-Mono.txt`) | Website, app |
 
+Icons:
+
+| Icon | Source | License | Included in |
+| --- | --- | --- | --- |
+| Camera (scan tile „Übersicht“) | Lucide 1.92.0 (`lucide-static`), inline SVG | ISC (`docs/legal/LICENSE-Lucide.txt`) | App |
+
+All other app icons are drawn in-house.
+
 Official source and license:
 
 - https://github.com/ionic-team/capacitor
