@@ -4,6 +4,14 @@
 (`website/`) only.** The web app (`public/`), its support pages and the PDF
 report stay largely as they are; do not restyle them with these rules unless
 Louis asks. The app inventory in section 5 is kept for reuse and reference.
+
+**Update (Louis, 15 Dec 2026): the web app now follows the website look.**
+`public/app-theme.css` (loaded after `public/styles.css`) gives the app the
+dark glass style of the website hero: navy background, glass render in the
+page header, Archivo headlines, JetBrains Mono labels, glass cards and lime
+(`#b8f53a`) for the main action and active states. Themes: `dark` (default),
+`light`, `workshop` (shown as "High contrast"). The support pages and the
+PDF report are unchanged.
 Read this file before touching any CSS or markup. If a rule here conflicts with a
 quick idea, the rule wins. Change the rule in this file first, then the UI.
 
