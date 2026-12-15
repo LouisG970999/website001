@@ -5165,7 +5165,7 @@ function renderTestLog() {
     const row = document.createElement("article");
     row.className = "management-card test-log-card";
     row.innerHTML = `
-      <img src="${item.previewUrl || ""}" alt="">
+      <img src="${escapeHtml(item.previewUrl || "")}" alt="">
       <div>
         <span class="source-pill verdict-pill ${escapeHtml(item.verdict)}">${escapeHtml(verdictLabel(item.verdict))}</span>
         <h2>${escapeHtml(item.correctName || item.predictedName || t("unknownComponent"))}</h2>

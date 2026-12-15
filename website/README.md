@@ -45,3 +45,13 @@ Jede Seite gibt es auf Englisch (Wurzel) und Deutsch (`/de/`). Der Umschalter in
 ## Hero-Bild der Startseite
 
 `assets/img/hero-glass-render.jpg` ist eine eigene 3D-Szene (three.js), Quelle: `docs/website/hero-scene.html` im Repo (liegt außerhalb von `website/`, wird also nicht ausgeliefert; braucht `three` aus npm). Neu rendern: Datei lokal mit `three` im Ordner `node_modules` öffnen, mit `?w=2400&h=1500&spot=1400&em=0.85` aufrufen und als JPEG speichern. Darüber liegen die animierten Lichtimpulse aus `assets/hero-pulses.svg`.
+
+## Suchmaschinen (Google)
+
+- `sitemap.xml` listet alle 10 Seiten mit ihrer Sprachfassung, `robots.txt` verweist darauf.
+- Jede Seite hat `canonical`, `hreflang` (en, de, x-default) und `og:url` mit **absoluter** Adresse. Aktuell ist das `https://techspec-scanner-website.onrender.com`.
+- Nach dem Domain-Kauf alle Vorkommen auf einmal ersetzen und danach die Sitemap in der Google Search Console einreichen:
+
+```
+grep -rl 'techspec-scanner-website.onrender.com' website/ | xargs sed -i 's#https://techspec-scanner-website.onrender.com#https://techspecscanner.com#g'
+```
