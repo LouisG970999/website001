@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261215-2";
+const appBuildVersion = "20261215-3";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -199,11 +199,34 @@ const measurementLabelText = {
 
 const translations = {
   en: {
+    factStandardsOne: "1 standard",
+    factChecksOne: "1 check",
+    scanHeroLine1: "Scan a",
+    scanHeroLine2: "part.",
+    scanHeroText: "One overview photo is enough. More photos make the result more precise.",
+    scanStepsCount: "{count} of 4 photos",
+    scanStepsMissing: "overview missing",
+    scanStepsReady: "ready to analyze",
+    slotRequired: "Required",
+    slotOptional: "optional",
+    slotDone: "✓ Added",
+    resultBack: "Back",
+    jumpOverview: "Overview",
+    jumpMeasure: "Sizes",
+    jumpStandards: "Standards",
+    jumpChecks: "Checks",
+    jumpSave: "Save",
+    factPartNumber: "Part no.",
+    factChecks: "{count} checks",
+    factStandards: "{count} standards",
+    noReportsText: "After your first scan you will find it here and can share it as a PDF.",
+    noKnownPartsText: "Confirmed parts land here and are recognized in your next scans.",
+    startFirstScan: "Start a scan",
     appName: "TechSpec Scanner",
     appSubtitle: "Identify mechanical parts from an iPhone camera photo.",
     navScan: "Scan",
-    navLibrary: "Library",
-    navReports: "Reports",
+    navLibrary: "Parts",
+    navReports: "History",
     navTesting: "Testing",
     navSettings: "Settings",
     guidedScan: "Guided scan",
@@ -211,11 +234,11 @@ const translations = {
     slotOverview: "Overview",
     slotOverviewHelp: "Whole component",
     slotMarkings: "Markings",
-    slotMarkingsHelp: "Text, logo, code",
-    slotSide: "Side view",
+    slotMarkingsHelp: "Text, code, logo",
+    slotSide: "Side",
     slotSideHelp: "Profile and width",
-    slotScale: "Scale",
-    slotScaleHelp: "Ruler or reference",
+    slotScale: "With ruler",
+    slotScaleHelp: "For real sizes",
     pasteHelp: "Tip: copy an image, click a scan slot, then press Ctrl+V to paste it here.",
     aiFocus: "AI focus",
     modeAuto: "Auto detect",
@@ -239,7 +262,7 @@ const translations = {
     project: "Project",
     newProjectName: "New project name",
     add: "Add",
-    optionalScanDetails: "Optional scan details",
+    optionalScanDetails: "More details (optional)",
     measurements: "Measurements",
     photoChecklist: "Photo checklist",
     measureMaterialPlaceholder: "e.g. steel",
@@ -282,9 +305,9 @@ const translations = {
     confidenceReasonMissingEvidence: "Some evidence is missing.",
     confidenceReasonMeasurements: "Manual measurements are attached.",
     noGuarantee: "AI assessment based on your photos, without guarantee. Briefly double-check before installing.",
-    copyResult: "Copy result",
-    shareResult: "Share result",
-    exportPdf: "Export PDF",
+    copyResult: "Copy",
+    shareResult: "Share",
+    exportPdf: "PDF report",
     resultFeedback: "Send scan feedback",
     resultFeedbackTitle: "Help improve this result",
     resultFeedbackHelp: "Tell us if the identification was correct, confusing, or missing an important clue.",
@@ -349,7 +372,7 @@ const translations = {
     detectedFamily: "Detected family",
     componentFamily: "Component family",
     nextPhoto: "Next photo",
-    evidenceSummary: "Evidence summary",
+    evidenceSummary: "In short",
     visibleFeatures: "Visible features",
     measurementClues: "Measurement clues",
     likelyStandards: "Likely standards",
@@ -357,12 +380,12 @@ const translations = {
     recommendedChecks: "Recommended checks",
     uncertainty: "Uncertainty",
     missingEvidence: "Missing evidence",
-    libraryTitle: "Known Parts Library",
-    libraryHelp: "Saved and verified components stay in this browser for matching future scans.",
+    libraryTitle: "My parts",
+    libraryHelp: "Verified parts you saved.",
     exportLibrary: "Export library",
     importLibrary: "Import library",
-    reportsTitle: "Reports",
-    reportsHelp: "Reopen recent scans and export reports.",
+    reportsTitle: "History",
+    reportsHelp: "Your recent scans, ready as PDF.",
     clearHistory: "Clear history",
     testingTitle: "Testing",
     testingHelp: "Track scan accuracy from real components and export the test log for later improvement work.",
@@ -401,7 +424,7 @@ const translations = {
     settingsGroupUsageHelp: "Daily scan allowance and backend status.",
     settingsGroupData: "Data",
     settingsGroupDataHelp: "Backup and local data on this device.",
-    settingsGroupSupport: "Support & trust",
+    settingsGroupSupport: "Help & legal",
     settingsGroupSupportHelp: "Help, privacy, installation, and AI safety information.",
     settingsGroupDeveloper: "Developer & release",
     settingsGroupDeveloperHelp: "Publishing preparation tools hidden from production users.",
@@ -427,14 +450,14 @@ const translations = {
     localData: "Local data",
     dataManagementTitle: "Data management",
     dataManagementHelp: "Export or restore a full local backup. Page-specific delete actions stay on their own pages.",
-    exportBackup: "Export backup",
-    importBackup: "Import backup",
+    exportBackup: "Save backup",
+    importBackup: "Load backup",
     backupExported: "Backup exported.",
     backupImported: "Backup imported.",
     backupImportFailed: "Could not import that backup file.",
     clearReadiness: "Clear readiness checklist",
-    clearPreferences: "Reset preferences",
-    clearAllLocalData: "Clear all local data",
+    clearPreferences: "Reset settings",
+    clearAllLocalData: "Delete all data on this device",
     dataCleared: "Local data updated.",
     confirmClearAllLocalData: "Clear all local app data on this device? This cannot be undone unless you exported a backup.",
     confirmClearHistory: "Clear all scan history on this device?",
@@ -448,7 +471,7 @@ const translations = {
     themeHelp: "Choose a calmer light view or a darker workshop-style view.",
     themeLight: "Light",
     themeDark: "Dark",
-    themeWorkshop: "Workshop",
+    themeWorkshop: "High contrast",
     screenshotModeTitle: "Screenshot mode",
     screenshotModeHelp: "Hide local testing details for App Store screenshots.",
     screenshotModeToggle: "Hide local diagnostics",
@@ -456,7 +479,7 @@ const translations = {
     installHelp: "On iPhone, open this page in Safari, tap Share, then Add to Home Screen.",
     supportTitle: "Support & privacy",
     supportHelp: "Open support and privacy information inside the app.",
-    supportPage: "Support",
+    supportPage: "Help & contact",
     privacyPolicy: "Privacy policy",
     termsOfUse: "Terms of use",
     legalNotice: "Legal notice",
@@ -470,11 +493,11 @@ const translations = {
     safetyAgree: "I agree that my photos and scan details are sent to these AI services for analysis. I accept the Terms of Use and understand that AI results are non-binding suggestions that I will verify myself before any use.",
     safetyTermsLink: "Read the Terms of Use",
     safetyAccept: "Acknowledge",
-    safetySettingsTitle: "AI safety acknowledgement",
+    safetySettingsTitle: "AI notice",
     safetyAckMissing: "Not acknowledged on this device yet.",
     safetyAckDone: "Acknowledged on {date}.",
     reviewSafety: "Review notice",
-    resetAcknowledgement: "Reset",
+    resetAcknowledgement: "Reset AI notice",
     safetyReset: "Safety acknowledgement reset on this device.",
     supportAppHelp: "Help and contact information for TechSpec Scanner.",
     backToSettings: "Back to settings",
@@ -597,7 +620,7 @@ const translations = {
     qualityExcellent: "Excellent scan",
     qualityExcellentText: "This has the key evidence the AI needs.",
     qualitySharpness: "Sharp photo",
-    captureGuideTitle: "Photo capture guide",
+    captureGuideTitle: "Tips for good photos",
     captureGuideLight: "Use bright, even light.",
     captureGuideBackground: "Place the part on a plain background.",
     captureGuideMarkings: "Take a sharp close-up of markings.",
@@ -671,8 +694,8 @@ const translations = {
     supportBundleDownloaded: "Support bundle downloaded.",
     phoneUrlUnavailable: "Check backend first",
     storageStatus: "{projects} projects, {scans} recent scans, {parts} known parts, {tests} test entries stored locally in this browser.",
-    noReports: "No reports yet. Analyze a component first.",
-    noKnownParts: "No known parts saved yet.",
+    noReports: "No scans yet",
+    noKnownParts: "No parts saved yet",
     noDetails: "No details returned.",
     unknownComponent: "Unknown component",
     uncategorized: "Uncategorized",
@@ -706,23 +729,46 @@ const translations = {
     noPartNumber: "No part number"
   },
   de: {
+    factStandardsOne: "1 Norm",
+    factChecksOne: "1 Prüfung",
+    scanHeroLine1: "Bauteil",
+    scanHeroLine2: "scannen.",
+    scanHeroText: "Ein Übersichtsfoto reicht. Mehr Fotos machen das Ergebnis genauer.",
+    scanStepsCount: "{count} von 4 Fotos",
+    scanStepsMissing: "Übersicht fehlt",
+    scanStepsReady: "bereit zum Analysieren",
+    slotRequired: "Pflicht",
+    slotOptional: "optional",
+    slotDone: "✓ Foto da",
+    resultBack: "Zurück",
+    jumpOverview: "Überblick",
+    jumpMeasure: "Maße",
+    jumpStandards: "Normen",
+    jumpChecks: "Prüfen",
+    jumpSave: "Speichern",
+    factPartNumber: "Teilenr.",
+    factChecks: "{count} Prüfungen",
+    factStandards: "{count} Normen",
+    noReportsText: "Nach deinem ersten Scan findest du ihn hier und kannst ihn als PDF teilen.",
+    noKnownPartsText: "Bestätigte Teile landen hier und werden bei den nächsten Scans wiedererkannt.",
+    startFirstScan: "Scan starten",
     appName: "TechSpec Scanner",
     appSubtitle: "Mechanische Bauteile anhand eines iPhone-Kamerafotos identifizieren.",
     navScan: "Scan",
-    navLibrary: "Bibliothek",
-    navReports: "Berichte",
+    navLibrary: "Teile",
+    navReports: "Verlauf",
     navTesting: "Tests",
     navSettings: "Einstellungen",
     guidedScan: "Geführter Scan",
     guidedScanHelp: "Füge die verfügbaren Ansichten hinzu. Eine Übersicht reicht zum Starten.",
     slotOverview: "Übersicht",
     slotOverviewHelp: "Ganzes Bauteil",
-    slotMarkings: "Markierungen",
-    slotMarkingsHelp: "Text, Logo, Code",
-    slotSide: "Seitenansicht",
+    slotMarkings: "Beschriftung",
+    slotMarkingsHelp: "Text, Code, Logo",
+    slotSide: "Seite",
     slotSideHelp: "Profil und Breite",
-    slotScale: "Maßstab",
-    slotScaleHelp: "Lineal oder Referenz",
+    slotScale: "Mit Lineal",
+    slotScaleHelp: "Für echte Maße",
     pasteHelp: "Tipp: Bild kopieren, Scan-Feld anklicken und mit Strg+V einfügen.",
     aiFocus: "KI-Fokus",
     modeAuto: "Automatisch erkennen",
@@ -746,7 +792,7 @@ const translations = {
     project: "Projekt",
     newProjectName: "Neuer Projektname",
     add: "Hinzufügen",
-    optionalScanDetails: "Optionale Scan-Details",
+    optionalScanDetails: "Mehr Angaben (optional)",
     measurements: "Messwerte",
     photoChecklist: "Foto-Checkliste",
     measureMaterialPlaceholder: "z. B. Stahl",
@@ -789,9 +835,9 @@ const translations = {
     confidenceReasonMissingEvidence: "Einige Hinweise fehlen.",
     confidenceReasonMeasurements: "Manuelle Messwerte sind angehängt.",
     noGuarantee: "KI-Einschätzung anhand deiner Fotos, ohne Garantie. Vor dem Einbau kurz gegenprüfen.",
-    copyResult: "Ergebnis kopieren",
-    shareResult: "Ergebnis teilen",
-    exportPdf: "PDF exportieren",
+    copyResult: "Kopieren",
+    shareResult: "Teilen",
+    exportPdf: "PDF-Bericht",
     resultFeedback: "Scan-Feedback senden",
     resultFeedbackTitle: "Hilf, dieses Ergebnis zu verbessern",
     resultFeedbackHelp: "Sag uns, ob die Identifikation korrekt, verwirrend oder ohne wichtigen Hinweis war.",
@@ -856,7 +902,7 @@ const translations = {
     detectedFamily: "Erkannte Familie",
     componentFamily: "Bauteilfamilie",
     nextPhoto: "Nächstes Foto",
-    evidenceSummary: "Hinweiszusammenfassung",
+    evidenceSummary: "Kurz erklärt",
     visibleFeatures: "Sichtbare Merkmale",
     measurementClues: "Messhinweise",
     likelyStandards: "Mögliche Normen",
@@ -864,12 +910,12 @@ const translations = {
     recommendedChecks: "Empfohlene Prüfungen",
     uncertainty: "Unsicherheit",
     missingEvidence: "Fehlende Hinweise",
-    libraryTitle: "Bibliothek bekannter Teile",
-    libraryHelp: "Gespeicherte und geprüfte Bauteile bleiben in diesem Browser für künftige Treffer.",
+    libraryTitle: "Meine Teile",
+    libraryHelp: "Geprüfte Teile, die du gespeichert hast.",
     exportLibrary: "Bibliothek exportieren",
     importLibrary: "Bibliothek importieren",
-    reportsTitle: "Berichte",
-    reportsHelp: "Letzte Scans erneut öffnen und Berichte exportieren.",
+    reportsTitle: "Verlauf",
+    reportsHelp: "Deine letzten Scans, jederzeit als PDF.",
     clearHistory: "Verlauf leeren",
     testingTitle: "Tests",
     testingHelp: "Erfasse die Scan-Genauigkeit mit echten Bauteilen und exportiere das Testprotokoll für spätere Verbesserungen.",
@@ -908,7 +954,7 @@ const translations = {
     settingsGroupUsageHelp: "Tägliches Scan-Kontingent und Backend-Status.",
     settingsGroupData: "Daten",
     settingsGroupDataHelp: "Backup und lokale Daten auf diesem Gerät.",
-    settingsGroupSupport: "Support & Vertrauen",
+    settingsGroupSupport: "Hilfe & Rechtliches",
     settingsGroupSupportHelp: "Hilfe, Datenschutz, Installation und KI-Sicherheit.",
     settingsGroupDeveloper: "Entwicklung & Release",
     settingsGroupDeveloperHelp: "Publishing-Werkzeuge, die in Produktion ausgeblendet werden.",
@@ -934,14 +980,14 @@ const translations = {
     localData: "Lokale Daten",
     dataManagementTitle: "Datenverwaltung",
     dataManagementHelp: "Vollständiges lokales Backup exportieren oder wiederherstellen. Seitenspezifische Löschaktionen bleiben auf den jeweiligen Seiten.",
-    exportBackup: "Backup exportieren",
-    importBackup: "Backup importieren",
+    exportBackup: "Backup sichern",
+    importBackup: "Backup laden",
     backupExported: "Backup exportiert.",
     backupImported: "Backup importiert.",
     backupImportFailed: "Diese Backup-Datei konnte nicht importiert werden.",
     clearReadiness: "Checkliste löschen",
     clearPreferences: "Einstellungen zurücksetzen",
-    clearAllLocalData: "Alle lokalen Daten löschen",
+    clearAllLocalData: "Alle Daten auf diesem Gerät löschen",
     dataCleared: "Lokale Daten aktualisiert.",
     confirmClearAllLocalData: "Alle lokalen App-Daten auf diesem Gerät löschen? Das kann ohne exportiertes Backup nicht rückgängig gemacht werden.",
     confirmClearHistory: "Den gesamten Scanverlauf auf diesem Gerät löschen?",
@@ -955,7 +1001,7 @@ const translations = {
     themeHelp: "Wähle eine ruhige helle Ansicht oder eine dunklere Werkstatt-Ansicht.",
     themeLight: "Hell",
     themeDark: "Dunkel",
-    themeWorkshop: "Werkstatt",
+    themeWorkshop: "Hoher Kontrast",
     screenshotModeTitle: "Screenshot-Modus",
     screenshotModeHelp: "Lokale Testdetails für App-Store-Screenshots ausblenden.",
     screenshotModeToggle: "Lokale Diagnose ausblenden",
@@ -963,10 +1009,10 @@ const translations = {
     installHelp: "Auf dem iPhone diese Seite in Safari öffnen, Teilen antippen und dann Zum Home-Bildschirm wählen.",
     supportTitle: "Support & Datenschutz",
     supportHelp: "Öffne Support- und Datenschutzinformationen direkt in der App.",
-    supportPage: "Support",
+    supportPage: "Hilfe & Kontakt",
     privacyPolicy: "Datenschutz",
     termsOfUse: "Nutzungsbedingungen",
-    legalNotice: "Rechtliche Hinweise",
+    legalNotice: "Impressum",
     safetyEyebrow: "Vor dem Scannen",
     safetyTitle: "KI- und Datenschutzbestätigung",
     safetyIntro: "TechSpec Scanner ist ein KI-gestütztes Werkzeug. Prüfe diese Punkte, bevor du es mit echten Bauteilen nutzt.",
@@ -977,11 +1023,11 @@ const translations = {
     safetyAgree: "Ich willige ein, dass meine Fotos und Scanangaben zur Analyse an diese KI-Dienste gesendet werden. Ich akzeptiere die Nutzungsbedingungen. Mir ist klar, dass KI-Ergebnisse unverbindliche Vorschläge sind, und ich prüfe sie vor jeder Verwendung selbst.",
     safetyTermsLink: "Nutzungsbedingungen lesen",
     safetyAccept: "Bestätigen",
-    safetySettingsTitle: "KI-Sicherheitsbestätigung",
+    safetySettingsTitle: "KI-Hinweis",
     safetyAckMissing: "Auf diesem Gerät noch nicht bestätigt.",
     safetyAckDone: "Bestätigt am {date}.",
     reviewSafety: "Hinweis ansehen",
-    resetAcknowledgement: "Zurücksetzen",
+    resetAcknowledgement: "KI-Hinweis zurücksetzen",
     safetyReset: "Sicherheitsbestätigung auf diesem Gerät zurückgesetzt.",
     supportAppHelp: "Hilfe und Kontaktinformationen für TechSpec Scanner.",
     backToSettings: "Zurück zu Einstellungen",
@@ -1104,7 +1150,7 @@ const translations = {
     qualityExcellent: "Sehr guter Scan",
     qualityExcellentText: "Die wichtigsten Hinweise für die KI sind vorhanden.",
     qualitySharpness: "Scharfes Foto",
-    captureGuideTitle: "Foto-Anleitung",
+    captureGuideTitle: "Tipps für gute Fotos",
     captureGuideLight: "Nutze helles, gleichmäßiges Licht.",
     captureGuideBackground: "Lege das Teil auf einen ruhigen Hintergrund.",
     captureGuideMarkings: "Fotografiere Markierungen scharf aus der Nähe.",
@@ -1178,8 +1224,8 @@ const translations = {
     supportBundleDownloaded: "Support-Bundle heruntergeladen.",
     phoneUrlUnavailable: "Zuerst Backend prüfen",
     storageStatus: "{projects} Projekte, {scans} letzte Scans, {parts} bekannte Teile, {tests} Testeinträge lokal in diesem Browser gespeichert.",
-    noReports: "Noch keine Berichte. Analysiere zuerst ein Bauteil.",
-    noKnownParts: "Noch keine bekannten Teile gespeichert.",
+    noReports: "Noch keine Scans",
+    noKnownParts: "Noch keine Teile gespeichert",
     noDetails: "Keine Details erhalten.",
     unknownComponent: "Unbekanntes Bauteil",
     uncategorized: "Nicht kategorisiert",
@@ -1216,11 +1262,35 @@ const translations = {
 
 translations.fr = {
   ...translations.en,
+  factStandardsOne: "1 norme",
+  factChecksOne: "1 contrôle",
+  captureGuideTitle: "Conseils pour de bonnes photos",
+  scanHeroLine1: "Scanner",
+  scanHeroLine2: "une pièce.",
+  scanHeroText: "Une photo d’ensemble suffit. Plus de photos, plus de précision.",
+  scanStepsCount: "{count} sur 4 photos",
+  scanStepsMissing: "vue d’ensemble manquante",
+  scanStepsReady: "prêt pour l’analyse",
+  slotRequired: "Requis",
+  slotOptional: "facultatif",
+  slotDone: "✓ Ajoutée",
+  resultBack: "Retour",
+  jumpOverview: "Aperçu",
+  jumpMeasure: "Cotes",
+  jumpStandards: "Normes",
+  jumpChecks: "Contrôles",
+  jumpSave: "Enregistrer",
+  factPartNumber: "Réf.",
+  factChecks: "{count} contrôles",
+  factStandards: "{count} normes",
+  noReportsText: "Après votre premier scan, vous le retrouverez ici et pourrez le partager en PDF.",
+  noKnownPartsText: "Les pièces confirmées arrivent ici et sont reconnues lors des prochains scans.",
+  startFirstScan: "Lancer un scan",
   appName: "TechSpec Scanner",
   appSubtitle: "Identifier des pièces mécaniques à partir d'une photo iPhone.",
   navScan: "Scan",
-  navLibrary: "Bibliothèque",
-  navReports: "Rapports",
+  navLibrary: "Pièces",
+  navReports: "Historique",
   navTesting: "Tests",
   navSettings: "Réglages",
   guidedScan: "Scan guide",
@@ -1228,11 +1298,11 @@ translations.fr = {
   slotOverview: "Vue générale",
   slotOverviewHelp: "Pièce complète",
   slotMarkings: "Marquages",
-  slotMarkingsHelp: "Texte, logo, code",
-  slotSide: "Vue de côté",
+  slotMarkingsHelp: "Texte, code, logo",
+  slotSide: "Côté",
   slotSideHelp: "Profil et largeur",
-  slotScale: "Échelle",
-  slotScaleHelp: "Règle ou référence",
+  slotScale: "Avec règle",
+  slotScaleHelp: "Pour les vraies cotes",
   pasteHelp: "Astuce : copiez une image, cliquez sur un emplacement, puis appuyez sur Ctrl+V.",
   aiFocus: "Focus IA",
   modeAuto: "Détection automatique",
@@ -1256,7 +1326,7 @@ translations.fr = {
   project: "Projet",
   newProjectName: "Nouveau nom de projet",
   add: "Ajouter",
-  optionalScanDetails: "Détails de scan optionnels",
+  optionalScanDetails: "Plus de détails (facultatif)",
   measurements: "Mesures",
   photoChecklist: "Checklist photo",
   measureMaterialPlaceholder: "p. ex. acier",
@@ -1291,7 +1361,7 @@ translations.fr = {
   themeHelp: "Choisir un affichage clair, sombre ou atelier.",
   themeLight: "Clair",
   themeDark: "Sombre",
-  themeWorkshop: "Atelier",
+  themeWorkshop: "Contraste élevé",
   analyzeComponent: "Analyser le composant",
   confidence: "confiance",
   confidenceExplanation: "Explication de confiance",
@@ -1306,9 +1376,9 @@ translations.fr = {
   confidenceReasonMissingEvidence: "Certaines preuves manquent.",
   confidenceReasonMeasurements: "Des mesures manuelles sont jointes.",
   noGuarantee: "Évaluation IA basée sur vos photos, sans garantie. Vérifiez rapidement avant le montage.",
-  copyResult: "Copier le résultat",
-  shareResult: "Partager le résultat",
-  exportPdf: "Exporter PDF",
+  copyResult: "Copier",
+  shareResult: "Partager",
+  exportPdf: "Rapport PDF",
   resultFeedback: "Envoyer un retour scan",
   resultFeedbackTitle: "Aidez à améliorer ce résultat",
   resultFeedbackHelp: "Dites-nous si l'identification était correcte, confuse ou si un indice important manquait.",
@@ -1373,7 +1443,7 @@ translations.fr = {
   detectedFamily: "Famille détectée",
   componentFamily: "Famille du composant",
   nextPhoto: "Prochaine photo",
-  evidenceSummary: "Résumé des preuves",
+  evidenceSummary: "En bref",
   visibleFeatures: "Caractéristiques visibles",
   measurementClues: "Indices de mesure",
   likelyStandards: "Normes probables",
@@ -1381,12 +1451,12 @@ translations.fr = {
   recommendedChecks: "Contrôles recommandés",
   uncertainty: "Incertitude",
   missingEvidence: "Preuves manquantes",
-  libraryTitle: "Bibliothèque de pièces connues",
-  libraryHelp: "Les composants enregistrés et vérifiés restent dans ce navigateur pour les prochains scans.",
+  libraryTitle: "Mes pièces",
+  libraryHelp: "Pièces vérifiées que vous avez enregistrées.",
   exportLibrary: "Exporter la bibliothèque",
   importLibrary: "Importer la bibliothèque",
-  reportsTitle: "Rapports",
-  reportsHelp: "Rouvrir les scans récents et exporter des rapports.",
+  reportsTitle: "Historique",
+  reportsHelp: "Vos derniers scans, prêts en PDF.",
   clearHistory: "Effacer l'historique",
   testingTitle: "Tests",
   testingHelp: "Suivre la précision des scans avec de vraies pièces et exporter le journal de test.",
@@ -1425,7 +1495,7 @@ translations.fr = {
   settingsGroupUsageHelp: "Quota de scans quotidien et état du backend.",
   settingsGroupData: "Données et préférences",
   settingsGroupDataHelp: "Sauvegarde et données locales.",
-  settingsGroupSupport: "Support et confiance",
+  settingsGroupSupport: "Aide et mentions légales",
   settingsGroupSupportHelp: "Aide, confidentialité, installation et sécurité IA.",
   settingsGroupDeveloper: "Développement et release",
   settingsGroupDeveloperHelp: "Outils de publication masqués aux utilisateurs en production.",
@@ -1451,14 +1521,14 @@ translations.fr = {
   localData: "Données locales",
   dataManagementTitle: "Gestion des données",
   dataManagementHelp: "Exporter ou restaurer une sauvegarde locale complète. Les suppressions par page restent sur leur page.",
-  exportBackup: "Exporter sauvegarde",
-  importBackup: "Importer sauvegarde",
+  exportBackup: "Enregistrer la sauvegarde",
+  importBackup: "Charger la sauvegarde",
   backupExported: "Sauvegarde exportée.",
   backupImported: "Sauvegarde importée.",
   backupImportFailed: "Impossible d'importer cette sauvegarde.",
   clearReadiness: "Effacer la checklist",
-  clearPreferences: "Réinitialiser préférences",
-  clearAllLocalData: "Effacer toutes les données",
+  clearPreferences: "Réinitialiser les réglages",
+  clearAllLocalData: "Supprimer toutes les données de cet appareil",
   dataCleared: "Données locales mises à jour.",
   confirmClearAllLocalData: "Effacer toutes les données locales de cet appareil ? Cette action est irréversible sans sauvegarde.",
   confirmClearHistory: "Effacer tout l'historique des scans sur cet appareil ?",
@@ -1466,9 +1536,9 @@ translations.fr = {
   confirmClearTestLog: "Effacer tout le journal de test sur cet appareil ?",
   confirmClearReadiness: "Effacer la checklist de préparation release ?",
   confirmResetPreferences: "Réinitialiser langue, apparence et préférences locales ?",
-  supportPage: "Support",
+  supportPage: "Aide et contact",
   privacyPolicy: "Confidentialité",
-  termsOfUse: "Conditions d'utilisation",
+  termsOfUse: "Conditions d’utilisation",
   legalNotice: "Mentions légales",
   screenshotModeTitle: "Mode capture",
   screenshotModeHelp: "Masquer les détails de test locaux pour les captures App Store.",
@@ -1487,11 +1557,11 @@ translations.fr = {
   safetyAgree: "J'accepte que mes photos et les détails du scan soient envoyés à ces services d'IA pour analyse. J'accepte les conditions d'utilisation. Les résultats IA sont des suggestions non contraignantes et je les vérifierai moi-même avant toute utilisation.",
   safetyTermsLink: "Lire les conditions d'utilisation (anglais)",
   safetyAccept: "Valider",
-  safetySettingsTitle: "Validation de sécurité IA",
+  safetySettingsTitle: "Avis sur l’IA",
   safetyAckMissing: "Pas encore validé sur cet appareil.",
   safetyAckDone: "Validé le {date}.",
   reviewSafety: "Voir l'avis",
-  resetAcknowledgement: "Réinitialiser",
+  resetAcknowledgement: "Réinitialiser l’avis IA",
   safetyReset: "Validation de sécurité réinitialisée sur cet appareil.",
   supportAppHelp: "Aide et contact pour TechSpec Scanner.",
   backToSettings: "Retour aux réglages",
@@ -1635,8 +1705,8 @@ translations.fr = {
   supportBundleDownloaded: "Bundle support téléchargé.",
   phoneUrlUnavailable: "Vérifier d'abord le backend",
   storageStatus: "{projects} projets, {scans} scans récents, {parts} pièces connues, {tests} tests stockés localement.",
-  noReports: "Aucun rapport. Analysez d'abord un composant.",
-  noKnownParts: "Aucune pièce connue enregistrée.",
+  noReports: "Aucun scan pour l’instant",
+  noKnownParts: "Aucune pièce enregistrée",
   noDetails: "Aucun détail reçu.",
   unknownComponent: "Composant inconnu",
   uncategorized: "Non catégorise",
@@ -1692,11 +1762,35 @@ translations.fr = {
 
 translations.es = {
   ...translations.en,
+  factStandardsOne: "1 norma",
+  factChecksOne: "1 comprobación",
+  captureGuideTitle: "Consejos para buenas fotos",
+  scanHeroLine1: "Escanear",
+  scanHeroLine2: "una pieza.",
+  scanHeroText: "Basta una foto general. Más fotos dan un resultado más preciso.",
+  scanStepsCount: "{count} de 4 fotos",
+  scanStepsMissing: "falta la vista general",
+  scanStepsReady: "listo para analizar",
+  slotRequired: "Necesaria",
+  slotOptional: "opcional",
+  slotDone: "✓ Lista",
+  resultBack: "Volver",
+  jumpOverview: "Resumen",
+  jumpMeasure: "Medidas",
+  jumpStandards: "Normas",
+  jumpChecks: "Comprobar",
+  jumpSave: "Guardar",
+  factPartNumber: "Ref.",
+  factChecks: "{count} comprobaciones",
+  factStandards: "{count} normas",
+  noReportsText: "Tras tu primer escaneo lo encontrarás aquí y podrás compartirlo en PDF.",
+  noKnownPartsText: "Las piezas confirmadas llegan aquí y se reconocen en los próximos escaneos.",
+  startFirstScan: "Empezar un escaneo",
   appName: "TechSpec Scanner",
   appSubtitle: "Identifica componentes mecánicos desde una foto del iPhone.",
   navScan: "Escanear",
-  navLibrary: "Biblioteca",
-  navReports: "Informes",
+  navLibrary: "Piezas",
+  navReports: "Historial",
   navTesting: "Pruebas",
   navSettings: "Ajustes",
   guidedScan: "Escaneo guiado",
@@ -1704,11 +1798,11 @@ translations.es = {
   slotOverview: "Vista general",
   slotOverviewHelp: "Componente completo",
   slotMarkings: "Marcas",
-  slotMarkingsHelp: "Texto, logo, código",
-  slotSide: "Vista lateral",
+  slotMarkingsHelp: "Texto, código, logo",
+  slotSide: "Lateral",
   slotSideHelp: "Perfil y anchura",
-  slotScale: "Escala",
-  slotScaleHelp: "Regla o referencia",
+  slotScale: "Con regla",
+  slotScaleHelp: "Para medidas reales",
   pasteHelp: "Consejo: copia una imagen, pulsa un espacio de scan y presiona Ctrl+V.",
   aiFocus: "Enfoque IA",
   modeAuto: "Detectar automáticamente",
@@ -1732,7 +1826,7 @@ translations.es = {
   project: "Proyecto",
   newProjectName: "Nuevo nombre de proyecto",
   add: "Añadir",
-  optionalScanDetails: "Detalles opcionales del scan",
+  optionalScanDetails: "Más datos (opcional)",
   measurements: "Medidas",
   photoChecklist: "Checklist de fotos",
   measureMaterialPlaceholder: "p. ej. acero",
@@ -1767,7 +1861,7 @@ translations.es = {
   themeHelp: "Elige vista clara, oscura o taller.",
   themeLight: "Claro",
   themeDark: "Oscuro",
-  themeWorkshop: "Taller",
+  themeWorkshop: "Alto contraste",
   analyzeComponent: "Analizar componente",
   confidence: "confianza",
   confidenceExplanation: "Explicación de confianza",
@@ -1782,9 +1876,9 @@ translations.es = {
   confidenceReasonMissingEvidence: "Faltan algunas evidencias.",
   confidenceReasonMeasurements: "Hay medidas manuales adjuntas.",
   noGuarantee: "Evaluación IA basada en tus fotos, sin garantía. Comprueba brevemente antes del montaje.",
-  copyResult: "Copiar resultado",
-  shareResult: "Compartir resultado",
-  exportPdf: "Exportar PDF",
+  copyResult: "Copiar",
+  shareResult: "Compartir",
+  exportPdf: "Informe PDF",
   resultFeedback: "Enviar feedback del scan",
   resultFeedbackTitle: "Ayuda a mejorar este resultado",
   resultFeedbackHelp: "Dinos si la identificación fue correcta, confusa o si falto una pista importante.",
@@ -1849,7 +1943,7 @@ translations.es = {
   detectedFamily: "Familia detectada",
   componentFamily: "Familia del componente",
   nextPhoto: "Siguiente foto",
-  evidenceSummary: "Resumen de evidencia",
+  evidenceSummary: "En resumen",
   visibleFeatures: "Características visibles",
   measurementClues: "Pistas de medida",
   likelyStandards: "Normas probables",
@@ -1857,12 +1951,12 @@ translations.es = {
   recommendedChecks: "Comprobaciones recomendadas",
   uncertainty: "Incertidumbre",
   missingEvidence: "Evidencia faltante",
-  libraryTitle: "Biblioteca de piezas conocidas",
-  libraryHelp: "Los componentes guardados y verificados quedan en este navegador para futuros scans.",
+  libraryTitle: "Mis piezas",
+  libraryHelp: "Piezas verificadas que guardaste.",
   exportLibrary: "Exportar biblioteca",
   importLibrary: "Importar biblioteca",
-  reportsTitle: "Informes",
-  reportsHelp: "Reabrir scans recientes y exportar informes.",
+  reportsTitle: "Historial",
+  reportsHelp: "Tus últimos escaneos, listos en PDF.",
   clearHistory: "Borrar historial",
   testingTitle: "Pruebas",
   testingHelp: "Registra la precisión de scans con piezas reales y exporta el log de pruebas.",
@@ -1901,7 +1995,7 @@ translations.es = {
   settingsGroupUsageHelp: "Cupo diario de scans y estado del backend.",
   settingsGroupData: "Datos y preferencias",
   settingsGroupDataHelp: "Copias y datos locales.",
-  settingsGroupSupport: "Soporte y confianza",
+  settingsGroupSupport: "Ayuda y legal",
   settingsGroupSupportHelp: "Ayuda, privacidad, instalación y seguridad IA.",
   settingsGroupDeveloper: "Desarrollo y release",
   settingsGroupDeveloperHelp: "Herramientas de publicación ocultas para usuarios en producción.",
@@ -1927,14 +2021,14 @@ translations.es = {
   localData: "Datos locales",
   dataManagementTitle: "Gestión de datos",
   dataManagementHelp: "Exportar o restaurar una copia local completa. Las acciones por página quedan en sus páginas.",
-  exportBackup: "Exportar copia",
-  importBackup: "Importar copia",
+  exportBackup: "Guardar copia",
+  importBackup: "Cargar copia",
   backupExported: "Copia exportada.",
   backupImported: "Copia importada.",
   backupImportFailed: "No se pudo importar esa copia.",
   clearReadiness: "Borrar checklist",
-  clearPreferences: "Restablecer preferencias",
-  clearAllLocalData: "Borrar todos los datos",
+  clearPreferences: "Restablecer ajustes",
+  clearAllLocalData: "Borrar todos los datos de este dispositivo",
   dataCleared: "Datos locales actualizados.",
   confirmClearAllLocalData: "¿Borrar todos los datos locales de este dispositivo? No se puede deshacer sin copia exportada.",
   confirmClearHistory: "¿Borrar todo el historial de scans en este dispositivo?",
@@ -1942,9 +2036,9 @@ translations.es = {
   confirmClearTestLog: "¿Borrar todo el log de pruebas de este dispositivo?",
   confirmClearReadiness: "¿Borrar la checklist de preparación release?",
   confirmResetPreferences: "¿Restablecer idioma, apariencia y preferencias locales?",
-  supportPage: "Soporte",
+  supportPage: "Ayuda y contacto",
   privacyPolicy: "Privacidad",
-  termsOfUse: "Términos de uso",
+  termsOfUse: "Condiciones de uso",
   legalNotice: "Aviso legal",
   screenshotModeTitle: "Modo captura",
   screenshotModeHelp: "Oculta detalles locales de prueba para capturas App Store.",
@@ -1963,11 +2057,11 @@ translations.es = {
   safetyAgree: "Acepto que mis fotos y los datos del escaneo se envíen a estos servicios de IA para su análisis. Acepto las condiciones de uso. Los resultados de IA son sugerencias no vinculantes y los verificaré yo mismo antes de cualquier uso.",
   safetyTermsLink: "Leer las condiciones de uso (inglés)",
   safetyAccept: "Confirmar",
-  safetySettingsTitle: "Confirmación de seguridad IA",
+  safetySettingsTitle: "Aviso de IA",
   safetyAckMissing: "Aún no confirmado en este dispositivo.",
   safetyAckDone: "Confirmado el {date}.",
   reviewSafety: "Ver aviso",
-  resetAcknowledgement: "Restablecer",
+  resetAcknowledgement: "Restablecer aviso de IA",
   safetyReset: "Confirmación de seguridad restablecida en este dispositivo.",
   supportAppHelp: "Ayuda e información de contacto para TechSpec Scanner.",
   backToSettings: "Volver a ajustes",
@@ -2111,8 +2205,8 @@ translations.es = {
   supportBundleDownloaded: "Bundle soporte descargado.",
   phoneUrlUnavailable: "Verifica primero backend",
   storageStatus: "{projects} proyectos, {scans} scans recientes, {parts} piezas conocidas, {tests} pruebas guardadas localmente.",
-  noReports: "Aún no hay informes. Analiza primero un componente.",
-  noKnownParts: "Aún no hay piezas conocidas.",
+  noReports: "Aún no hay escaneos",
+  noKnownParts: "Aún no hay piezas guardadas",
   noDetails: "No se recibieron detalles.",
   unknownComponent: "Componente desconocido",
   uncategorized: "Sin categoría",
@@ -3021,8 +3115,8 @@ function revealOnSmallScreen(element) {
 }
 
 function getTheme() {
-  const value = localStorage.getItem(themeKey) || "light";
-  return ["light", "dark", "workshop"].includes(value) ? value : "light";
+  const value = localStorage.getItem(themeKey) || "dark";
+  return ["light", "dark", "workshop"].includes(value) ? value : "dark";
 }
 
 function getAppMode() {
@@ -3879,9 +3973,9 @@ function applyTheme() {
   const theme = getTheme();
   document.documentElement.dataset.theme = theme;
   const themeColors = {
-    light: "#eaf4ff",
-    dark: "#071d38",
-    workshop: "#101820"
+    light: "#f4f5f2",
+    dark: "#050b16",
+    workshop: "#000000"
   };
   document.querySelector("meta[name='theme-color']")?.setAttribute("content", themeColors[theme] || themeColors.light);
 }
@@ -4045,6 +4139,7 @@ function updateScanQuality() {
     }
   ];
   const completed = checks.filter(check => check.ok).length;
+  renderScanSteps(slots, hasLowResolutionImage);
 
   elements.scanQualityList.replaceChildren();
   for (const check of checks) {
@@ -4070,6 +4165,22 @@ function updateScanQuality() {
     elements.scanQualityLabel.textContent = t("qualityExcellent");
     elements.scanQualityText.textContent = t("qualityExcellentText");
   }
+}
+
+function renderScanSteps(slots, hasLowResolutionImage) {
+  const label = document.querySelector("#scanStepsLabel");
+  if (!label) return;
+  const count = ["overview", "markings", "side", "scale"].filter(slot => slots.has(slot)).length;
+  document.querySelectorAll(".scan-steps span").forEach((step, index) => step.classList.toggle("is-on", index < count));
+  const status = !slots.has("overview")
+    ? t("scanStepsMissing")
+    : hasLowResolutionImage
+      ? t("qualityNeedsSharper")
+      : t("scanStepsReady");
+  label.replaceChildren();
+  const strong = document.createElement("b");
+  strong.textContent = t("scanStepsCount", { count });
+  label.append(strong, ` · ${status}`);
 }
 
 function getSelectedProjectName() {
@@ -4299,7 +4410,21 @@ async function prepareImage(file, slot, slotLabel) {
   };
 }
 
+function renderSlotPhotos(images) {
+  for (const card of elements.slotCards) {
+    const image = images.find(item => item.slot === card.dataset.slotCard);
+    if (image?.previewUrl) {
+      card.style.setProperty("--slot-photo", `url("${image.previewUrl}")`);
+      card.classList.add("has-photo");
+    } else {
+      card.style.removeProperty("--slot-photo");
+      card.classList.remove("has-photo");
+    }
+  }
+}
+
 function renderPreviews(images) {
+  renderSlotPhotos(images);
   elements.previewGrid.replaceChildren();
   if (!images.length) {
     elements.previewWrap.classList.add("is-hidden");
@@ -4425,6 +4550,7 @@ function clearScreenshotDemo() {
   elements.resultCard.classList.add("is-hidden");
   elements.emptyState.classList.remove("is-hidden");
   elements.matchesPanel.classList.add("is-hidden");
+  exitResultView();
   setEditMode(false);
   updateScanQuality();
   updateDemoScanButton();
@@ -4596,7 +4722,7 @@ function renderResult(result, source, previewUrls = [], meta = {}) {
   setEditMode(false);
   paintResult();
   renderMatches();
-  revealOnSmallScreen(elements.resultCard);
+  enterResultView({ hasResult: true });
 }
 
 function paintResult() {
@@ -4625,6 +4751,88 @@ function paintResult() {
   renderList(elements.checksList, result.recommendedChecks);
   renderList(elements.warningsList, result.uncertaintyWarnings);
   renderList(elements.missingList, result.missingEvidence);
+  paintResultTop(result, confidence);
+}
+
+function paintResultTop(result, confidence) {
+  const name = document.querySelector("#resultTopName");
+  if (!name) return;
+  const percent = Math.round(confidence * 100);
+  name.textContent = elements.componentName.textContent;
+  document.querySelector("#resultTopCategory").textContent = elements.category.textContent;
+  document.querySelector("#resultRingValue").textContent = `${percent}%`;
+  const ring = document.querySelector("#resultRing");
+  ring.style.setProperty("--value", String(percent));
+  ring.classList.toggle("is-low", confidence < 0.55);
+  const time = document.querySelector("#resultTime");
+  if (time) {
+    const scan = getHistory().find(item => item.scanId === latestResult?.scanId);
+    const date = scan?.createdAt ? new Date(scan.createdAt) : new Date();
+    time.textContent = date.toLocaleTimeString(getLanguage(), { hour: "2-digit", minute: "2-digit" });
+  }
+  const facts = [];
+  const partNumber = String(result.possibleStandardOrPartNumber || "").trim();
+  if (partNumber && partNumber.length <= 24) facts.push([t("factPartNumber"), partNumber]);
+  const checks = toArray(result.recommendedChecks).length;
+  if (checks) facts.push(["", t(checks === 1 ? "factChecksOne" : "factChecks", { count: checks })]);
+  const standards = toArray(result.likelyStandards).length;
+  if (standards) facts.push(["", t(standards === 1 ? "factStandardsOne" : "factStandards", { count: standards })]);
+  const container = document.querySelector("#resultFacts");
+  container.replaceChildren();
+  for (const [label, value] of facts) {
+    const chip = document.createElement("span");
+    if (label) chip.append(`${label} `);
+    const strong = document.createElement("b");
+    strong.textContent = value;
+    chip.append(strong);
+    container.appendChild(chip);
+  }
+}
+
+function enterResultView({ hasResult }) {
+  document.body.classList.add("is-result-view");
+  document.body.classList.toggle("has-result", Boolean(hasResult));
+  document.querySelectorAll("#resultJump [data-jump]").forEach((button, index) => button.classList.toggle("is-active", index === 0));
+  if (window.matchMedia("(max-width: 820px)").matches) {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  } else if (hasResult) {
+    revealOnSmallScreen(elements.resultCard);
+  }
+}
+
+function exitResultView() {
+  document.body.classList.remove("is-result-view", "has-result");
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function jumpToResultSection(targetId, button) {
+  const target = document.getElementById(targetId);
+  if (!target) return;
+  if (target.tagName === "DETAILS") target.open = true;
+  document.querySelectorAll("#resultJump [data-jump]").forEach(item => item.classList.toggle("is-active", item === button));
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const offset = (document.querySelector("#resultJump")?.offsetHeight || 0) + 12;
+  const top = target === elements.resultCard ? 0 : target.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
+}
+
+document.querySelector("#resultBackBtn")?.addEventListener("click", exitResultView);
+document.querySelector("#resultJump")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-jump]");
+  if (button) jumpToResultSection(button.dataset.jump, button);
+});
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-goto-page]");
+  if (button) showPage(button.dataset.gotoPage);
+});
+
+function emptyStateMarkup(titleKey, textKey, icon) {
+  return `<div class="empty-row empty-state-card">
+    <span class="empty-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24">${icon}</svg></span>
+    <strong>${escapeHtml(t(titleKey))}</strong>
+    <span>${escapeHtml(t(textKey))}</span>
+    <button class="primary-btn" type="button" data-goto-page="scan">${escapeHtml(t("startFirstScan"))}</button>
+  </div>`;
 }
 
 function renderConfidenceExplanation(result) {
@@ -5038,7 +5246,7 @@ function renderReports() {
   renderReportsEvaluationSummary();
 
   if (!history.length) {
-    elements.reportsList.innerHTML = `<div class="empty-row">${escapeHtml(t("noReports"))}</div>`;
+    elements.reportsList.innerHTML = emptyStateMarkup("noReports", "noReportsText", '<path d="M12 7v5l3 2"/><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v4h4"/>');
     return;
   }
 
@@ -5372,6 +5580,7 @@ function showPage(pageName) {
     button.classList.toggle("is-active", button.dataset.page === pageName);
   }
   document.body.classList.toggle("is-report-preview", pageName === "report-preview");
+  document.body.dataset.page = pageName;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -5502,7 +5711,7 @@ function renderLibrary() {
   elements.libraryList.replaceChildren();
 
   if (!database.length) {
-    elements.libraryList.innerHTML = `<div class="empty-row">${escapeHtml(t("noKnownParts"))}</div>`;
+    elements.libraryList.innerHTML = emptyStateMarkup("noKnownParts", "noKnownPartsText", '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>');
     return;
   }
 
@@ -6058,12 +6267,13 @@ function setLoading(isLoading) {
   if (isLoading) {
     elements.emptyState.classList.add("is-hidden");
     elements.resultCard.classList.add("is-hidden");
-    revealOnSmallScreen(elements.loadingState);
+    enterResultView({ hasResult: false });
     loadingHelpTimer = window.setTimeout(() => {
       elements.loadingHelp?.classList.remove("is-hidden");
     }, 8000);
   } else if (latestResult) {
     elements.resultCard.classList.remove("is-hidden");
+    document.body.classList.add("has-result");
   }
 }
 
@@ -6075,7 +6285,11 @@ function showError(message, diagnosticContext = null) {
   target.classList.remove("is-hidden", "is-info");
   target.classList.add("is-error");
   if (target === elements.errorBox) {
-    revealOnSmallScreen(target);
+    if (document.body.classList.contains("is-result-view")) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } else {
+      revealOnSmallScreen(target);
+    }
   } else {
     window.setTimeout(() => {
       target.classList.remove("is-error");

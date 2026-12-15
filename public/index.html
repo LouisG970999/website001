@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#071d38">
+    <meta name="theme-color" content="#050b16">
     <meta name="robots" content="noindex,nofollow">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="TechSpec">
@@ -12,7 +12,8 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/icons/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
-    <link rel="stylesheet" href="/styles.css?v=20261215-2">
+    <link rel="stylesheet" href="/styles.css?v=20261215-3">
+    <link rel="stylesheet" href="/app-theme.css?v=20261215-3">
   </head>
   <body>
     <div id="appSplash" class="app-splash" aria-label="TechSpec Scanner loading">
@@ -61,52 +62,44 @@
           <div class="mark" aria-hidden="true"><img src="/Logo_TechSpec_Scanner.png" alt=""></div>
           <span data-i18n="appName">TechSpec Scanner</span>
         </div>
-        <button class="nav-btn is-active" type="button" data-page="scan" data-i18n="navScan">Scan</button>
-        <button class="nav-btn" type="button" data-page="library" data-i18n="navLibrary">Library</button>
-        <button class="nav-btn" type="button" data-page="reports" data-i18n="navReports">Reports</button>
-        <button class="nav-btn dev-only" type="button" data-page="testing" data-i18n="navTesting">Testing</button>
-        <button class="nav-btn" type="button" data-page="settings" data-i18n="navSettings">Settings</button>
+        <button class="nav-btn is-active" type="button" data-page="scan"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg></span><span data-i18n="navScan">Scan</span></button>
+        <button class="nav-btn" type="button" data-page="reports"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2"/><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v4h4"/></svg></span><span data-i18n="navReports">History</span></button>
+        <button class="nav-btn" type="button" data-page="library"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><span data-i18n="navLibrary">Parts</span></button>
+        <button class="nav-btn dev-only" type="button" data-page="testing"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/></svg></span><span data-i18n="navTesting">Testing</span></button>
+        <button class="nav-btn" type="button" data-page="settings"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span data-i18n="navSettings">Settings</span></button>
       </nav>
 
       <div class="app-content">
         <section id="page-scan" class="app-page is-active">
+          <header class="page-top"><div class="top-bar"><img src="/Logo_TechSpec_Scanner.png" alt=""><b>TechSpec <i>Scanner</i></b><span class="beta-pill">Beta</span></div><h1 class="page-title"><span data-i18n="scanHeroLine1">Scan a</span> <em data-i18n="scanHeroLine2">part.</em></h1><p class="page-sub" data-i18n="scanHeroText">One overview photo is enough. More photos make the result more precise.</p><div class="scan-steps" aria-hidden="true"><span></span><span></span><span></span><span></span></div><p class="scan-steps-label" id="scanStepsLabel"></p></header>
           <main class="app-shell">
       <section class="capture-panel">
-        <div class="brand-row">
-          <div class="mark" aria-hidden="true"><img src="/Logo_TechSpec_Scanner.png" alt=""></div>
-          <div>
-            <h1 data-i18n="appName">TechSpec Scanner</h1>
-            <p data-i18n="appSubtitle">Identify mechanical parts from an iPhone camera photo.</p>
-          </div>
-        </div>
-
         <section class="guided-scan">
-          <div class="section-title">
-            <h2 data-i18n="guidedScan">Guided scan</h2>
-            <p data-i18n="guidedScanHelp">Add the views that are available. Overview is enough to start.</p>
-          </div>
-
           <div class="scan-slots">
             <label class="photo-slot" data-slot-card="overview" tabindex="0">
               <input class="slot-input" type="file" accept="image/*" capture="environment" data-slot="overview" data-label="Overview">
+              <span class="slot-badge"><span class="slot-badge-todo" data-i18n="slotRequired">Required</span><span class="slot-badge-done" data-i18n="slotDone">Added</span></span>
               <span class="slot-icon" aria-hidden="true"></span>
               <strong data-i18n="slotOverview">Overview</strong>
               <small data-i18n="slotOverviewHelp">Whole component</small>
             </label>
             <label class="photo-slot" data-slot-card="markings" tabindex="0">
               <input class="slot-input" type="file" accept="image/*" capture="environment" data-slot="markings" data-label="Markings">
+              <span class="slot-badge"><span class="slot-badge-todo" data-i18n="slotOptional">optional</span><span class="slot-badge-done" data-i18n="slotDone">Added</span></span>
               <span class="slot-icon" aria-hidden="true"></span>
               <strong data-i18n="slotMarkings">Markings</strong>
               <small data-i18n="slotMarkingsHelp">Text, logo, code</small>
             </label>
             <label class="photo-slot" data-slot-card="side" tabindex="0">
               <input class="slot-input" type="file" accept="image/*" capture="environment" data-slot="side" data-label="Side view">
+              <span class="slot-badge"><span class="slot-badge-todo" data-i18n="slotOptional">optional</span><span class="slot-badge-done" data-i18n="slotDone">Added</span></span>
               <span class="slot-icon" aria-hidden="true"></span>
               <strong data-i18n="slotSide">Side view</strong>
               <small data-i18n="slotSideHelp">Profile and width</small>
             </label>
             <label class="photo-slot" data-slot-card="scale" tabindex="0">
               <input class="slot-input" type="file" accept="image/*" capture="environment" data-slot="scale" data-label="Scale">
+              <span class="slot-badge"><span class="slot-badge-todo" data-i18n="slotOptional">optional</span><span class="slot-badge-done" data-i18n="slotDone">Added</span></span>
               <span class="slot-icon" aria-hidden="true"></span>
               <strong data-i18n="slotScale">Scale</strong>
               <small data-i18n="slotScaleHelp">Ruler or reference</small>
@@ -137,7 +130,7 @@
         </div>
 
         <details class="advanced-scan-panel">
-          <summary data-i18n="optionalScanDetails">Optional scan details</summary>
+          <summary data-i18n="optionalScanDetails">More details (optional)</summary>
           <label class="select-label" for="scanMode" data-i18n="aiFocus">AI focus</label>
           <select id="scanMode">
             <option value="auto" selected data-i18n="modeAuto">Auto detect</option>
@@ -220,6 +213,12 @@
       </section>
 
       <section class="results-panel" aria-live="polite">
+        <div class="result-top" id="resultTop">
+          <div class="result-top-bar"><button id="resultBackBtn" class="result-back" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="resultBack">Back</span></button><span id="resultTime" class="result-time"></span></div>
+          <div class="result-hero"><div class="result-hero-text"><p id="resultTopCategory" class="result-top-category"></p><h2 id="resultTopName" class="result-top-name"></h2></div><div id="resultRing" class="result-ring"><div><b id="resultRingValue">0%</b><small data-i18n="confidence">confidence</small></div></div></div>
+          <div id="resultFacts" class="result-facts"></div>
+        </div>
+        <nav class="result-jump" id="resultJump" aria-label="Result sections"><button type="button" class="is-active" data-jump="resultCard" data-i18n="jumpOverview">Overview</button><button type="button" data-jump="measurementSection" data-i18n="jumpMeasure">Sizes</button><button type="button" data-jump="standardsSection" data-i18n="jumpStandards">Standards</button><button type="button" data-jump="checksSection" data-i18n="jumpChecks">Checks</button><button type="button" data-jump="reviewSavePanel" data-i18n="jumpSave">Save</button></nav>
         <div id="emptyState" class="empty-state">
           <h2 data-i18n="readyFirstScan">Ready for first scan</h2>
           <p data-i18n="readyFirstScanHelp">After analysis, the result appears here with confidence, visible clues, and the next best photo to take.</p>
@@ -292,12 +291,12 @@
             <ul id="featuresList"></ul>
           </details>
 
-          <details class="list-section">
+          <details id="measurementSection" class="list-section">
             <summary data-i18n="measurementClues">Measurement clues</summary>
             <ul id="measurementList"></ul>
           </details>
 
-          <details class="list-section">
+          <details id="standardsSection" class="list-section">
             <summary data-i18n="likelyStandards">Likely standards</summary>
             <ul id="standardsList"></ul>
           </details>
@@ -307,7 +306,7 @@
             <ul id="alternativesList"></ul>
           </details>
 
-          <details class="list-section">
+          <details id="checksSection" class="list-section">
             <summary data-i18n="recommendedChecks">Recommended checks</summary>
             <ul id="checksList"></ul>
           </details>
@@ -328,7 +327,7 @@
             <button id="copyResultBtn" class="secondary-btn" type="button" data-i18n="copyResult">Copy result</button>
           </div>
 
-          <details class="review-save-panel">
+          <details id="reviewSavePanel" class="review-save-panel">
             <summary>
               <span data-i18n="reviewSave">Review & save</span>
               <small data-i18n="reviewSaveHelp">Verify, correct, add notes, and save to the library.</small>
@@ -446,12 +445,9 @@
         </section>
 
         <section id="page-library" class="app-page">
+          <header class="page-top"><div class="top-bar"><img src="/Logo_TechSpec_Scanner.png" alt=""><b>TechSpec <i>Scanner</i></b><span class="beta-pill">Beta</span></div><h1 class="page-title"><span data-i18n="libraryTitle">Known Parts Library</span></h1><p class="page-sub" data-i18n="libraryHelp">Saved and verified components stay in this browser for matching future scans.</p></header>
           <div class="page-panel">
             <div class="page-header">
-              <div>
-                <h1 data-i18n="libraryTitle">Known Parts Library</h1>
-                <p data-i18n="libraryHelp">Saved and verified components stay in this browser for matching future scans.</p>
-              </div>
               <div class="page-actions">
                 <button id="exportDatabaseBtn" class="secondary-btn" type="button" data-i18n="exportLibrary">Export library</button>
                 <label class="secondary-btn file-action" for="importDatabaseInput" data-i18n="importLibrary">Import library</label>
@@ -463,12 +459,9 @@
         </section>
 
         <section id="page-reports" class="app-page">
+          <header class="page-top"><div class="top-bar"><img src="/Logo_TechSpec_Scanner.png" alt=""><b>TechSpec <i>Scanner</i></b><span class="beta-pill">Beta</span></div><h1 class="page-title"><span data-i18n="reportsTitle">Reports</span></h1><p class="page-sub" data-i18n="reportsHelp">Reopen recent scans and export reports.</p></header>
           <div class="page-panel">
             <div class="page-header">
-              <div>
-                <h1 data-i18n="reportsTitle">Reports</h1>
-                <p data-i18n="reportsHelp">Reopen recent scans and export reports.</p>
-              </div>
               <button id="clearReportsBtn" class="secondary-btn" type="button" data-i18n="clearHistory">Clear history</button>
             </div>
             <div id="reportsEvaluationSummary" class="report-quality-summary"></div>
@@ -625,97 +618,63 @@
         </section>
 
         <section id="page-settings" class="app-page">
+          <header class="page-top"><div class="top-bar"><img src="/Logo_TechSpec_Scanner.png" alt=""><b>TechSpec <i>Scanner</i></b><span class="beta-pill">Beta</span></div><h1 class="page-title"><span data-i18n="settingsTitle">Settings</span></h1></header>
           <div class="page-panel settings-page-panel">
-            <div class="page-header">
-              <div>
-                <h1 data-i18n="settingsTitle">Settings</h1>
-                <p data-i18n="settingsHelp">Local test server and app data status.</p>
-              </div>
-            </div>
             <div class="settings-grid">
-              <div class="settings-group-heading settings-wide">
-                <span data-i18n="settingsGroupGeneral">General</span>
-                <p data-i18n="settingsGroupGeneralHelp">Language, appearance, and today's free scans.</p>
+              <div class="settings-group-heading settings-wide"><span data-i18n="settingsGroupGeneral">General</span></div>
+              <div class="settings-list settings-wide">
+                <label class="settings-row" for="languageSelect">
+                  <span data-i18n="languageTitle">Language</span>
+                  <select id="languageSelect" aria-label="Language">
+                    <option value="en">English</option>
+                    <option value="de">Deutsch</option>
+                    <option value="fr">Français</option>
+                    <option value="es">Español</option>
+                  </select>
+                </label>
+                <label class="settings-row" for="themeSelect">
+                  <span data-i18n="themeTitle">Appearance</span>
+                  <select id="themeSelect" aria-label="Theme">
+                    <option value="dark" data-i18n="themeDark">Dark</option>
+                    <option value="light" data-i18n="themeLight">Light</option>
+                    <option value="workshop" data-i18n="themeWorkshop">High contrast</option>
+                  </select>
+                </label>
               </div>
-              <section>
-                <h2 data-i18n="languageTitle">Language</h2>
-                <p data-i18n="languageHelp">Choose the interface and AI result language.</p>
-                <select id="languageSelect" aria-label="Language">
-                  <option value="en">English</option>
-                  <option value="de">Deutsch</option>
-                  <option value="fr">Francais</option>
-                  <option value="es">Espanol</option>
-                </select>
-              </section>
-              <section>
-                <h2 data-i18n="themeTitle">Appearance</h2>
-                <p data-i18n="themeHelp">Choose a calmer light view or a darker workshop-style view.</p>
-                <select id="themeSelect" aria-label="Theme">
-                  <option value="light" data-i18n="themeLight">Light</option>
-                  <option value="dark" data-i18n="themeDark">Dark</option>
-                  <option value="workshop" data-i18n="themeWorkshop">Workshop</option>
-                </select>
-              </section>
-              <section class="settings-wide settings-free-scans">
-                <div class="free-scans-card">
-                  <span data-i18n="freeScansToday">Free scans remaining today</span>
-                  <strong id="freeScansRemainingText">-</strong>
-                  <small id="freeScansRemainingHelp" data-i18n="freeScansNotChecked">Check backend to see today's remaining scans.</small>
-                </div>
-              </section>
-              <div class="settings-group-heading settings-wide">
-                <span data-i18n="settingsGroupProjects">Projects</span>
-                <p data-i18n="settingsGroupProjectsHelp">Organize scans by machine, assembly, or test setup.</p>
+              <div class="settings-wide free-scans-card">
+                <span data-i18n="freeScansToday">Free scans remaining today</span>
+                <strong id="freeScansRemainingText">-</strong>
+                <small id="freeScansRemainingHelp" data-i18n="freeScansNotChecked">Check backend to see today's remaining scans.</small>
               </div>
-              <section class="settings-wide">
+              <div class="settings-group-heading settings-wide"><span data-i18n="settingsGroupProjects">Projects</span></div>
+              <div class="settings-list settings-list-pad settings-wide">
                 <div class="inline-create wide">
                   <input id="projectPageName" type="text" placeholder="Project name" data-i18n-placeholder="projectName">
-                  <button id="projectPageAddBtn" class="primary-btn compact" type="button" data-i18n="addProject">Add project</button>
+                  <button id="projectPageAddBtn" class="primary-btn compact" type="button" data-i18n="add">Add</button>
                 </div>
                 <div id="projectList" class="management-list"></div>
-              </section>
-              <div class="settings-group-heading settings-wide">
-                <span data-i18n="settingsGroupData">Data & preferences</span>
-                <p data-i18n="settingsGroupDataHelp">Local storage, backup, language, and appearance.</p>
               </div>
-              <section class="settings-wide">
-                <h2 data-i18n="dataManagementTitle">Data management</h2>
-                <p id="storageStatus"></p>
-                <p class="settings-note" data-i18n="dataManagementHelp">Export or restore a full local backup. Page-specific delete actions stay on their own pages.</p>
-                <div class="settings-link-actions">
-                  <button id="exportAllDataBtn" class="secondary-btn" type="button" data-i18n="exportBackup">Export backup</button>
-                  <label class="secondary-btn file-action" for="importAllDataInput" data-i18n="importBackup">Import backup</label>
-                  <input id="importAllDataInput" class="hidden-file-input" type="file" accept="application/json">
-                </div>
-                <div class="data-actions-grid">
-                  <button id="clearPreferencesDataBtn" class="secondary-btn danger" type="button" data-i18n="clearPreferences">Reset preferences</button>
-                  <button id="clearAllLocalDataBtn" class="secondary-btn danger strong-danger" type="button" data-i18n="clearAllLocalData">Clear all local data</button>
-                </div>
-              </section>
-              <div class="settings-group-heading settings-wide">
-                <span data-i18n="settingsGroupSupport">Support & trust</span>
-                <p data-i18n="settingsGroupSupportHelp">Help, privacy, installation, and AI safety information.</p>
+              <div class="settings-group-heading settings-wide"><span data-i18n="settingsGroupData">Data</span></div>
+              <div class="settings-list settings-wide">
+                <button id="exportAllDataBtn" class="settings-row" type="button"><span data-i18n="exportBackup">Save backup</span><svg class="ui-icon row-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                <label class="settings-row file-action" for="importAllDataInput"><span data-i18n="importBackup">Load backup</span><svg class="ui-icon row-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></label>
+                <input id="importAllDataInput" class="hidden-file-input" type="file" accept="application/json">
+                <button id="clearPreferencesDataBtn" class="settings-row danger" type="button"><span data-i18n="clearPreferences">Reset settings</span></button>
+                <button id="clearAllLocalDataBtn" class="settings-row danger strong-danger" type="button"><span data-i18n="clearAllLocalData">Delete all data on this device</span></button>
               </div>
-              <section>
-                <h2 data-i18n="supportTitle">Support & privacy</h2>
-                <p data-i18n="supportHelp">Open support and privacy information inside the app.</p>
-                <div class="settings-link-actions">
-                  <button id="openSupportInfoBtn" class="secondary-btn" type="button" data-i18n="supportPage">Support</button>
-                  <button id="openPrivacyInfoBtn" class="secondary-btn" type="button" data-i18n="privacyPolicy">Privacy policy</button>
-                </div>
-              </section>
-              <section>
-                <h2 data-i18n="safetySettingsTitle">AI safety acknowledgement</h2>
-                <p id="safetyAckStatus" data-i18n="safetyAckMissing">Not acknowledged on this device yet.</p>
-                <div class="settings-link-actions">
-                  <button id="reviewSafetyBtn" class="secondary-btn" type="button" data-i18n="reviewSafety">Review notice</button>
-                  <button id="resetSafetyAckBtn" class="secondary-btn" type="button" data-i18n="resetAcknowledgement">Reset</button>
-                </div>
-              </section>
-              <section>
-                <h2 data-i18n="installTitle">Install</h2>
-                <p data-i18n="installHelp">On iPhone, open this page in Safari, tap Share, then Add to Home Screen.</p>
-              </section>
+              <p id="storageStatus" class="settings-note settings-wide"></p>
+              <div class="settings-group-heading settings-wide"><span data-i18n="settingsGroupSupport">Help & legal</span></div>
+              <div class="settings-list settings-wide">
+                <button id="openSupportInfoBtn" class="settings-row" type="button"><span data-i18n="supportPage">Help &amp; contact</span><svg class="ui-icon row-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                <button id="reviewSafetyBtn" class="settings-row" type="button"><span class="row-text"><span data-i18n="safetySettingsTitle">AI notice</span><small id="safetyAckStatus"></small></span><svg class="ui-icon row-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                <button id="openPrivacyInfoBtn" class="settings-row" type="button"><span data-i18n="privacyPolicy">Privacy policy</span><svg class="ui-icon row-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                <a class="settings-row" href="/support/terms.html" target="_blank" rel="noopener"><span data-i18n="termsOfUse">Terms of use</span><svg class="ui-icon row-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+                <a class="settings-row" href="/support/legal.html" target="_blank" rel="noopener"><span data-i18n="legalNotice">Legal notice</span><svg class="ui-icon row-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+              </div>
+              <p class="settings-note settings-wide install-note" data-i18n="installHelp">On iPhone, open this page in Safari, tap Share, then Add to Home Screen.</p>
+              <div class="settings-wide settings-reset-row">
+                <button id="resetSafetyAckBtn" class="text-btn" type="button" data-i18n="resetAcknowledgement">Reset AI notice</button>
+              </div>
               <details class="settings-advanced settings-wide">
                 <summary>
                   <span data-i18n="settingsGroupTechnical">Technical details</span>
@@ -892,6 +851,6 @@
       </div>
     </div>
 
-    <script src="/app.js?v=20261215-2"></script>
+    <script src="/app.js?v=20261215-3"></script>
   </body>
 </html>

@@ -1,9 +1,17 @@
-const CACHE_NAME = "techspec-scanner-v93";
+const CACHE_NAME = "techspec-scanner-v94";
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=20261215-2",
-  "/app.js?v=20261215-2",
+  "/styles.css?v=20261215-3",
+  "/app-theme.css?v=20261215-3",
+  "/app.js?v=20261215-3",
+  "/fonts/archivo-latin-standard-normal.woff2",
+  "/fonts/ibm-plex-sans-latin-400-normal.woff2",
+  "/fonts/ibm-plex-sans-latin-600-normal.woff2",
+  "/fonts/jetbrains-mono-latin-400-normal.woff2",
+  "/fonts/jetbrains-mono-latin-700-normal.woff2",
+  "/assets/bg-waves.svg",
+  "/assets/glass-render.jpg",
   "/manifest.webmanifest",
   "/support/",
   "/support/admin-feedback.html",
