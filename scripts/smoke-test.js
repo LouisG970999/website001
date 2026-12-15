@@ -82,13 +82,19 @@ async function main() {
   assert(health.appMode === "production", "Smoke server did not start in production mode.");
   assert(health.betaAccessRequired === true, "Beta access should be required during smoke test.");
   assert(Array.isArray(health.localAccessUrls) && health.localAccessUrls.length === 0, "Production health endpoint exposed local network addresses.");
-  assert(health.automation?.feedbackWebhookConfigured === true, "Feedback automation webhook should be configured during smoke test.");
+  assert(health.usage?.totalCount === undefined && health.ai === undefined && health.automation === undefined, "Public health endpoint exposed server details.");
+  assert(health.usage?.installation?.daily, "Public health endpoint should still report the device quota.");
+  const publicPreflight = await fetch(`${baseUrl}/api/preflight`);
+  assert(publicPreflight.status === 403, "Preflight should require the admin code in production.");
+
+  const adminHealth = await getJson("/api/health", { "X-TechSpec-Admin-Code": adminCode });
+  assert(adminHealth.automation?.feedbackWebhookConfigured === true, "Feedback automation webhook should be configured during smoke test.");
   assert(health.retention?.feedbackDays === 30, "Feedback retention configuration is missing from health.");
   assert(health.retention?.installUsageDays === 45, "Install usage retention configuration is missing from health.");
   assert(health.retention?.uploadedImagesStored === false, "Health should state that uploaded images are not stored.");
   assert(!usageFileContainsInstall(expiredInstallId), "Expired anonymous installation usage was not pruned.");
 
-  const preflight = await getJson("/api/preflight");
+  const preflight = await getJson("/api/preflight", { "X-TechSpec-Admin-Code": adminCode });
   assert(Array.isArray(preflight.checks), "Preflight checks are missing.");
   assert(preflight.support?.pagesAvailable === true, "Support pages are not all available.");
   assert(preflight.support?.privacyUrlConfigured === true, "Privacy URL should resolve from PUBLIC_BASE_URL.");
@@ -255,8 +261,8 @@ async function waitForServer() {
   throw new Error("Smoke server did not become ready in time.");
 }
 
-async function getJson(pathname) {
-  const response = await fetch(`${baseUrl}${pathname}`);
+async function getJson(pathname, headers = {}) {
+  const response = await fetch(`${baseUrl}${pathname}`, { headers });
   assert(response.ok, `${pathname} returned ${response.status}.`);
   return response.json();
 }

@@ -306,15 +306,17 @@ function statusToCode(status) {
   return "REQUEST_FAILED";
 }
 
-function publicMessage(code, label) {
+// Public messages stay neutral: testers should not see provider names,
+// API keys or cloud settings. Details are only logged on the server.
+function publicMessage(code) {
   const messages = {
-    BAD_REQUEST: `${label} rejected the request format.`,
-    AUTH: `${label} rejected the API key or project access.`,
-    MODEL_NOT_FOUND: `Configured ${label} model was not found.`,
-    TIMEOUT: `${label} request timed out.`,
-    QUOTA_OR_RATE_LIMIT: `${label} quota or rate limit was reached.`,
-    SERVER_ERROR: `${label} returned a temporary server error.`,
-    REQUEST_FAILED: `${label} request failed.`
+    BAD_REQUEST: "The analysis request could not be processed.",
+    AUTH: "The analysis service is not available right now. Please try again later.",
+    MODEL_NOT_FOUND: "The analysis service is not available right now. Please try again later.",
+    TIMEOUT: "The analysis took too long. Please try again.",
+    QUOTA_OR_RATE_LIMIT: "The analysis service is busy right now. Please try again in a few minutes.",
+    SERVER_ERROR: "The analysis service had a temporary problem. Please try again shortly.",
+    REQUEST_FAILED: "The analysis failed. Please try again."
   };
   return messages[code] || messages.REQUEST_FAILED;
 }
