@@ -12,7 +12,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/icons/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
-    <link rel="stylesheet" href="/styles.css?v=20261212-1">
+    <link rel="stylesheet" href="/styles.css?v=20261215-2">
   </head>
   <body>
     <div id="appSplash" class="app-splash" aria-label="TechSpec Scanner loading">
@@ -37,13 +37,13 @@
         </div>
         <ul class="safety-list">
           <li data-i18n="safetyAi">AI results can be incomplete or incorrect and must be verified with measurements, markings, manufacturer documentation, and engineering judgment.</li>
-          <li data-i18n="safetyPrivacy">Photos and scan context you submit are sent through the backend to an AI provider for analysis (normally Google Gemini).</li>
+          <li data-i18n="safetyPrivacy">Photos and scan details are only sent when you start a scan. They go through our server to an external AI service for analysis: Google Gemini, and only if Gemini is unavailable, OpenAI, Anthropic (Claude) or OpenRouter.</li>
           <li data-i18n="safetyNoSoleUse">Do not use the result as the sole basis for safety-critical, purchasing, repair, or design decisions.</li>
           <li data-i18n="safetySecrets">Do not submit API keys, passwords, private documents, or unrelated personal data.</li>
         </ul>
         <label class="safety-check">
           <input id="safetyAgreeInput" type="checkbox">
-          <span data-i18n="safetyAgree">I accept the Terms of Use. I understand that AI results are non-binding suggestions and I will verify them myself before any use.</span>
+          <span data-i18n="safetyAgree">I agree that my photos and scan details are sent to these AI services for analysis. I accept the Terms of Use and understand that AI results are non-binding suggestions that I will verify myself before any use.</span>
         </label>
         <p class="safety-terms"><a id="safetyTermsLink" href="https://techspec-scanner-website.onrender.com/terms.html" target="_blank" rel="noopener" data-i18n="safetyTermsLink">Read the Terms of Use</a></p>
         <div class="safety-actions">
@@ -892,6 +892,6 @@
       </div>
     </div>
 
-    <script src="/app.js?v=20261212-1"></script>
+    <script src="/app.js?v=20261215-2"></script>
   </body>
 </html>

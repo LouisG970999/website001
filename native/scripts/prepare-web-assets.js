@@ -27,7 +27,7 @@ indexHtml = indexHtml
   .replace(/((?:href|src)=["'])\/(?!\/)/g, "$1./")
   .replace(
     /(\s*<script src="\.\/app\.js[^"]*"><\/script>)/,
-    `\n    <script src="./native-runtime.js"></script>$1`
+    `\n    <script src="./native-runtime.js"></script>\n    <script src="./native-storage.js"></script>$1`
   );
 fs.writeFileSync(indexPath, indexHtml, "utf8");
 
@@ -37,6 +37,8 @@ const runtimeScript = `window.TechSpecRuntime = Object.freeze(${JSON.stringify({
   publicBaseUrl
 }, null, 2)});\n`;
 fs.writeFileSync(path.join(outputDirectory, "native-runtime.js"), runtimeScript, "utf8");
+// Backs up the app's local data into Capacitor Preferences (see native/native-storage.js).
+fs.copyFileSync(path.join(nativeRoot, "native-storage.js"), path.join(outputDirectory, "native-storage.js"));
 
 console.log(`Prepared native web assets in ${outputDirectory}`);
 console.log(`Backend: ${publicBaseUrl}`);

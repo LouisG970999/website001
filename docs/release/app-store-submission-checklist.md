@@ -62,6 +62,7 @@ This positioning should stay consistent across:
 - [x] Privacy policy explains photos, notes, measurements, anonymous install ID, usage counters, feedback, and third-party AI processing.
 - [x] Backend retention and deletion wording is defined and enforced for feedback and anonymous installation records.
 - [x] Users are told that images/context may be sent to Google Gemini through the backend.
+- [x] Guideline 5.1.2(i): the first-use dialog names every AI service that can receive data (Google Gemini; fallback OpenAI, Anthropic, OpenRouter) and asks for explicit consent before the first scan (terms version 2026-12-15).
 - [ ] No tracking is declared unless cross-app/site tracking or advertising is intentionally added.
 
 ### AI and safety

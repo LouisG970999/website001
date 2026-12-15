@@ -123,6 +123,7 @@ Tracking:
 ## Third Parties To Declare Internally
 
 - Google Gemini / Google Cloud: AI analysis of submitted images and context.
+- OpenAI, Anthropic, OpenRouter: only if configured as fallback (AI_FALLBACK_PROVIDERS) and Gemini is unavailable.
 - Render or the final hosting provider: backend hosting and operational logs.
 - n8n or another workflow provider only if the feedback webhook is enabled in production.
 

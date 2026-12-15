@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261212-1";
+const SERVER_VERSION = "20261215-2";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -88,6 +88,24 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && req.url === "/api/health") {
       const installId = getInstallId(req);
+      // In production only the admin (feedback admin code) sees full server details.
+      // Everyone else gets what the app needs: status, mode and their own device quota.
+      if (!canSeeServerDetails(req)) {
+        const installation = getInstallUsageSnapshot(readUsage(), installId);
+        const preflight = getPreflightSnapshot(req);
+        sendJson(res, 200, {
+          ok: true,
+          aiConfigured: AI.isConfigured,
+          appMode: APP_MODE,
+          betaAccessRequired: isBetaAccessRequired(),
+          serverVersion: SERVER_VERSION,
+          localAccessUrls: [],
+          usage: { daily: installation.daily, monthly: installation.monthly, installation },
+          retention: getRetentionSnapshot(),
+          preflight: { ok: preflight.ok, blockingCount: preflight.blockingCount }
+        });
+        return;
+      }
       sendJson(res, 200, {
         ok: true,
         geminiConfigured: Boolean(GEMINI_API_KEY),
@@ -109,6 +127,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "GET" && req.url === "/api/preflight") {
+      if (!canSeeServerDetails(req)) {
+        sendError(res, 403, "ADMIN_ACCESS_REQUIRED", "A valid feedback admin code is required.");
+        return;
+      }
       sendJson(res, 200, getPreflightSnapshot(req));
       return;
     }
@@ -236,11 +258,14 @@ async function handleAnalyze(req, res) {
 
 // Liability: no scan result may ever claim 100 % certainty.
 const MAX_CONFIDENCE = 0.95;
+const NOT_A_COMPONENT_MAX_CONFIDENCE = 0.2;
 function capConfidence(result) {
   if (!result || typeof result !== "object") return result;
   let value = Number(result.confidence);
   if (value > 1 && value <= 100) value /= 100; // tolerate percent values
-  const confidence = Number.isFinite(value) ? Math.max(0, Math.min(MAX_CONFIDENCE, value)) : 0;
+  let confidence = Number.isFinite(value) ? Math.max(0, Math.min(MAX_CONFIDENCE, value)) : 0;
+  // Not a mechanical component (e.g. a TV): never show a confident "identification".
+  if (result.isMechanicalComponent === false) confidence = Math.min(confidence, NOT_A_COMPONENT_MAX_CONFIDENCE);
   return { ...result, confidence };
 }
 
@@ -392,7 +417,8 @@ function buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, p
         type: "array",
         items: { type: "string" }
       },
-      recommendedNextPhoto: { type: "string" }
+      recommendedNextPhoto: { type: "string" },
+      isMechanicalComponent: { type: "boolean" }
     },
     required: [
       "componentName",
@@ -412,7 +438,8 @@ function buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, p
       "missingEvidence",
       "confidence",
       "uncertaintyWarnings",
-      "recommendedNextPhoto"
+      "recommendedNextPhoto",
+      "isMechanicalComponent"
     ]
   };
 
@@ -445,6 +472,7 @@ function buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, p
     "identificationAlternatives should list plausible alternatives only when they are genuinely possible from the image, with a short reason for each.",
     "recommendedChecks should be practical next steps a technician can do, such as measure OD/ID/width, thread pitch, count teeth, inspect markings, or photograph a side view.",
     "missingEvidence should list the information that prevents exact identification.",
+    "Set isMechanicalComponent to false when the main subject is not a mechanical, industrial or electromechanical component or spare part, for example a TV, phone, whole household appliance, vehicle, person, animal, food, room, screen or document. In that case do not guess a part type: say in componentName what is visible, set confidence to at most 0.2, and use recommendedNextPhoto to ask for a close photo of a single component.",
     "Confidence must be a number from 0 to 0.95; never claim certainty. Keep confidence under 0.75 when no readable markings or scale are visible, and under 0.6 when the image is blurry, cropped, or shows only one ambiguous view.",
     notes ? `User notes: ${notes}` : "User notes: none"
   ].join("\n");
@@ -992,6 +1020,20 @@ function checkFeedbackAdminAccess(req, res) {
   }
   if (String(req.headers["x-techspec-admin-code"] || "").trim()) recordFailedCode(req, "admin");
   sendError(res, 403, "ADMIN_ACCESS_REQUIRED", "A valid feedback admin code is required.");
+  return false;
+}
+
+// Full health/preflight details: always in development, in production only with
+// the feedback admin code. Wrong codes count towards the normal code lock.
+function canSeeServerDetails(req) {
+  if (APP_MODE !== "production") return true;
+  if (!String(req.headers["x-techspec-admin-code"] || "").trim()) return false;
+  if (getCodeLock(req, "admin").locked) return false;
+  if (hasValidFeedbackAdminAccess(req)) {
+    clearFailedCodes(req, "admin");
+    return true;
+  }
+  recordFailedCode(req, "admin");
   return false;
 }
 
