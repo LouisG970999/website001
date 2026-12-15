@@ -10,12 +10,12 @@ const readinessKey = "component-scanner-readiness-v1";
 const installIdKey = "component-scanner-install-id-v1";
 const safetyAckKey = "component-scanner-safety-ack-v1";
 // Bump when the Terms of Use change materially: users must accept again.
-const TERMS_VERSION = "2026-12-11";
+const TERMS_VERSION = "2026-12-15"; // 15.12.: explicit consent to sending data to the named AI services (App Store 5.1.2(i))
 const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261215-1";
+const appBuildVersion = "20261215-2";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -464,10 +464,10 @@ const translations = {
     safetyTitle: "AI and privacy acknowledgement",
     safetyIntro: "TechSpec Scanner is an AI-assisted tool. Review these points before using it with real components.",
     safetyAi: "AI results can be incomplete or incorrect and must be verified with measurements, markings, manufacturer documentation, and engineering judgment.",
-    safetyPrivacy: "Photos and scan context you submit are sent through the backend to an AI provider for analysis (normally Google Gemini).",
+    safetyPrivacy: "Photos and scan details are only sent when you start a scan. They go through our server to an external AI service for analysis: Google Gemini, and only if Gemini is unavailable, OpenAI, Anthropic (Claude) or OpenRouter.",
     safetyNoSoleUse: "Do not use the result as the sole basis for safety-critical, purchasing, repair, or design decisions.",
     safetySecrets: "Do not submit API keys, passwords, private documents, or unrelated personal data.",
-    safetyAgree: "I accept the Terms of Use. I understand that AI results are non-binding suggestions and I will verify them myself before any use.",
+    safetyAgree: "I agree that my photos and scan details are sent to these AI services for analysis. I accept the Terms of Use and understand that AI results are non-binding suggestions that I will verify myself before any use.",
     safetyTermsLink: "Read the Terms of Use",
     safetyAccept: "Acknowledge",
     safetySettingsTitle: "AI safety acknowledgement",
@@ -971,10 +971,10 @@ const translations = {
     safetyTitle: "KI- und Datenschutzbestätigung",
     safetyIntro: "TechSpec Scanner ist ein KI-gestütztes Werkzeug. Prüfe diese Punkte, bevor du es mit echten Bauteilen nutzt.",
     safetyAi: "KI-Ergebnisse können unvollständig oder falsch sein und müssen mit Messwerten, Markierungen, Herstellerdokumentation und technischem Urteil geprüft werden.",
-    safetyPrivacy: "Fotos und Scankontext, die du einreichst, werden über das Backend zur Analyse an einen KI-Anbieter gesendet (normalerweise Google Gemini).",
+    safetyPrivacy: "Fotos und Scanangaben werden erst gesendet, wenn du einen Scan startest. Sie gehen über unseren Server zur Analyse an einen externen KI-Dienst: Google Gemini, und nur wenn Gemini nicht erreichbar ist, an OpenAI, Anthropic (Claude) oder OpenRouter.",
     safetyNoSoleUse: "Nutze das Ergebnis nicht als alleinige Grundlage für sicherheitskritische Entscheidungen, Einkauf, Reparatur oder Konstruktion.",
     safetySecrets: "Keine API-Schlüssel, Passwörter, privaten Dokumente oder fremden personenbezogenen Daten einreichen.",
-    safetyAgree: "Ich akzeptiere die Nutzungsbedingungen. Mir ist klar, dass KI-Ergebnisse unverbindliche Vorschläge sind, und ich prüfe sie vor jeder Verwendung selbst.",
+    safetyAgree: "Ich willige ein, dass meine Fotos und Scanangaben zur Analyse an diese KI-Dienste gesendet werden. Ich akzeptiere die Nutzungsbedingungen. Mir ist klar, dass KI-Ergebnisse unverbindliche Vorschläge sind, und ich prüfe sie vor jeder Verwendung selbst.",
     safetyTermsLink: "Nutzungsbedingungen lesen",
     safetyAccept: "Bestätigen",
     safetySettingsTitle: "KI-Sicherheitsbestätigung",
@@ -1481,10 +1481,10 @@ translations.fr = {
   safetyTitle: "Validation IA et confidentialité",
   safetyIntro: "TechSpec Scanner est un outil assisté par IA. Vérifiez ces points avant de l'utiliser avec de vraies pièces.",
   safetyAi: "Les résultats IA peuvent être incomplets ou incorrects et doivent être vérifiés avec mesures, marquages, documentation fabricant et jugement technique.",
-  safetyPrivacy: "Les photos et le contexte de scan soumis sont envoyés via le backend à un fournisseur d'IA pour analyse (normalement Google Gemini).",
+  safetyPrivacy: "Les photos et les détails du scan ne sont envoyés que lorsque vous lancez un scan. Ils passent par notre serveur vers un service d'IA externe pour analyse : Google Gemini et, uniquement si Gemini est indisponible, OpenAI, Anthropic (Claude) ou OpenRouter.",
   safetyNoSoleUse: "N'utilisez pas le résultat comme seule base pour des décisions critiques, achat, réparation ou conception.",
   safetySecrets: "Ne soumettez pas de clés API, mots de passe, documents privés ou données personnelles non liées.",
-  safetyAgree: "J'accepte les conditions d'utilisation. Les résultats IA sont des suggestions non contraignantes et je les vérifierai moi-même avant toute utilisation.",
+  safetyAgree: "J'accepte que mes photos et les détails du scan soient envoyés à ces services d'IA pour analyse. J'accepte les conditions d'utilisation. Les résultats IA sont des suggestions non contraignantes et je les vérifierai moi-même avant toute utilisation.",
   safetyTermsLink: "Lire les conditions d'utilisation (anglais)",
   safetyAccept: "Valider",
   safetySettingsTitle: "Validation de sécurité IA",
@@ -1957,10 +1957,10 @@ translations.es = {
   safetyTitle: "Confirmación de IA y privacidad",
   safetyIntro: "TechSpec Scanner es una herramienta asistida por IA. Revisa estos puntos antes de usarla con componentes reales.",
   safetyAi: "Los resultados de IA pueden ser incompletos o incorrectos y deben verificarse con medidas, marcas, documentación del fabricante y criterio técnico.",
-  safetyPrivacy: "Las fotos y el contexto enviados pasan por el backend a un proveedor de IA para análisis (normalmente Google Gemini).",
+  safetyPrivacy: "Las fotos y los datos del escaneo solo se envían cuando inicias un escaneo. Pasan por nuestro servidor a un servicio de IA externo para su análisis: Google Gemini y, solo si Gemini no está disponible, OpenAI, Anthropic (Claude) u OpenRouter.",
   safetyNoSoleUse: "No uses el resultado como única base para decisiones críticas, compra, reparación o diseño.",
   safetySecrets: "No envíes claves API, contraseñas, documentos privados o datos personales no relacionados.",
-  safetyAgree: "Acepto las condiciones de uso. Los resultados de IA son sugerencias no vinculantes y los verificaré yo mismo antes de cualquier uso.",
+  safetyAgree: "Acepto que mis fotos y los datos del escaneo se envíen a estos servicios de IA para su análisis. Acepto las condiciones de uso. Los resultados de IA son sugerencias no vinculantes y los verificaré yo mismo antes de cualquier uso.",
   safetyTermsLink: "Leer las condiciones de uso (inglés)",
   safetyAccept: "Confirmar",
   safetySettingsTitle: "Confirmación de seguridad IA",

@@ -51,6 +51,10 @@ In Xcode:
 5. Add the final app icon assets.
 6. Run on a physical iPhone.
 
+## Local Data Backup
+
+`native-storage.js` is added to the native build only. It mirrors the app's local data (history, library, projects, settings) into Capacitor Preferences (`@capacitor/preferences`, iOS UserDefaults) and restores it if iOS clears the WebView storage. `npm install` and `npx cap sync ios` install the plugin; no Xcode change is needed. The plugin ships its own privacy manifest for UserDefaults; check it in Xcode's privacy report.
+
 ## Updating The Native App
 
 After frontend changes:
