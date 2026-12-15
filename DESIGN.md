@@ -9,8 +9,11 @@ Louis asks. The app inventory in section 5 is kept for reuse and reference.
 `public/app-theme.css` (loaded after `public/styles.css`) gives the app the
 dark glass style of the website hero: navy background, glass render in the
 page header, Archivo headlines, JetBrains Mono labels, glass cards and lime
-(`#b8f53a`) for the main action and active states. Themes: `dark` (default),
-`light`, `workshop` (shown as "High contrast"). The support pages and the
+(`#b8f53a`) for the main action and active states. Themes: `dark` (default,
+lime accent), `light` (frosted ice glass, electric blue `#165dff` accent, the
+render shown inverted), `workshop` (shown as "High contrast": graphite, solid
+cards, signal yellow `#ffd400`). Each theme sets the `--acc*` variables; never
+hard-code an accent colour. The result header shows the scanned photo. The support pages and the
 PDF report are unchanged.
 Read this file before touching any CSS or markup. If a rule here conflicts with a
 quick idea, the rule wins. Change the rule in this file first, then the UI.
