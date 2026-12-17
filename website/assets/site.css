@@ -484,3 +484,13 @@ main{overflow-x:clip}
 .tile:not(.blue)::before,.tile:not(.blue)::after{border-color:var(--lime-dark)!important}
 .btn-primary,.nav .btn{color:#0b1a00}
 /* ===== ENDE AKZENT ===== */
+
+/* Feinschliff 17.12. (Craft-Anything-Messung): Kachel-/Schritt-Titel eine Stufe unter den Abschnittstiteln, Tippflächen mind. 44 px */
+.tile h3,.step h3{font-size:32px;line-height:32px}
+.footer-links a{display:inline-flex;align-items:center;min-height:44px}
+.nav-toggle{min-height:44px}
+@media (max-width:860px){
+  .tile h3,.step h3{font-size:24px;line-height:28px}
+  .nav a:not(.btn):not(.lang-switch){min-height:44px;display:flex;align-items:center}
+  .nav a.lang-switch{display:inline-flex;align-items:center;min-height:44px}
+}
