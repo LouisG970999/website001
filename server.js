@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261217-4";
+const SERVER_VERSION = "20261217-5";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -520,7 +520,7 @@ function buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measu
     "- faultFindings: concrete visible defects and probable root cause. Empty list if none.",
     "- replacementPart: orderable specification in one line, plus a safe upgrade if sensible. 'Not needed' if the part looks fine and no defect was reported.",
     "- repairNotes: checks before/after replacing and safety notes.",
-    "- possibleStandardOrPartNumber: the designation or standard you are most confident in (read or decoded). Only leave empty if nothing can be derived.",
+    "- possibleStandardOrPartNumber: the short orderable designation or part number you are most confident in (read or decoded), e.g. '6204-2RS', 'ISO 4762 M8x30 12.9', '20 kΩ 5 % 2 W'. Never just the name of a standard such as 'IEC 60062' (standards go into likelyStandards). Only leave empty if nothing can be derived.",
     "- likelyStandards: standards that define the part or its values (e.g. 'IEC 60062 colour code', 'E12 series', 'DIN 625 / ISO 15 bearing dimensions', 'ISO 4762').",
     "- recommendedChecks: only the checks that would change or confirm the answer (what to measure, with which tool, and what value to expect).",
     "- markingsText: everything legible, including board reference designators and colour band sequences.",

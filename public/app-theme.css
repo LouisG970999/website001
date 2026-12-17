@@ -1727,3 +1727,42 @@ body.has-photo-viewer { overflow: hidden; }
   color: rgba(255, 255, 255, 0.7);
   font-size: 0.85rem;
 }
+
+/* ---- Manage photos (Build 20261217-5) ---- */
+.photo-slot { position: relative; }
+.slot-remove {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(5, 10, 22, 0.78);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.slot-remove:hover { background: rgba(200, 40, 40, 0.85); }
+.preview-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.preview-action {
+  flex: 1;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.preview-action:hover { border-color: var(--accent-soft-border); }
+.preview-action.is-danger:hover { border-color: #e5484d; color: #ff8a8d; }
+.preview-clear { margin-top: 10px; width: 100%; }
