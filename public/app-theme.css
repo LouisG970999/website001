@@ -1821,3 +1821,20 @@ body.has-photo-viewer > *:not(.photo-viewer) { visibility: hidden; }
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
 }
+
+/* iPhone zooms the whole page when an input under 16px gets focus and keeps
+   it zoomed afterwards (page looks cut off on the right). */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+/* No page pinch-zoom inside the photo viewer: tap zoom instead, so the page
+   is not left zoomed in after closing it. */
+.photo-viewer,
+.photo-viewer-stage {
+  touch-action: pan-x pan-y;
+}
