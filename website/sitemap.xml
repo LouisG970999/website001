@@ -60,4 +60,40 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://techspec-scanner-website.onrender.com/de/impressum.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://techspec-scanner-website.onrender.com/imprint.html"/>
   </url>
+  <url>
+    <loc>https://techspec-scanner-website.onrender.com/features.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://techspec-scanner-website.onrender.com/features.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techspec-scanner-website.onrender.com/de/funktionen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://techspec-scanner-website.onrender.com/features.html"/>
+  </url>
+  <url>
+    <loc>https://techspec-scanner-website.onrender.com/de/funktionen.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://techspec-scanner-website.onrender.com/features.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techspec-scanner-website.onrender.com/de/funktionen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://techspec-scanner-website.onrender.com/features.html"/>
+  </url>
+  <url>
+    <loc>https://techspec-scanner-website.onrender.com/how-it-works.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://techspec-scanner-website.onrender.com/how-it-works.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techspec-scanner-website.onrender.com/de/ablauf.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://techspec-scanner-website.onrender.com/how-it-works.html"/>
+  </url>
+  <url>
+    <loc>https://techspec-scanner-website.onrender.com/de/ablauf.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://techspec-scanner-website.onrender.com/how-it-works.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techspec-scanner-website.onrender.com/de/ablauf.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://techspec-scanner-website.onrender.com/how-it-works.html"/>
+  </url>
+  <url>
+    <loc>https://techspec-scanner-website.onrender.com/beta.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://techspec-scanner-website.onrender.com/beta.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techspec-scanner-website.onrender.com/de/beta.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://techspec-scanner-website.onrender.com/beta.html"/>
+  </url>
+  <url>
+    <loc>https://techspec-scanner-website.onrender.com/de/beta.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://techspec-scanner-website.onrender.com/beta.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techspec-scanner-website.onrender.com/de/beta.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://techspec-scanner-website.onrender.com/beta.html"/>
+  </url>
 </urlset>
