@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261217-2";
+const appBuildVersion = "20261217-3";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -4817,6 +4817,7 @@ function paintResultTop(result, confidence) {
   if (!name) return;
   const percent = Math.round(confidence * 100);
   name.textContent = elements.componentName.textContent;
+  name.classList.toggle("is-long", name.textContent.length > 38);
   document.querySelector("#resultTopCategory").textContent = elements.category.textContent;
   document.querySelector("#resultRingValue").textContent = `${percent}%`;
   const ring = document.querySelector("#resultRing");

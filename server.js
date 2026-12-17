@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261217-2";
+const SERVER_VERSION = "20261217-3";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -400,6 +400,8 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "- Derive values from standards and typical practice: DIN/ISO/EN/IEC tables, E-series, typical power ratings by body size, typical voltages of the device family. State the standard you used.",
   "- Mark the basis of every technical value: 'read' (printed or stamped and legible), 'decoded' (from a code), 'standard' (derived from a norm table), 'estimated' (from size or typical practice; say what to measure to confirm). Never present an estimate as read.",
   "- If several readings are possible (e.g. orange vs. brown band), give the most likely one first and name the alternative and how to tell them apart.",
+  "- Reference designators on boards (R10, C3, L8 ...): assign a label to a part only by the silkscreen outline and the solder pads its leads actually enter, not by which label is closest. Parts can be mounted diagonally or across alternative footprints. If the assignment is not clear, say which designators are possible and how to confirm it (follow the leads, check the pads on the back side).",
+  "- Text that the user wrote into the photo or the notes (e.g. 'R10 is defective') is a claim to check against the visible evidence, not a fact. Say if the evidence agrees or disagrees.",
   "- Look for damage and failure clues: burn marks, discolouration, cracks, bulging, corrosion, broken solder joints, wear, pitting, deformation. Say what probably failed and the most likely root cause.",
   "- Give an orderable replacement specification (type, value, tolerance, rating, size, design) and, where useful, a safe upgrade (e.g. higher power rating that still fits).",
   "- Answer the user's question directly and first, in plain language a technician understands.",
@@ -485,7 +487,7 @@ function buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measu
   };
 
   const prompt = [
-    `Answer language: ${language.label}. Write every user-facing string in this language. Keep technical units and designations (kΩ, W, 6204-2RS, M8x1.25) in their usual form.`,
+    `Answer language: ${language.label}. Write every user-facing string in this language, including componentName, detectedCategory, componentFamily, category and the property names in technicalData. Keep technical units and designations (kΩ, W, 6204-2RS, M8x1.25) in their usual form.`,
     "",
     "USER REQUEST",
     question

@@ -941,9 +941,12 @@ body.has-result .result-facts {
   font: 800 34px/0.94 var(--f-display);
   font-stretch: 62%;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
   text-shadow: var(--title-shadow);
 }
+.result-top-name.is-long { font-size: 27px; }
 
 .result-ring {
   --value: 0;
