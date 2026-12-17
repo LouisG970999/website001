@@ -45,12 +45,22 @@
   <div class="wrap reveal">
     <p class="eyebrow">Join the beta</p>
     <h2 id="status-title" class="cond">Private beta. Join now.</h2>
-    <p class="lead">TechSpec Scanner is tested in a private beta. Apps for iPhone and Android are being prepared; until then everything runs in the browser on any device. The app speaks English and German. Send a short email with the device you use, and you get access.</p>
-    <div class="contact-box">
-      <span class="label">Email</span>
+    <p class="lead">TechSpec Scanner is tested in a private beta. Apps for iPhone and Android are being prepared; until then everything runs in the browser on any device. The app speaks English and German. Enter your email address and we will get back to you with access.</p>
+    <form class="signup" id="signup" novalidate data-endpoint="https://techspec-scanner-beta.onrender.com/api/interest">
+      <div class="su-row">
+        <label class="su-f"><span class="label">Email</span><input type="email" name="email" required autocomplete="email" inputmode="email" maxlength="160" placeholder="name@company.com"></label>
+        <label class="su-f"><span class="label">Device <em>optional</em></span><input type="text" name="device" maxlength="80" autocomplete="off" placeholder="e.g. iPhone 15, Android"></label>
+      </div>
+      <label class="su-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="su-ok"><input type="checkbox" name="consent" required><span>You may contact me by email about beta access. No newsletter, withdraw any time. More in the <a href="/privacy.html#beta-signup">privacy policy</a>.</span></label>
+      <button class="btn btn-primary" type="submit">Sign up <span class="arrow" aria-hidden="true">→</span></button>
+      <p class="su-status" role="status" aria-live="polite"></p>
+    </form>
+    <div class="contact-box contact-alt">
+      <span class="label">Prefer to write yourself?</span>
       <span class="contact-mail" id="contact-mail">gurtnerlouis@gmail.com</span>
       <div class="actions">
-        <button class="btn btn-primary" type="button" data-copy="gurtnerlouis@gmail.com">Copy address</button>
+        <button class="btn btn-ghost" type="button" data-copy="gurtnerlouis@gmail.com">Copy address</button>
         <a class="btn btn-ghost" href="mailto:gurtnerlouis@gmail.com?subject=TechSpec%20Scanner%20beta%20access">Open mail app <span class="arrow" aria-hidden="true">→</span></a>
       </div>
       <p class="copy-status" role="status" aria-live="polite"></p>

@@ -51,6 +51,16 @@ const NATIVE_ALLOWED_ORIGINS = new Set(
     .map(value => value.trim())
     .filter(Boolean)
 );
+// Public website (static site) may send beta sign-ups to /api/interest only.
+const WEBSITE_ALLOWED_ORIGINS = new Set(
+  String(process.env.WEBSITE_ALLOWED_ORIGINS || "https://techspec-scanner-website.onrender.com,https://techspecscanner.com,https://www.techspecscanner.com")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean)
+);
+const INTEREST_WINDOW_MS = 60 * 60_000;
+const INTEREST_MAX_PER_WINDOW = 8;
+const interestBuckets = new Map();
 const rateLimitBuckets = new Map();
 // Brute-force protection for the beta and admin codes: after too many wrong codes
 // from one client, all code checks from that client are refused for a while.
@@ -159,6 +169,11 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "POST" && req.url === "/api/feedback/delete") {
       await handleFeedbackDelete(req, res);
+      return;
+    }
+
+    if (req.method === "POST" && req.url === "/api/interest") {
+      await handleInterest(req, res);
       return;
     }
 
@@ -322,6 +337,74 @@ async function handleBetaAccess(req, res) {
 
   recordFailedCode(req, "beta");
   sendError(res, 403, "INVALID_BETA_CODE", "Invalid beta access code.");
+}
+
+// Beta sign-up from the public website: e-mail (+ optional device) goes straight to the
+// private Google Sheet via the automation webhook. Nothing is stored on the server.
+async function handleInterest(req, res) {
+  const clientId = getClientId(req);
+  const now = Date.now();
+  const bucket = interestBuckets.get(clientId) || { windowStart: now, count: 0 };
+  if (now - bucket.windowStart >= INTEREST_WINDOW_MS) { bucket.windowStart = now; bucket.count = 0; }
+  bucket.count += 1;
+  interestBuckets.set(clientId, bucket);
+  for (const [key, value] of interestBuckets) {
+    if (now - value.windowStart > INTEREST_WINDOW_MS * 2) interestBuckets.delete(key);
+  }
+  if (bucket.count > INTEREST_MAX_PER_WINDOW) {
+    sendError(res, 429, "RATE_LIMITED", "Too many sign-ups from this connection. Please try again later.");
+    return;
+  }
+
+  const body = await readJsonBody(req, 8 * 1024);
+  // Honeypot: real visitors never see or fill this field.
+  if (String(body.website || "").trim()) {
+    sendJson(res, 200, { ok: true });
+    return;
+  }
+  const email = String(body.email || "").trim().toLowerCase();
+  if (email.length > 160 || !/^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(email)) {
+    sendError(res, 400, "INVALID_EMAIL", "Please enter a valid e-mail address.");
+    return;
+  }
+  if (body.consent !== true) {
+    sendError(res, 400, "CONSENT_REQUIRED", "Please confirm that we may contact you about the beta.");
+    return;
+  }
+  if (!parseWebhookUrl(AUTOMATION_FEEDBACK_WEBHOOK_URL)) {
+    sendError(res, 503, "INTEREST_UNAVAILABLE", "Sign-up is not available right now. Please write us an e-mail instead.");
+    return;
+  }
+
+  const lang = String(body.lang || "").toLowerCase().startsWith("de") ? "de" : "en";
+  try {
+    await postAutomationWebhook({
+      event: "beta_interest_received",
+      sentAt: new Date().toISOString(),
+      appName: "TechSpec Scanner",
+      serverVersion: SERVER_VERSION,
+      interest: {
+        createdAt: new Date().toISOString(),
+        email,
+        device: sanitizeText(body.device, 80),
+        lang,
+        consent: "Kontakt wegen Beta-Zugang erlaubt"
+      },
+      // Same shape as feedback, so an existing feedback sheet script also records it.
+      feedback: {
+        id: `interest-${now.toString(36)}`,
+        createdAt: new Date().toISOString(),
+        category: "Beta-Interesse (Website)",
+        message: `Möchte Beta-Zugang. Gerät: ${sanitizeText(body.device, 80) || "-"}. Sprache: ${lang}. Kontakt erlaubt.`,
+        contact: email
+      }
+    });
+  } catch (error) {
+    console.warn(`[interest] webhook failed: ${error.message}`);
+    sendError(res, 502, "INTEREST_FAILED", "Sign-up could not be saved. Please write us an e-mail instead.");
+    return;
+  }
+  sendJson(res, 200, { ok: true });
 }
 
 async function handleFeedback(req, res) {
@@ -1696,7 +1779,9 @@ function securityHeaders(res) {
 
 function applyCorsHeaders(req, res) {
   const origin = String(req.headers.origin || "").trim();
-  if (!origin || !NATIVE_ALLOWED_ORIGINS.has(origin) || !isNativeCorsPath(req.url)) return false;
+  const pathname = String(req.url || "").split("?")[0];
+  const websiteSignup = pathname === "/api/interest" && WEBSITE_ALLOWED_ORIGINS.has(origin);
+  if (!origin || (!websiteSignup && (!NATIVE_ALLOWED_ORIGINS.has(origin) || !isNativeCorsPath(req.url)))) return false;
   res.techSpecCorsOrigin = origin;
   res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");

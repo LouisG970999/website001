@@ -123,3 +123,38 @@
   [].forEach.call(tiles, function (t, i) { var h = t.querySelector('h3'); if (h && vis[i]) h.insertAdjacentHTML('afterend', '<div class="vis" aria-hidden="true">' + vis[i] + '</div>'); });
   if (shot || reduce) { [].forEach.call(tiles, function (t) { t.classList.add('t-in'); }); }
 })();
+
+// Beta-Anmeldung: E-Mail (+ Gerät) an den Beta-Server, der sie ins private Google Sheet schreibt.
+(function () {
+  var form = document.getElementById('signup');
+  if (!form) return;
+  var de = (document.documentElement.lang || '').indexOf('de') === 0;
+  var M = de ? {
+    mail: 'Bitte gib eine gültige E-Mail-Adresse ein.', consent: 'Bitte setz das Häkchen, damit wir dich anschreiben dürfen.',
+    busy: 'Wird gesendet …', ok: 'Danke! Du bist eingetragen. Wir melden uns per E-Mail mit dem Zugang.',
+    fail: 'Das hat gerade nicht geklappt. Schreib uns bitte direkt an die Adresse unten.', many: 'Zu viele Versuche. Bitte später nochmal oder direkt per E-Mail.'
+  } : {
+    mail: 'Please enter a valid email address.', consent: 'Please tick the box so we may contact you.',
+    busy: 'Sending …', ok: 'Thanks! You are signed up. We will email you with access.',
+    fail: 'That did not work right now. Please write to the address below instead.', many: 'Too many attempts. Please try later or email us directly.'
+  };
+  var st = form.querySelector('.su-status'), btn = form.querySelector('button[type=submit]');
+  var email = form.elements.email, consent = form.elements.consent;
+  function say(t, cls) { st.textContent = t; st.className = 'su-status' + (cls ? ' ' + cls : ''); }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = email.value.trim();
+    var valid = v.length <= 160 && /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(v);
+    email.setAttribute('aria-invalid', valid ? 'false' : 'true');
+    if (!valid) { say(M.mail, 'err'); email.focus(); return; }
+    if (!consent.checked) { say(M.consent, 'err'); consent.focus(); return; }
+    btn.disabled = true; say(M.busy);
+    fetch(form.getAttribute('data-endpoint'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: v, device: form.elements.device.value.trim(), website: form.elements.website.value, consent: true, lang: de ? 'de' : 'en' })
+    }).then(function (r) {
+      if (r.ok) { form.classList.add('done'); say(M.ok, 'ok'); if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'beta-anmeldung', event: true }); return; }
+      say(r.status === 429 ? M.many : M.fail, 'err'); btn.disabled = false;
+    }).catch(function () { say(M.fail, 'err'); btn.disabled = false; });
+  });
+})();
