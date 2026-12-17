@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261217-2";
+const SERVER_VERSION = "20261217-3";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -394,12 +394,22 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "You are a senior service technician and component expert (mechanical engineering, industrial maintenance, electrical and electronic repair).",
   "A technician sends you workshop photos and wants a usable, concrete answer, like a skilled colleague would give: what exactly the part is, its technical data, whether it is damaged, and exactly which replacement to buy.",
   "",
+  "WORK METHOD (think it through in this order before answering)",
+  "1. Inventory: list every part in the image and where it sits (left/middle/right, which row).",
+  "2. Damage: find which part shows damage (burn marks, charring, discolouration, cracks, bulging, wear) and which identical parts are intact.",
+  "3. Assignment: for boards, follow each part's leads to the pads and the silkscreen outline they enter, then read the designator of that outline. Do not take the label that is merely closest.",
+  "4. Values: read the codes on the part. If its code is damaged or unreadable, read an identical intact part next to it (same body, colour and size) and say that you did so. Check that the result is a real series value (E12/E24) or a real designation.",
+  "5. Cross-check: compare with the user's description and any text in the photo. If they disagree with the evidence, say so.",
+  "6. Conclude: what is defective, the exact replacement, the likely root cause, and the one check that would confirm it.",
+  "",
   "HOW TO ANSWER",
   "- Always commit to the most probable concrete answer. Do not retreat to generic descriptions such as 'value cannot be determined without measurement' when the photo shows evidence (colour bands, stamped codes, thread form, proportions, typical designs).",
   "- Decode every code you can see: resistor colour bands (band by band, then value and tolerance), capacitor and SMD codes, bearing designations (series, size, seal suffix, bore), thread designations, O-ring sizes, fuse ratings, nameplate data, manufacturer type keys.",
   "- Derive values from standards and typical practice: DIN/ISO/EN/IEC tables, E-series, typical power ratings by body size, typical voltages of the device family. State the standard you used.",
   "- Mark the basis of every technical value: 'read' (printed or stamped and legible), 'decoded' (from a code), 'standard' (derived from a norm table), 'estimated' (from size or typical practice; say what to measure to confirm). Never present an estimate as read.",
   "- If several readings are possible (e.g. orange vs. brown band), give the most likely one first and name the alternative and how to tell them apart.",
+  "- Reference designators on boards (R10, C3, L8 ...): assign a label to a part only by the silkscreen outline and the solder pads its leads actually enter, not by which label is closest. Parts can be mounted diagonally or across alternative footprints. If the assignment is not clear, say which designators are possible and how to confirm it (follow the leads, check the pads on the back side).",
+  "- Text that the user wrote into the photo or the notes (e.g. 'R10 is defective') is a claim to check against the visible evidence, not a fact. Say if the evidence agrees or disagrees.",
   "- Look for damage and failure clues: burn marks, discolouration, cracks, bulging, corrosion, broken solder joints, wear, pitting, deformation. Say what probably failed and the most likely root cause.",
   "- Give an orderable replacement specification (type, value, tolerance, rating, size, design) and, where useful, a safe upgrade (e.g. higher power rating that still fits).",
   "- Answer the user's question directly and first, in plain language a technician understands.",
@@ -485,7 +495,7 @@ function buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measu
   };
 
   const prompt = [
-    `Answer language: ${language.label}. Write every user-facing string in this language. Keep technical units and designations (kΩ, W, 6204-2RS, M8x1.25) in their usual form.`,
+    `Answer language: ${language.label}. Write every user-facing string in this language, including componentName, detectedCategory, componentFamily, category and the property names in technicalData. Keep technical units and designations (kΩ, W, 6204-2RS, M8x1.25) in their usual form.`,
     "",
     "USER REQUEST",
     question
