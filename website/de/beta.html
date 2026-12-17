@@ -45,12 +45,22 @@
   <div class="wrap reveal">
     <p class="eyebrow">Beta testen</p>
     <h2 id="status-title" class="cond">Private Beta. Jetzt mitmachen.</h2>
-    <p class="lead">TechSpec Scanner wird gerade in einer privaten Beta getestet. Apps für iPhone und Android werden vorbereitet, bis dahin läuft alles im Browser auf jedem Gerät. Die App spricht Deutsch und Englisch. Schick eine kurze E-Mail mit deinem Gerät, dann bekommst du den Zugang.</p>
-    <div class="contact-box">
-      <span class="label">E-Mail</span>
+    <p class="lead">TechSpec Scanner wird gerade in einer privaten Beta getestet. Apps für iPhone und Android werden vorbereitet, bis dahin läuft alles im Browser auf jedem Gerät. Die App spricht Deutsch und Englisch. Trag deine E-Mail-Adresse ein, wir melden uns mit dem Zugang.</p>
+    <form class="signup" id="signup" novalidate data-endpoint="https://techspec-scanner-beta.onrender.com/api/interest">
+      <div class="su-row">
+        <label class="su-f"><span class="label">E-Mail</span><input type="email" name="email" required autocomplete="email" inputmode="email" maxlength="160" placeholder="name@firma.at"></label>
+        <label class="su-f"><span class="label">Gerät <em>optional</em></span><input type="text" name="device" maxlength="80" autocomplete="off" placeholder="z. B. iPhone 15, Android"></label>
+      </div>
+      <label class="su-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="su-ok"><input type="checkbox" name="consent" required><span>Ihr dürft mich per E-Mail wegen des Beta-Zugangs kontaktieren. Kein Newsletter, Widerruf jederzeit. Mehr in der <a href="/de/datenschutz.html#beta-anmeldung">Datenschutzerklärung</a>.</span></label>
+      <button class="btn btn-primary" type="submit">Eintragen <span class="arrow" aria-hidden="true">→</span></button>
+      <p class="su-status" role="status" aria-live="polite"></p>
+    </form>
+    <div class="contact-box contact-alt">
+      <span class="label">Lieber selbst schreiben?</span>
       <span class="contact-mail" id="contact-mail">gurtnerlouis@gmail.com</span>
       <div class="actions">
-        <button class="btn btn-primary" type="button" data-copy="gurtnerlouis@gmail.com">Adresse kopieren</button>
+        <button class="btn btn-ghost" type="button" data-copy="gurtnerlouis@gmail.com">Adresse kopieren</button>
         <a class="btn btn-ghost" href="mailto:gurtnerlouis@gmail.com?subject=TechSpec%20Scanner%20Beta-Zugang">Mail-App öffnen <span class="arrow" aria-hidden="true">→</span></a>
       </div>
       <p class="copy-status" role="status" aria-live="polite"></p>
