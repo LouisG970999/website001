@@ -1766,3 +1766,53 @@ body.has-photo-viewer { overflow: hidden; }
 .preview-action:hover { border-color: var(--accent-soft-border); }
 .preview-action.is-danger:hover { border-color: #e5484d; color: #ff8a8d; }
 .preview-clear { margin-top: 10px; width: 100%; }
+
+/* Kamera-Button: öffnet direkt die Rückkamera (Foto-Felder öffnen die Auswahl) */
+.camera-row {
+  display: flex;
+  margin: 16px 0 8px;
+}
+
+.camera-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+}
+
+.camera-btn .ui-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+@media (min-width: 900px) and (hover: hover) {
+  .camera-btn {
+    width: auto;
+  }
+}
+
+/* Foto wird vorbereitet */
+.photo-slot.is-preparing {
+  pointer-events: none;
+  cursor: progress;
+}
+
+.photo-slot.is-preparing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.18) 50%, transparent 80%);
+  background-size: 200% 100%;
+  animation: slot-preparing 1.1s linear infinite;
+}
+
+@keyframes slot-preparing {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}

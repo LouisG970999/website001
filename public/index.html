@@ -12,8 +12,8 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/icons/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
-    <link rel="stylesheet" href="/styles.css?v=20261217-9">
-    <link rel="stylesheet" href="/app-theme.css?v=20261217-9">
+    <link rel="stylesheet" href="/styles.css?v=20261217-10">
+    <link rel="stylesheet" href="/app-theme.css?v=20261217-10">
   </head>
   <body>
     <div id="appSplash" class="app-splash" aria-label="TechSpec Scanner loading">
@@ -104,6 +104,10 @@
               <strong data-i18n="slotScale">Scale</strong>
               <small data-i18n="slotScaleHelp">Ruler or reference</small>
             </label>
+          </div>
+          <div class="camera-row">
+            <button id="cameraBtn" class="secondary-btn camera-btn" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg><span data-i18n="cameraButton">Take photo</span></button>
+            <input id="cameraInput" class="hidden-file-input" type="file" accept="image/*" capture="environment">
           </div>
           <p class="paste-help" data-i18n="pasteHelp">Tip: copy an image, click a scan slot, then press Ctrl+V to paste it here.</p>
           <div class="scan-quality" id="scanQuality">
@@ -880,6 +884,6 @@
       </div>
     </div>
 
-    <script src="/app.js?v=20261217-9"></script>
+    <script src="/app.js?v=20261217-10"></script>
   </body>
 </html>
