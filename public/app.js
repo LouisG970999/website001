@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261217-10";
+const appBuildVersion = "20261217-11";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -4519,16 +4519,8 @@ function reportStoredListResult(status) {
 }
 
 async function decodeImageForCanvas(file) {
-  // createImageBitmap decodes off the main thread on most phones, so big camera
-  // photos no longer freeze the page. Fall back to an <img> with an object URL.
-  if (typeof createImageBitmap === "function") {
-    try {
-      const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-      return { source: bitmap, width: bitmap.width, height: bitmap.height, release: () => bitmap.close?.() };
-    } catch {
-      // HEIC or older browsers: use the fallback below.
-    }
-  }
+  // Object URL instead of a huge data URL. No createImageBitmap: on iPhone it
+  // decodes 48 MP photos at full size and Safari kills the page (out of memory).
   const objectUrl = URL.createObjectURL(file);
   try {
     const image = await loadImage(objectUrl);
@@ -4583,6 +4575,8 @@ async function prepareImage(file, slot, slotLabel) {
 
   const thumbUrl = createStoredThumbnail(canvas);
   storedPreviewMap.set(compressed, thumbUrl);
+  canvas.width = 1;
+  canvas.height = 1;
 
   return {
     slot,
