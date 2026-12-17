@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261217-1";
+const SERVER_VERSION = "20261217-2";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -35,6 +35,7 @@ const MAX_FEEDBACK_BODY_BYTES = Number(process.env.MAX_FEEDBACK_BODY_BYTES || 12
 const MAX_IMAGE_BASE64_CHARS = Number(process.env.MAX_IMAGE_BASE64_CHARS || 6_500_000);
 // Text that goes into the AI prompt is capped so it cannot inflate cost or be abused.
 const MAX_NOTES_CHARS = 1000;
+const MAX_QUESTION_CHARS = 600;
 const MAX_PROJECT_NAME_CHARS = 120;
 const MAX_MEASUREMENT_CHARS = 60;
 const FEEDBACK_RETENTION_DAYS = clampNumber(process.env.FEEDBACK_RETENTION_DAYS || 180, 1, 3650) || 180;
@@ -212,6 +213,7 @@ async function handleAnalyze(req, res) {
 
   const body = await readJsonBody(req, MAX_ANALYZE_BODY_BYTES);
   const notes = sanitizeText(body.notes, MAX_NOTES_CHARS);
+  const question = sanitizeText(body.question, MAX_QUESTION_CHARS);
   const projectName = sanitizeText(body.projectName, MAX_PROJECT_NAME_CHARS);
   const scanMode = normalizeScanMode(body.scanMode);
   const photoChecklist = normalizeChecklist(body.photoChecklist);
@@ -243,8 +245,8 @@ async function handleAnalyze(req, res) {
     return;
   }
 
-  const { prompt, schema } = buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, projectName, language });
-  const analysis = await analyzeWithProviders(AI, { prompt, schema, images, tier });
+  const { prompt, systemPrompt, schema } = buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measurements, projectName, language });
+  const analysis = await analyzeWithProviders(AI, { prompt, systemPrompt, schema, images, tier });
   // Count the scan only after the AI returned a result, so failed scans do not use up the free quota.
   const usage = incrementUsage({ model: analysis.model, source: analysis.provider.id, installId });
   sendJson(res, 200, {
@@ -388,56 +390,82 @@ async function handleFeedbackDelete(req, res) {
   });
 }
 
-function buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, projectName, language }) {
+const ANALYSIS_SYSTEM_PROMPT = [
+  "You are a senior service technician and component expert (mechanical engineering, industrial maintenance, electrical and electronic repair).",
+  "A technician sends you workshop photos and wants a usable, concrete answer, like a skilled colleague would give: what exactly the part is, its technical data, whether it is damaged, and exactly which replacement to buy.",
+  "",
+  "HOW TO ANSWER",
+  "- Always commit to the most probable concrete answer. Do not retreat to generic descriptions such as 'value cannot be determined without measurement' when the photo shows evidence (colour bands, stamped codes, thread form, proportions, typical designs).",
+  "- Decode every code you can see: resistor colour bands (band by band, then value and tolerance), capacitor and SMD codes, bearing designations (series, size, seal suffix, bore), thread designations, O-ring sizes, fuse ratings, nameplate data, manufacturer type keys.",
+  "- Derive values from standards and typical practice: DIN/ISO/EN/IEC tables, E-series, typical power ratings by body size, typical voltages of the device family. State the standard you used.",
+  "- Mark the basis of every technical value: 'read' (printed or stamped and legible), 'decoded' (from a code), 'standard' (derived from a norm table), 'estimated' (from size or typical practice; say what to measure to confirm). Never present an estimate as read.",
+  "- If several readings are possible (e.g. orange vs. brown band), give the most likely one first and name the alternative and how to tell them apart.",
+  "- Look for damage and failure clues: burn marks, discolouration, cracks, bulging, corrosion, broken solder joints, wear, pitting, deformation. Say what probably failed and the most likely root cause.",
+  "- Give an orderable replacement specification (type, value, tolerance, rating, size, design) and, where useful, a safe upgrade (e.g. higher power rating that still fits).",
+  "- Answer the user's question directly and first, in plain language a technician understands.",
+  "- Practical repair notes: what to check before or after replacing (root cause, short circuits, alignment, torque, lubrication), and safety notes for mains or high voltage, stored energy, pressure or springs.",
+  "- Use the user's description of the device, the problem and the question as strong context, and say which conclusions depend on it.",
+  "",
+  "CONFIDENCE AND LIABILITY",
+  "- confidence is your honest probability (0 to 0.95) that the identification and the main values are correct. Never claim certainty. A legible code or clearly readable colour bands justify high confidence; an unreadable photo justifies low confidence.",
+  "- uncertaintyWarnings list only real, specific doubts, not boilerplate.",
+  "- Results are an expert assessment without guarantee; for safety-critical use the technician verifies before installation. Do not repeat this disclaimer in every field."
+].join("\n");
+
+function buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measurements, projectName, language }) {
+  const stringList = { type: "array", items: { type: "string" } };
   const schema = {
     type: "object",
     properties: {
+      directAnswer: { type: "string" },
       componentName: { type: "string" },
       detectedCategory: { type: "string" },
       componentFamily: { type: "string" },
       category: { type: "string" },
+      technicalData: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            property: { type: "string" },
+            value: { type: "string" },
+            basis: { type: "string", enum: ["read", "decoded", "standard", "estimated"] },
+            note: { type: "string" }
+          },
+          required: ["property", "value", "basis", "note"]
+        }
+      },
+      condition: { type: "string" },
+      faultFindings: stringList,
+      replacementPart: { type: "string" },
+      repairNotes: stringList,
       evidenceSummary: { type: "string" },
       likelyFunction: { type: "string" },
-      visibleFeatures: {
-        type: "array",
-        items: { type: "string" }
-      },
+      visibleFeatures: stringList,
       possibleMaterial: { type: "string" },
       possibleStandardOrPartNumber: { type: "string" },
       markingsText: { type: "string" },
-      measurementClues: {
-        type: "array",
-        items: { type: "string" }
-      },
-      likelyStandards: {
-        type: "array",
-        items: { type: "string" }
-      },
-      identificationAlternatives: {
-        type: "array",
-        items: { type: "string" }
-      },
-      recommendedChecks: {
-        type: "array",
-        items: { type: "string" }
-      },
-      missingEvidence: {
-        type: "array",
-        items: { type: "string" }
-      },
+      measurementClues: stringList,
+      likelyStandards: stringList,
+      identificationAlternatives: stringList,
+      recommendedChecks: stringList,
+      missingEvidence: stringList,
       confidence: { type: "number" },
-      uncertaintyWarnings: {
-        type: "array",
-        items: { type: "string" }
-      },
+      uncertaintyWarnings: stringList,
       recommendedNextPhoto: { type: "string" },
       isMechanicalComponent: { type: "boolean" }
     },
     required: [
+      "directAnswer",
       "componentName",
       "detectedCategory",
       "componentFamily",
       "category",
+      "technicalData",
+      "condition",
+      "faultFindings",
+      "replacementPart",
+      "repairNotes",
       "evidenceSummary",
       "likelyFunction",
       "visibleFeatures",
@@ -457,42 +485,48 @@ function buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, p
   };
 
   const prompt = [
-    "Identify the technical component shown in the provided image or images.",
-    "This is a scanner for mechanical, industrial, electromechanical and electronic components and spare parts, used with real workshop and repair photos.",
-    `Answer language: ${language.label}. Return every user-facing string in this language, including lists, warnings, and recommended checks.`,
-    `Selected scan mode: ${scanMode.label}.`,
-    scanMode.prompt,
-    photoChecklist.length
-      ? `The user says these photo types are included: ${photoChecklist.join(", ")}.`
-      : "The user did not mark which photo types are included.",
-    projectName ? `Project/session: ${projectName}.` : "Project/session: none.",
+    `Answer language: ${language.label}. Write every user-facing string in this language. Keep technical units and designations (kΩ, W, 6204-2RS, M8x1.25) in their usual form.`,
+    "",
+    "USER REQUEST",
+    question
+      ? `Question to answer first (directAnswer): ${question}`
+      : "No explicit question. directAnswer: say in 2 to 4 sentences what the part is, its key technical data, its condition and what to order as replacement.",
+    notes ? `Problem description / context from the user: ${notes}` : "Problem description / context: none given.",
+    projectName ? `Project/machine: ${projectName}.` : "",
     measurements.length
-      ? `Manual measurements and confirmed details: ${measurements.join("; ")}.`
+      ? `Measurements by the user (trust these over estimates from the photo): ${measurements.join("; ")}.`
       : "No manual measurements were provided.",
-    "Use all images together if more than one is provided: overview, markings, side view, and scale may be split across images.",
-    "If scan mode is Auto, first classify the component family internally, then apply the most relevant specialist analysis.",
-    "Be careful: if exact identification is not possible, say so clearly.",
-    "Base the answer only on visible evidence in the provided images plus the user's notes and measurements. Do not rely on earlier scans or assumed examples.",
-    "Distinguish generic component family from exact part number: componentName may be a useful generic name, while possibleStandardOrPartNumber should only claim exact markings, standards, or part numbers when visible or strongly supported.",
-    "Prefer practical engineering language over marketing language. Avoid overclaiming a specific standard, size, or manufacturer if it is not visible.",
-    "Pay special attention to stamped text, engravings, thread geometry, bearing seals, shaft features, gear teeth, fastener head shapes, fittings, sensors, rollers, seals, springs, brackets, linear guides, and scale references.",
-    "If the part is a fastener, include likely fastener type and what evidence supports it. If the part is a bearing, include bearing subtype and visible seal/row/alignment clues.",
-    "If the part belongs to hydraulics/pneumatics, focus on fitting type, port/thread shape, sealing surface, hose/tube connection, and pressure-related clues.",
-    "If the part is electrical/mechatronic, focus on connector style, sensor body, actuator features, cable exit, labels, and mounting form.",
-    "If the part is electronic (circuit board/PCB, assembled board or module, resistor, capacitor, diode, transistor, IC, relay, fuse, glow/neon lamp, transformer, coil, connector or terminal block), focus on: reference designators printed on the board (R1, C3, D2, ...), resistor colour bands (read them in order and give the resulting value and tolerance, and say if the reading is uncertain), printed values, voltage or current ratings, package type (axial, radial, THT, SMD), the device the board probably belongs to, and visible damage such as burn marks, cracks, bulging or broken solder joints.",
-    "If the user notes name the device or the part (for example an electric fence energizer or tester), use that as context and say which conclusions depend on it.",
-    "If markings are unreadable, set markingsText to a short statement saying that no readable markings are visible.",
-    "evidenceSummary should explain the main visual clues behind the identification in one short paragraph.",
-    "visibleFeatures should name concrete observed features, not assumptions.",
-    "identificationAlternatives should list plausible alternatives only when they are genuinely possible from the image, with a short reason for each.",
-    "recommendedChecks should be practical next steps a technician can do, such as measure OD/ID/width, thread pitch, count teeth, inspect markings, or photograph a side view.",
-    "missingEvidence should list the information that prevents exact identification.",
-    "isMechanicalComponent means 'is a technical component or spare part' and must be true for mechanical, industrial, electromechanical and electronic parts, including circuit boards, assembled PCBs, electronic modules and single electronic components, also when they were taken out of a consumer device. Set it to false only when the main subject is not a technical part at all or is a whole finished device seen from outside, for example a complete TV, phone, household appliance, vehicle, person, animal, food, room, screen or document. In that case do not guess a part type: say in componentName what is visible, set confidence to at most 0.2, and use recommendedNextPhoto to ask for a close photo of a single component.",
-    "Confidence must be a number from 0 to 0.95; never claim certainty. Keep confidence under 0.75 when no readable markings or scale are visible, and under 0.6 when the image is blurry, cropped, or shows only one ambiguous view.",
-    notes ? `User notes: ${notes}` : "User notes: none"
-  ].join("\n");
+    photoChecklist.length
+      ? `Photo types included: ${photoChecklist.join(", ")}. Use all images together.`
+      : "Use all images together if more than one is provided.",
+    "",
+    `FOCUS: ${scanMode.label}. ${scanMode.prompt}`,
+    "",
+    "FIELD GUIDE",
+    "- directAnswer: the direct answer to the question, concrete values first (e.g. 'R10 is burnt. Value from the bands red-red-orange-gold: 22 kΩ ±5 %. Replace with a 22 kΩ 2 W metal oxide resistor.').",
+    "- componentName: precise name including the key value or designation when known (e.g. 'Metal oxide resistor 22 kΩ ±5 %, approx. 2 W', 'Deep groove ball bearing 6204-2RS').",
+    "- technicalData: one row per property (value, tolerance, power or load rating, dimensions, thread, material, voltage, temperature range, design/package, standard). For colour codes add one row with the band-by-band reading in note.",
+    "- condition: short verdict ('OK', 'damaged: burnt', 'worn', 'cannot be judged from the photo') and why.",
+    "- faultFindings: concrete visible defects and probable root cause. Empty list if none.",
+    "- replacementPart: orderable specification in one line, plus a safe upgrade if sensible. 'Not needed' if the part looks fine and no defect was reported.",
+    "- repairNotes: checks before/after replacing and safety notes.",
+    "- possibleStandardOrPartNumber: the designation or standard you are most confident in (read or decoded). Only leave empty if nothing can be derived.",
+    "- likelyStandards: standards that define the part or its values (e.g. 'IEC 60062 colour code', 'E12 series', 'DIN 625 / ISO 15 bearing dimensions', 'ISO 4762').",
+    "- recommendedChecks: only the checks that would change or confirm the answer (what to measure, with which tool, and what value to expect).",
+    "- markingsText: everything legible, including board reference designators and colour band sequences.",
+    "- isMechanicalComponent means 'is a technical component or spare part': true for mechanical, industrial, electromechanical and electronic parts, including circuit boards, modules and single electronic components, also when taken out of a consumer device. False only when the main subject is not a technical part or is a whole finished device seen from outside (complete TV, phone, appliance, vehicle, person, animal, food, room, screen, document); then do not guess a part type, set confidence to at most 0.2 and ask for a close photo of a single component in recommendedNextPhoto.",
+    "",
+    "Specialist knowledge to apply where relevant:",
+    "- Fasteners: head and drive type, thread (metric/UNC/UNF/BSP), pitch, property class marking, standard (ISO 4762, ISO 4017, DIN 912, DIN 933 ...).",
+    "- Bearings: subtype, designation (series + bore code: 04 = 20 mm ...), seal/shield suffix (2RS, ZZ), clearance (C3), dimensions from ISO 15 tables.",
+    "- Hydraulics/pneumatics: fitting type, thread (BSPP/BSPT/NPT/metric), sealing (24° cone, O-ring, flat), size, pressure rating.",
+    "- Electronics: reference designators, IEC 60062 colour code (4 and 5 bands), E-series, power rating from body size (approx. 6 mm ≈ 0.25 W, 9–12 mm ≈ 0.5–1 W, 15–17 mm ≈ 2 W, larger ≈ 3–5 W), resistor technology from coating (green/grey flame-retardant ≈ metal oxide or wirewound), capacitor codes and voltage, glow lamps/neon indicators and their series resistor, burn and overheating marks. Name the circuit's likely function.",
+    "- Seals, springs, belts, chains, gears, shafts, motors: the usual identifying dimensions and designations of that family.",
+    "",
+    "Base everything only on the provided images plus the user's text. Do not invent text that is not visible."
+  ].filter(line => line !== null).join("\n");
 
-  return { prompt, schema };
+  return { prompt, systemPrompt: ANALYSIS_SYSTEM_PROMPT, schema };
 }
 
 function normalizeImages(body) {
@@ -520,7 +554,12 @@ function normalizeImages(body) {
   return normalized;
 }
 
+// Cost first: the quality comes from the prompt. Simple scans use the normal
+// (cheaper) model, only difficult scans the strong one, as before.
+// AI_ALWAYS_STRONG=true sends every scan to the strong model.
+const AI_ALWAYS_STRONG = /^(1|true|yes)$/i.test(String(process.env.AI_ALWAYS_STRONG || ""));
 function chooseModelTier({ scanMode, images, measurements }) {
+  if (AI_ALWAYS_STRONG) return "strong";
   const mode = scanMode?.label || "";
   const hasManyImages = images.length >= 3;
   const hasMeasurements = measurements.length > 0;

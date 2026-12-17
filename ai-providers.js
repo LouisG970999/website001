@@ -14,7 +14,7 @@ const PROVIDER_ALIASES = { claude: "anthropic", google: "gemini" };
 const RETRYABLE_STATUS = new Set([408, 409, 425, 429, 500, 502, 503, 504, 529]);
 
 function createAiProviders(env = process.env) {
-  const timeoutMs = clampInt(env.AI_TIMEOUT_MS, 5_000, 180_000, 60_000);
+  const timeoutMs = clampInt(env.AI_TIMEOUT_MS, 5_000, 180_000, 120_000);
   const providers = {
     gemini: {
       id: "gemini",
@@ -109,7 +109,7 @@ function createAiProviders(env = process.env) {
 }
 
 // Runs the analysis on the first provider; on limit/temporary errors tries the next one.
-async function analyzeWithProviders(ai, { prompt, schema, images, tier }) {
+async function analyzeWithProviders(ai, { prompt, systemPrompt = "", schema, images, tier }) {
   const attempts = [];
   let lastError = null;
 
@@ -117,8 +117,8 @@ async function analyzeWithProviders(ai, { prompt, schema, images, tier }) {
     const model = ai.modelFor(provider, tier);
     try {
       const result = provider.kind === "gemini"
-        ? await callGemini(provider, model, { prompt, schema, images, timeoutMs: ai.timeoutMs })
-        : await callOpenAiCompatible(provider, model, { prompt, schema, images, timeoutMs: ai.timeoutMs });
+        ? await callGemini(provider, model, { prompt, systemPrompt, schema, images, timeoutMs: ai.timeoutMs })
+        : await callOpenAiCompatible(provider, model, { prompt, systemPrompt, schema, images, timeoutMs: ai.timeoutMs });
       return { result, provider, model, attempts };
     } catch (error) {
       lastError = error;
@@ -136,34 +136,51 @@ async function analyzeWithProviders(ai, { prompt, schema, images, tier }) {
   throw providerError(503, "REQUEST_FAILED", "No AI provider is configured.");
 }
 
-async function callGemini(provider, model, { prompt, schema, images, timeoutMs }) {
-  const imageParts = images.map(image => ({
-    inline_data: {
-      mime_type: image.mimeType,
-      data: image.imageBase64
-    }
-  }));
+// Quality settings for Gemini 3.x: some reasoning and full image detail
+// (resistor colour bands, small stamped text). "medium" keeps the cost low;
+// GEMINI_THINKING_LEVEL=high/low/off and GEMINI_MEDIA_RESOLUTION=off change it.
+const GEMINI_THINKING_LEVEL = clean(process.env.GEMINI_THINKING_LEVEL) || "medium";
+const GEMINI_MEDIA_RESOLUTION = clean(process.env.GEMINI_MEDIA_RESOLUTION) || "media_resolution_high";
 
-  const data = await postJson(
-    `${provider.baseUrl.replace(/\/+$/, "")}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(provider.apiKey)}`,
-    {
-      headers: {},
-      body: {
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: prompt }, ...imageParts]
-          }
-        ],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: schema
-        }
+async function callGemini(provider, model, { prompt, systemPrompt, schema, images, timeoutMs }) {
+  const buildBody = withQualitySettings => {
+    const useExtras = withQualitySettings && /^gemini-3/i.test(model);
+    const imageParts = images.map(image => ({
+      inline_data: {
+        mime_type: image.mimeType,
+        data: image.imageBase64
       },
-      timeoutMs,
-      providerLabel: provider.label
+      ...(useExtras && GEMINI_MEDIA_RESOLUTION !== "off" ? { mediaResolution: { level: GEMINI_MEDIA_RESOLUTION } } : {})
+    }));
+    const generationConfig = {
+      responseMimeType: "application/json",
+      responseSchema: schema
+    };
+    if (useExtras && GEMINI_THINKING_LEVEL !== "off") {
+      generationConfig.thinkingConfig = { thinkingLevel: GEMINI_THINKING_LEVEL };
     }
-  );
+    return {
+      ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: prompt }, ...imageParts]
+        }
+      ],
+      generationConfig
+    };
+  };
+
+  const url = `${provider.baseUrl.replace(/\/+$/, "")}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(provider.apiKey)}`;
+  let data;
+  try {
+    data = await postJson(url, { headers: {}, body: buildBody(true), timeoutMs, providerLabel: provider.label });
+  } catch (error) {
+    // A model that does not know thinkingLevel/mediaResolution answers 400: retry once without them.
+    if (Number(error?.statusCode) !== 400) throw error;
+    console.warn(`[ai] ${model} rejected quality settings, retrying without: ${error.message}`);
+    data = await postJson(url, { headers: {}, body: buildBody(false), timeoutMs, providerLabel: provider.label });
+  }
 
   // Gemini 3.x can return thought parts before the answer; use the first real text part.
   const parts = data.candidates?.[0]?.content?.parts || [];
@@ -171,7 +188,7 @@ async function callGemini(provider, model, { prompt, schema, images, timeoutMs }
   return parseJsonResult(answerPart?.text, provider.label);
 }
 
-async function callOpenAiCompatible(provider, model, { prompt, schema, images, timeoutMs }) {
+async function callOpenAiCompatible(provider, model, { prompt, systemPrompt, schema, images, timeoutMs }) {
   const content = [
     { type: "text", text: `${prompt}\nReturn only a JSON object that matches the requested schema, without Markdown.` },
     ...images.map(image => ({
@@ -187,7 +204,10 @@ async function callOpenAiCompatible(provider, model, { prompt, schema, images, t
     },
     body: {
       model,
-      messages: [{ role: "user", content }],
+      messages: [
+        ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
+        { role: "user", content }
+      ],
       response_format: {
         type: "json_schema",
         json_schema: {

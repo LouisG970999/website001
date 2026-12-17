@@ -12,8 +12,8 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/icons/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
-    <link rel="stylesheet" href="/styles.css?v=20261217-1">
-    <link rel="stylesheet" href="/app-theme.css?v=20261217-1">
+    <link rel="stylesheet" href="/styles.css?v=20261217-2">
+    <link rel="stylesheet" href="/app-theme.css?v=20261217-2">
   </head>
   <body>
     <div id="appSplash" class="app-splash" aria-label="TechSpec Scanner loading">
@@ -187,9 +187,14 @@
             </div>
           </fieldset>
 
-          <label class="notes-label" for="notes" data-i18n="contextNotes">Context notes</label>
-          <textarea id="notes" rows="3" maxlength="1000" placeholder="Example: part from roller conveyor, about 40 mm wide, metal, markings on side..." data-i18n-placeholder="contextNotesPlaceholder"></textarea>
         </details>
+
+        <section class="ask-panel">
+          <label class="notes-label" for="question" data-i18n="questionLabel">What do you want to know?</label>
+          <textarea id="question" rows="2" maxlength="600" placeholder="Example: What is broken, and which part with which value do I need to replace?" data-i18n-placeholder="questionPlaceholder"></textarea>
+          <label class="notes-label" for="notes" data-i18n="contextNotes">Problem and background</label>
+          <textarea id="notes" rows="3" maxlength="1000" placeholder="Example: board from an electric fence tester, R10 got hot, device no longer works..." data-i18n-placeholder="contextNotesPlaceholder"></textarea>
+        </section>
 
         <button id="analyzeBtn" class="primary-btn" type="button" disabled>
           <span data-i18n="analyzeComponent">Analyze component</span>
@@ -254,6 +259,28 @@
             <ul id="confidenceReasons"></ul>
           </details>
           <p class="no-guarantee" data-i18n="noGuarantee">AI assessment based on your photos, without guarantee. Briefly double-check before installing.</p>
+
+          <section id="answerSection" class="list-section answer-card is-hidden">
+            <h3 data-i18n="directAnswer">Answer</h3>
+            <p id="directAnswer"></p>
+          </section>
+
+          <section id="techDataSection" class="list-section is-hidden">
+            <h3 data-i18n="technicalData">Technical data</h3>
+            <table id="techDataTable" class="tech-data-table"></table>
+          </section>
+
+          <section id="conditionSection" class="list-section is-hidden">
+            <h3 data-i18n="conditionTitle">Condition and replacement</h3>
+            <p id="conditionText"></p>
+            <ul id="faultList"></ul>
+            <p id="replacementRow" class="replacement-row"><b data-i18n="replacementPart">Replacement part</b> <span id="replacementPart"></span></p>
+          </section>
+
+          <details id="repairSection" class="list-section is-hidden" open>
+            <summary data-i18n="repairNotes">Repair notes</summary>
+            <ul id="repairList"></ul>
+          </details>
 
           <section class="list-section">
             <h3 data-i18n="evidenceSummary">Evidence summary</h3>
@@ -852,6 +879,6 @@
       </div>
     </div>
 
-    <script src="/app.js?v=20261217-1"></script>
+    <script src="/app.js?v=20261217-2"></script>
   </body>
 </html>
