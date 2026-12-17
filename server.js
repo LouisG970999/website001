@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261217-7";
+const SERVER_VERSION = "20261217-8";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -274,10 +274,14 @@ function looksLikeTechnicalPart(result) {
 // Without any hard evidence (legible/decoded values or user measurements) a scan
 // is an inference, so it may not look as certain as a decoded marking.
 const NO_HARD_EVIDENCE_MAX_CONFIDENCE = 0.75;
+// Rows about the scale reference or the list of components are not evidence about the part itself.
+const REFERENCE_ROW_PATTERN = /referenz|reference|bezug|maßstab|massstab|scale|échelle|escala|komponent|component|composant|componente|bauteile im bild|parts in (the )?(image|photo)|host device|gerät|appareil|dispositivo/i;
 function hasHardEvidence(result, hasMeasurements) {
   if (hasMeasurements) return true;
   const rows = Array.isArray(result.technicalData) ? result.technicalData : [];
-  return rows.some(row => row && (row.basis === "read" || row.basis === "decoded"));
+  return rows.some(row => row
+    && (row.basis === "read" || row.basis === "decoded")
+    && !REFERENCE_ROW_PATTERN.test(String(row.property || "")));
 }
 function capConfidence(result, { hasMeasurements = false } = {}) {
   if (!result || typeof result !== "object") return result;
@@ -416,6 +420,7 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "8. Conclude: what it is, what is or may be defective, the exact replacement (or the spare part to ask the manufacturer for, with the search term to use), the likely root cause, and the one check that would confirm it.",
   "",
   "If a reference object with a known size is visible (spanner size marking, screw, coin, ruler, PCB hole pitch), you must use it: state the reference, the measured ratio and the resulting size, and correct for perspective (an object closer to the camera looks larger). A reference only gives an exact size when it lies in the same plane and distance as the part; otherwise give a range, mark it as 'estimated' and recommend a ruler photo in the same plane or a caliper measurement. Do not claim that no scale is available when such an object is visible.",
+  "When a reference object is visible, technicalData must contain the derived size rows for the main components (e.g. gear outside diameter and estimated module/tooth count, shaft diameter, housing width), each as a range with basis 'estimated' and the reference named in note. Do not only mention that a comparison is possible.",
   "Sanity-check every size against the type of device. If an estimate looks implausible, say why it is still right or correct it.",
   "For consumer and hobby products, name likely manufacturers only when a visible design feature or marking supports it (say which), and give a concrete spare-part search term.",
   "Never answer only with 'assembly, no standard part, have it checked'. A technician always gets: the device, the components, estimated key data, likely faults with checks, and where or how to get the spare part.",
@@ -437,7 +442,7 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "CONFIDENCE AND LIABILITY",
   "- Never state as fact what you only infer. Use 'probably' / 'possibly' for inferences, and never invent manufacturers, standards, part numbers or values that the image does not support.",
   "- confidence must reflect evidence: about 0.85–0.95 only with legible markings, decoded codes, user measurements or an unmistakable part; about 0.6–0.8 when the part type is clear but values or the host device are inferred; below 0.6 when the part type itself is uncertain.",
-  "- basis 'read' is only for legible printed or stamped text; visual observations and inferences are 'estimated'.",
+  "- basis 'read' is only for a value of the part itself that is legibly printed or stamped on it. The size marking of a reference tool (e.g. a spanner), a list of visible components and the host device are never 'read' about the part: mark such rows 'estimated' and give them no weight for confidence.",
   "- confidence is your honest probability (0 to 0.95) that the identification and the main values are correct. Never claim certainty. A legible code or clearly readable colour bands justify high confidence; an unreadable photo justifies low confidence.",
   "- uncertaintyWarnings list only real, specific doubts, not boilerplate.",
   "- Results are an expert assessment without guarantee; for safety-critical use the technician verifies before installation. Do not repeat this disclaimer in every field."
@@ -539,10 +544,10 @@ function buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measu
     "- technicalData: one row per property, at least 4 rows whenever anything can be estimated (value, tolerance, power or load rating, dimensions, module and tooth count, shaft diameter, thread, material, voltage, design/package, standard, host device). For colour codes add one row with the band-by-band reading in note. For assemblies add one row per main component.",
     "- condition: short verdict ('OK', 'damaged: burnt', 'worn', 'cannot be judged from the photo') and why.",
     "- faultFindings: concrete visible defects and probable root cause. Empty list if none.",
-    "- replacementPart: orderable specification in one line, plus a safe upgrade if sensible. 'Not needed' if the part looks fine and no defect was reported.",
+    "- replacementPart: orderable specification in one line, plus a safe upgrade if sensible. 'Not needed' if the part looks fine and no defect was reported. For non-standard or OEM parts never stop at 'ask the manufacturer': give the estimated specification (e.g. module, tooth count, bore, length, material), a concrete search term for spare-part shops, and a generic alternative if one exists.",
     "- repairNotes: checks before/after replacing and safety notes.",
-    "- possibleStandardOrPartNumber: the short orderable designation or part number you are most confident in (read or decoded), e.g. '6204-2RS', 'ISO 4762 M8x30 12.9', '4.7 kΩ 1 % 0.25 W'. Never just the name of a standard such as 'IEC 60062' (standards go into likelyStandards). Only leave empty if nothing can be derived.",
-    "- likelyStandards: standards that define the part or its values (e.g. 'IEC 60062 colour code', 'E12 series', 'DIN 625 / ISO 15 bearing dimensions', 'ISO 4762').",
+    "- possibleStandardOrPartNumber: the short orderable designation or part number you are most confident in (read or decoded), e.g. '6204-2RS', 'ISO 4762 M8x30 12.9', '4.7 kΩ 1 % 0.25 W'. Never just the name of a standard such as 'IEC 60062' (standards go into likelyStandards). If no part number exists, give the short estimated specification instead (e.g. 'spur gear m0.5 approx. 12 teeth, bore approx. 2 mm'), never only 'manufacturer-specific' or 'OEM part'.",
+    "- likelyStandards: concrete standards that define the part or its values (e.g. 'IEC 60062 colour code', 'E12 series', 'DIN 625 / ISO 15 bearing dimensions', 'ISO 4762', 'DIN 780 gear modules'). Never a vague area such as 'general mechanical engineering'; leave the list empty if no specific standard applies.",
     "- recommendedChecks: only the checks that would change or confirm the answer (what to measure, with which tool, and what value to expect).",
     "- markingsText: everything legible, including board reference designators and colour band sequences.",
     "- isMechanicalComponent means 'is a technical component or spare part': true for mechanical, industrial, electromechanical and electronic parts, including circuit boards, modules and single electronic components, also when taken out of a consumer device. False only when the main subject is not a technical part or is a whole finished device seen from outside (complete TV, phone, appliance, vehicle, person, animal, food, room, screen, document); then do not guess a part type, set confidence to at most 0.2 and ask for a close photo of a single component in recommendedNextPhoto.",
