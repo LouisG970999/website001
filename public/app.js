@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261217-3";
+const appBuildVersion = "20261217-4";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -276,6 +276,9 @@ const translations = {
     contextNotes: "Problem and background",
     contextNotesPlaceholder: "Example: board from an electric fence tester, R10 got hot, device no longer works...",
     questionLabel: "What do you want to know?",
+    photoViewerOpen: "View photo large",
+    photoViewerClose: "Close",
+    photoViewerHint: "Tap the photo to zoom 1:1",
     questionPlaceholder: "Example: What is broken, and which part with which value do I need to replace?",
     directAnswer: "Answer",
     technicalData: "Technical data",
@@ -818,6 +821,9 @@ const translations = {
     contextNotes: "Problem und Hintergrund",
     contextNotesPlaceholder: "Beispiel: Platine aus einem Weidezauntester, R10 wurde heiß, Gerät geht nicht mehr...",
     questionLabel: "Was willst du wissen?",
+    photoViewerOpen: "Foto groß ansehen",
+    photoViewerClose: "Schließen",
+    photoViewerHint: "Foto antippen für 1:1-Zoom",
     questionPlaceholder: "Beispiel: Was ist kaputt und welches Teil mit welchem Wert muss ich tauschen?",
     directAnswer: "Antwort",
     technicalData: "Technische Daten",
@@ -1364,6 +1370,9 @@ translations.fr = {
   contextNotes: "Problème et contexte",
   contextNotesPlaceholder: "Exemple : carte d’un testeur de clôture électrique, R10 a chauffé, l’appareil ne marche plus...",
   questionLabel: "Que voulez-vous savoir ?",
+  photoViewerOpen: "Voir la photo en grand",
+  photoViewerClose: "Fermer",
+  photoViewerHint: "Touchez la photo pour zoomer 1:1",
   questionPlaceholder: "Exemple : qu’est-ce qui est défectueux et quelle pièce de quelle valeur dois-je remplacer ?",
   directAnswer: "Réponse",
   technicalData: "Données techniques",
@@ -1876,6 +1885,9 @@ translations.es = {
   contextNotes: "Problema y contexto",
   contextNotesPlaceholder: "Ejemplo: placa de un comprobador de cerca eléctrica, R10 se calentó, el aparato ya no funciona...",
   questionLabel: "¿Qué quieres saber?",
+  photoViewerOpen: "Ver foto en grande",
+  photoViewerClose: "Cerrar",
+  photoViewerHint: "Toca la foto para ampliar 1:1",
   questionPlaceholder: "Ejemplo: ¿qué está roto y qué pieza con qué valor debo cambiar?",
   directAnswer: "Respuesta",
   technicalData: "Datos técnicos",
@@ -4495,6 +4507,9 @@ function renderPreviews(images) {
     const details = document.createElement("small");
     img.src = image.previewUrl;
     img.alt = `${image.slotLabel} component photo`;
+    img.classList.add("is-zoomable");
+    img.title = t("photoViewerOpen");
+    img.addEventListener("click", () => openPhotoViewer(image.previewUrl, image.slotLabel));
     title.textContent = image.slotLabel;
     details.textContent = t("imageOptimized", {
       width: image.width || "?",
@@ -4507,6 +4522,54 @@ function renderPreviews(images) {
   }
 
   elements.previewWrap.classList.remove("is-hidden");
+}
+
+// Full-screen photo view: tap to toggle 1:1 zoom, Esc / button / backdrop closes.
+function openPhotoViewer(url, caption = "") {
+  if (!url) return;
+  closePhotoViewer();
+  const overlay = document.createElement("div");
+  overlay.id = "photoViewer";
+  overlay.className = "photo-viewer";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "photo-viewer-close";
+  close.setAttribute("aria-label", t("photoViewerClose"));
+  close.textContent = "×";
+  const stage = document.createElement("div");
+  stage.className = "photo-viewer-stage";
+  const img = document.createElement("img");
+  img.src = url;
+  img.alt = caption;
+  stage.appendChild(img);
+  const hint = document.createElement("p");
+  hint.className = "photo-viewer-hint";
+  hint.textContent = [caption, t("photoViewerHint")].filter(Boolean).join(" · ");
+  overlay.append(close, stage, hint);
+  img.addEventListener("click", event => {
+    event.stopPropagation();
+    overlay.classList.toggle("is-zoomed");
+  });
+  close.addEventListener("click", closePhotoViewer);
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay || event.target === stage) closePhotoViewer();
+  });
+  document.addEventListener("keydown", photoViewerKeydown);
+  document.body.appendChild(overlay);
+  document.body.classList.add("has-photo-viewer");
+  close.focus();
+}
+
+function closePhotoViewer() {
+  document.querySelector("#photoViewer")?.remove();
+  document.body.classList.remove("has-photo-viewer");
+  document.removeEventListener("keydown", photoViewerKeydown);
+}
+
+function photoViewerKeydown(event) {
+  if (event.key === "Escape") closePhotoViewer();
 }
 
 function readFileAsDataUrl(file) {
@@ -4826,6 +4889,14 @@ function paintResultTop(result, confidence) {
   const top = document.querySelector("#resultTop");
   const photo = toArray(latestResult?.previewUrls).find(url => typeof url === "string" && url);
   if (top) {
+    top.dataset.photo = photo || "";
+    if (!top.dataset.viewerBound) {
+      top.dataset.viewerBound = "1";
+      top.addEventListener("click", event => {
+        if (!top.dataset.photo || event.target.closest("button, a, input, select, textarea")) return;
+        openPhotoViewer(top.dataset.photo, document.querySelector("#resultTopName")?.textContent || "");
+      });
+    }
     top.classList.toggle("has-photo", Boolean(photo));
     if (photo) top.style.setProperty("--result-photo", `url("${photo.replace(/"/g, "%22")}")`);
     else top.style.removeProperty("--result-photo");
