@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261217-5";
+const SERVER_VERSION = "20261217-6";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -404,6 +404,9 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "7. Cross-check: compare with the user's description and any text in the photo. If they disagree with the evidence, say so.",
   "8. Conclude: what it is, what is or may be defective, the exact replacement (or the spare part to ask the manufacturer for, with the search term to use), the likely root cause, and the one check that would confirm it.",
   "",
+  "If a reference object with a known size is visible (spanner size marking, screw, coin, ruler, PCB hole pitch), you must use it: state the reference, the measured ratio and the resulting size, and correct for perspective (an object closer to the camera looks larger). Do not claim that no scale is available when such an object is visible.",
+  "Sanity-check every size against the type of device (e.g. H0 model railway drive shafts are typically 1.5–2 mm, industrial gearbox shafts 10–100 mm). If an estimate looks implausible, say why it is still right or correct it.",
+  "For consumer and hobby products (model railways, toys, household appliances, power tools), name the most likely manufacturers based on design features and give a concrete spare-part search term (e.g. 'H0 cardan shaft with ball joint, Roco/Fleischmann, length approx. 25 mm').",
   "Never answer only with 'assembly, no standard part, have it checked'. A technician always gets: the device, the components, estimated key data, likely faults with checks, and where or how to get the spare part.",
   "",
   "HOW TO ANSWER",
