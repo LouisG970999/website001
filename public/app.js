@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261217-9";
+const appBuildVersion = "20261217-10";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -244,6 +244,7 @@ const translations = {
     slotSideHelp: "Profile and width",
     slotScale: "With ruler",
     slotScaleHelp: "For real sizes",
+    cameraButton: "Take photo",
     pasteHelp: "Tip: copy an image, click a scan slot, then press Ctrl+V to paste it here.",
     aiFocus: "AI focus",
     modeAuto: "Auto detect",
@@ -793,6 +794,7 @@ const translations = {
     slotSideHelp: "Profil und Breite",
     slotScale: "Mit Lineal",
     slotScaleHelp: "Für echte Maße",
+    cameraButton: "Foto aufnehmen",
     pasteHelp: "Tipp: Bild kopieren, Scan-Feld anklicken und mit Strg+V einfügen.",
     aiFocus: "KI-Fokus",
     modeAuto: "Automatisch erkennen",
@@ -1346,6 +1348,7 @@ translations.fr = {
   slotSideHelp: "Profil et largeur",
   slotScale: "Avec règle",
   slotScaleHelp: "Pour les vraies cotes",
+  cameraButton: "Prendre une photo",
   pasteHelp: "Astuce : copiez une image, cliquez sur un emplacement, puis appuyez sur Ctrl+V.",
   aiFocus: "Focus IA",
   modeAuto: "Détection automatique",
@@ -1865,6 +1868,7 @@ translations.es = {
   slotSideHelp: "Perfil y anchura",
   slotScale: "Con regla",
   slotScaleHelp: "Para medidas reales",
+  cameraButton: "Tomar foto",
   pasteHelp: "Consejo: copia una imagen, pulsa un espacio de scan y presiona Ctrl+V.",
   aiFocus: "Enfoque IA",
   modeAuto: "Detectar automáticamente",
@@ -2622,6 +2626,20 @@ function removeAllImages() {
   elements.analyzeBtn.disabled = true;
   updateScanQuality();
 }
+
+const cameraInput = document.querySelector("#cameraInput");
+document.querySelector("#cameraBtn")?.addEventListener("click", () => cameraInput?.click());
+cameraInput?.addEventListener("change", async event => {
+  const files = Array.from(event.target.files || []);
+  event.target.value = "";
+  clearError();
+  if (!files.length) return;
+  const used = new Set(preparedImages.map(image => image.slot));
+  const slot = (activePasteSlot && !used.has(activePasteSlot) ? activePasteSlot : null)
+    || slotOrder.find(item => !used.has(item))
+    || slotOrder[slotOrder.length - 1];
+  await addImageFiles(files, slot);
+});
 
 function replaceImage(slot) {
   const input = elements.slotInputs.find(item => item.dataset.slot === slot);
@@ -4354,12 +4372,18 @@ async function addImageFile(file, slot, label) {
   }
 
   let prepared;
+  const card = elements.slotCards.find(item => item.dataset.slotCard === slot);
+  card?.classList.add("is-preparing");
+  card?.setAttribute("aria-busy", "true");
   try {
     prepared = await prepareImage(file, slot, label);
   } catch (error) {
     // Most desktop browsers (e.g. Chrome on Windows) cannot open iPhone HEIC photos.
     if (heic) throw new Error(t("errorHeicBrowser"));
     throw error;
+  } finally {
+    card?.classList.remove("is-preparing");
+    card?.removeAttribute("aria-busy");
   }
   preparedImages = preparedImages.filter(image => image.slot !== slot);
   preparedImages.push(prepared);
@@ -4494,30 +4518,67 @@ function reportStoredListResult(status) {
   if (status === "failed") showError(t("storageSaveFailed"));
 }
 
+async function decodeImageForCanvas(file) {
+  // createImageBitmap decodes off the main thread on most phones, so big camera
+  // photos no longer freeze the page. Fall back to an <img> with an object URL.
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+      return { source: bitmap, width: bitmap.width, height: bitmap.height, release: () => bitmap.close?.() };
+    } catch {
+      // HEIC or older browsers: use the fallback below.
+    }
+  }
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = await loadImage(objectUrl);
+    return { source: image, width: image.naturalWidth || image.width, height: image.naturalHeight || image.height, release: () => URL.revokeObjectURL(objectUrl) };
+  } catch (error) {
+    URL.revokeObjectURL(objectUrl);
+    throw error;
+  }
+}
+
+function canvasToJpegDataUrl(canvas, quality) {
+  if (typeof canvas.toBlob !== "function") return Promise.resolve(canvas.toDataURL("image/jpeg", quality));
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (!blob) {
+        resolve(canvas.toDataURL("image/jpeg", quality));
+        return;
+      }
+      readFileAsDataUrl(blob).then(resolve, reject);
+    }, "image/jpeg", quality);
+  });
+}
+
+const nextFrame = () => new Promise(resolve => window.setTimeout(resolve, 0));
+
 async function prepareImage(file, slot, slotLabel) {
-  const dataUrl = await readFileAsDataUrl(file);
-  const image = await loadImage(dataUrl);
+  const decoded = await decodeImageForCanvas(file);
 
   // Higher resolution so the AI can read colour bands and small stamped text.
   const maxSide = slot === "markings" ? 2560 : 2048;
-  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
-  const width = Math.max(1, Math.round(image.width * scale));
-  const height = Math.max(1, Math.round(image.height * scale));
+  const scale = Math.min(1, maxSide / Math.max(decoded.width, decoded.height));
+  const width = Math.max(1, Math.round(decoded.width * scale));
+  const height = Math.max(1, Math.round(decoded.height * scale));
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
 
   const context = canvas.getContext("2d");
-  context.drawImage(image, 0, 0, width, height);
+  context.drawImage(decoded.source, 0, 0, width, height);
+  decoded.release();
+  await nextFrame();
 
   const outputMimeType = "image/jpeg";
   const targetChars = slot === "markings" ? 3_000_000 : 2_400_000;
   let quality = slot === "markings" ? 0.88 : 0.84;
-  let compressed = canvas.toDataURL(outputMimeType, quality);
+  let compressed = await canvasToJpegDataUrl(canvas, quality);
   while (compressed.length > targetChars && quality > 0.64) {
-    quality = Math.max(0.64, quality - 0.06);
-    compressed = canvas.toDataURL(outputMimeType, quality);
+    quality = Math.max(0.64, quality - 0.1);
+    compressed = await canvasToJpegDataUrl(canvas, quality);
   }
 
   const thumbUrl = createStoredThumbnail(canvas);
