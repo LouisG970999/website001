@@ -1681,9 +1681,10 @@ body.has-photo-viewer { overflow: hidden; }
   z-index: 10000;
   display: grid;
   grid-template-rows: 1fr auto;
-  background: rgba(3, 6, 14, 0.94);
-  backdrop-filter: blur(6px);
+  background: rgb(3, 6, 14);
 }
+/* iPhone: hide the page underneath so Safari does not composite it while zooming */
+body.has-photo-viewer > *:not(.photo-viewer) { visibility: hidden; }
 .photo-viewer-stage {
   overflow: auto;
   display: grid;
@@ -1700,6 +1701,10 @@ body.has-photo-viewer { overflow: hidden; }
 }
 .photo-viewer.is-zoomed .photo-viewer-stage { place-items: start; }
 .photo-viewer.is-zoomed .photo-viewer-stage img {
+  /* Not the raw pixel size: a 2048 px photo at 3x display density is a >100 MB
+     layer and crashes Safari. 220vw already shows every pixel on phones. */
+  width: min(220vw, 2048px);
+  height: auto;
   max-width: none;
   max-height: none;
   border-radius: 0;
