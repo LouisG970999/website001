@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261217-5";
+const appBuildVersion = "20261217-6";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -5164,7 +5164,9 @@ function paintExpertSections(result) {
   document.querySelector("#techDataSection").classList.toggle("is-hidden", !toArray(result.technicalData).length);
 
   document.querySelector("#conditionText").textContent = result.condition || "";
-  renderList(document.querySelector("#faultList"), result.faultFindings);
+  const faultList = document.querySelector("#faultList");
+  renderList(faultList, result.faultFindings);
+  faultList.classList.toggle("is-hidden", !toArray(result.faultFindings).length);
   document.querySelector("#replacementPart").textContent = result.replacementPart || "";
   document.querySelector("#replacementRow").classList.toggle("is-hidden", !result.replacementPart);
   document.querySelector("#conditionSection").classList.toggle(
