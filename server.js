@@ -554,11 +554,12 @@ function normalizeImages(body) {
   return normalized;
 }
 
-// Quality first (paid Gemini tier): every scan uses the strong model.
-// AI_ALLOW_FAST_MODEL=true brings back the cheaper model for simple scans.
-const AI_ALLOW_FAST_MODEL = /^(1|true|yes)$/i.test(String(process.env.AI_ALLOW_FAST_MODEL || ""));
+// Cost first: the quality comes from the prompt. Simple scans use the normal
+// (cheaper) model, only difficult scans the strong one, as before.
+// AI_ALWAYS_STRONG=true sends every scan to the strong model.
+const AI_ALWAYS_STRONG = /^(1|true|yes)$/i.test(String(process.env.AI_ALWAYS_STRONG || ""));
 function chooseModelTier({ scanMode, images, measurements }) {
-  if (!AI_ALLOW_FAST_MODEL) return "strong";
+  if (AI_ALWAYS_STRONG) return "strong";
   const mode = scanMode?.label || "";
   const hasManyImages = images.length >= 3;
   const hasMeasurements = measurements.length > 0;

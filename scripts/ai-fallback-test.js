@@ -109,9 +109,9 @@ async function main() {
     assert(openAiCall.body.messages[0].role === "system", "System instruction missing for OpenAI-compatible provider");
     assert(userMessage.content[1].image_url.url.startsWith("data:image/jpeg;base64,"), "Image not sent as data URL");
     const geminiCall = calls.find(call => call.url.startsWith("/gemini/"));
-    assert(geminiCall.url.startsWith("/gemini/models/gemini-3.8-flash:generateContent"), "Gemini should use the strong model by default");
+    assert(geminiCall.url.startsWith("/gemini/models/gemini-3.5-flash-lite:generateContent"), "Gemini default model/path changed");
     assert(geminiCall.body.systemInstruction?.parts?.[0]?.text, "Gemini system instruction missing");
-    assert(geminiCall.body.generationConfig?.thinkingConfig?.thinkingLevel === "high", "Gemini thinking level missing");
+    assert(geminiCall.body.generationConfig?.thinkingConfig?.thinkingLevel === "medium", "Gemini thinking level missing");
 
     console.log("AI fallback test passed: gemini (429) -> openai (503) -> custom (ok).");
   } catch (error) {

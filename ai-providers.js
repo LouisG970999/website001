@@ -136,9 +136,10 @@ async function analyzeWithProviders(ai, { prompt, systemPrompt = "", schema, ima
   throw providerError(503, "REQUEST_FAILED", "No AI provider is configured.");
 }
 
-// Quality settings for Gemini 3.x: deep reasoning and full image detail
-// (resistor colour bands, small stamped text). Both can be switched off via env.
-const GEMINI_THINKING_LEVEL = clean(process.env.GEMINI_THINKING_LEVEL) || "high";
+// Quality settings for Gemini 3.x: some reasoning and full image detail
+// (resistor colour bands, small stamped text). "medium" keeps the cost low;
+// GEMINI_THINKING_LEVEL=high/low/off and GEMINI_MEDIA_RESOLUTION=off change it.
+const GEMINI_THINKING_LEVEL = clean(process.env.GEMINI_THINKING_LEVEL) || "medium";
 const GEMINI_MEDIA_RESOLUTION = clean(process.env.GEMINI_MEDIA_RESOLUTION) || "media_resolution_high";
 
 async function callGemini(provider, model, { prompt, systemPrompt, schema, images, timeoutMs }) {
