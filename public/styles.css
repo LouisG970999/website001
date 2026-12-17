@@ -3758,3 +3758,11 @@ li + li {
   font-size: 13px;
   line-height: 1.4;
 }
+
+.tsr-answer p {
+  font-size: 1.05em;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-left: 4px solid #165dff;
+  background: #f2f6ff;
+}

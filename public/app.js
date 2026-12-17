@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261217-1";
+const appBuildVersion = "20261217-2";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -273,8 +273,19 @@ const translations = {
     photoChecklist: "Photo checklist",
     measureMaterialPlaceholder: "e.g. steel",
     measureMeasuredByPlaceholder: "name",
-    contextNotes: "Context notes",
-    contextNotesPlaceholder: "Example: part from roller conveyor, about 40 mm wide, metal, markings on side...",
+    contextNotes: "Problem and background",
+    contextNotesPlaceholder: "Example: board from an electric fence tester, R10 got hot, device no longer works...",
+    questionLabel: "What do you want to know?",
+    questionPlaceholder: "Example: What is broken, and which part with which value do I need to replace?",
+    directAnswer: "Answer",
+    technicalData: "Technical data",
+    conditionTitle: "Condition and replacement",
+    replacementPart: "Replacement part",
+    repairNotes: "Repair notes",
+    basisRead: "read",
+    basisDecoded: "decoded",
+    basisStandard: "per standard",
+    basisEstimated: "estimated",
     analyzeComponent: "Analyze component",
     loadDemoScan: "Load screenshot demo",
     clearDemoScan: "Clear screenshot demo",
@@ -804,8 +815,19 @@ const translations = {
     photoChecklist: "Foto-Checkliste",
     measureMaterialPlaceholder: "z. B. Stahl",
     measureMeasuredByPlaceholder: "Name",
-    contextNotes: "Kontextnotizen",
-    contextNotesPlaceholder: "Beispiel: Bauteil aus Rollenförderer, ca. 40 mm breit, Metall, Markierungen seitlich...",
+    contextNotes: "Problem und Hintergrund",
+    contextNotesPlaceholder: "Beispiel: Platine aus einem Weidezauntester, R10 wurde heiß, Gerät geht nicht mehr...",
+    questionLabel: "Was willst du wissen?",
+    questionPlaceholder: "Beispiel: Was ist kaputt und welches Teil mit welchem Wert muss ich tauschen?",
+    directAnswer: "Antwort",
+    technicalData: "Technische Daten",
+    conditionTitle: "Zustand und Ersatzteil",
+    replacementPart: "Ersatzteil",
+    repairNotes: "Reparaturhinweise",
+    basisRead: "abgelesen",
+    basisDecoded: "dekodiert",
+    basisStandard: "laut Norm",
+    basisEstimated: "geschätzt",
     analyzeComponent: "Bauteil analysieren",
     loadDemoScan: "Screenshot-Demo laden",
     clearDemoScan: "Screenshot-Demo leeren",
@@ -1339,8 +1361,19 @@ translations.fr = {
   photoChecklist: "Checklist photo",
   measureMaterialPlaceholder: "p. ex. acier",
   measureMeasuredByPlaceholder: "nom",
-  contextNotes: "Notes de contexte",
-  contextNotesPlaceholder: "Exemple : pièce de convoyeur, env. 40 mm de large, métal, marquage sur le côté...",
+  contextNotes: "Problème et contexte",
+  contextNotesPlaceholder: "Exemple : carte d’un testeur de clôture électrique, R10 a chauffé, l’appareil ne marche plus...",
+  questionLabel: "Que voulez-vous savoir ?",
+  questionPlaceholder: "Exemple : qu’est-ce qui est défectueux et quelle pièce de quelle valeur dois-je remplacer ?",
+  directAnswer: "Réponse",
+  technicalData: "Données techniques",
+  conditionTitle: "État et pièce de rechange",
+  replacementPart: "Pièce de rechange",
+  repairNotes: "Conseils de réparation",
+  basisRead: "lu",
+  basisDecoded: "décodé",
+  basisStandard: "selon norme",
+  basisEstimated: "estimé",
   loadDemoScan: "Charger la démo capture",
   clearDemoScan: "Effacer la démo capture",
   demoScanLoaded: "Démo de capture chargée.",
@@ -1840,8 +1873,19 @@ translations.es = {
   photoChecklist: "Checklist de fotos",
   measureMaterialPlaceholder: "p. ej. acero",
   measureMeasuredByPlaceholder: "nombre",
-  contextNotes: "Notas de contexto",
-  contextNotesPlaceholder: "Ejemplo: pieza de transportador, aprox. 40 mm de ancho, metal, marcas en el lateral...",
+  contextNotes: "Problema y contexto",
+  contextNotesPlaceholder: "Ejemplo: placa de un comprobador de cerca eléctrica, R10 se calentó, el aparato ya no funciona...",
+  questionLabel: "¿Qué quieres saber?",
+  questionPlaceholder: "Ejemplo: ¿qué está roto y qué pieza con qué valor debo cambiar?",
+  directAnswer: "Respuesta",
+  technicalData: "Datos técnicos",
+  conditionTitle: "Estado y repuesto",
+  replacementPart: "Repuesto",
+  repairNotes: "Notas de reparación",
+  basisRead: "leído",
+  basisDecoded: "decodificado",
+  basisStandard: "según norma",
+  basisEstimated: "estimado",
   loadDemoScan: "Cargar demo de captura",
   clearDemoScan: "Borrar demo de captura",
   demoScanLoaded: "Demo de captura cargada.",
@@ -2284,6 +2328,7 @@ const elements = {
   previewWrap: document.querySelector("#previewWrap"),
   previewGrid: document.querySelector("#previewGrid"),
   notes: document.querySelector("#notes"),
+  question: document.querySelector("#question"),
   analyzeBtn: document.querySelector("#analyzeBtn"),
   demoScanBtn: document.querySelector("#demoScanBtn"),
   scanMode: document.querySelector("#scanMode"),
@@ -2588,7 +2633,8 @@ elements.analyzeBtn.addEventListener("click", async () => {
         projectName: getSelectedProjectName(),
         measurements: getMeasurements(),
         language: getLanguage(),
-        notes: elements.notes.value.trim()
+        notes: elements.notes.value.trim(),
+        question: elements.question.value.trim()
       })
     });
 
@@ -4379,7 +4425,8 @@ async function prepareImage(file, slot, slotLabel) {
   const dataUrl = await readFileAsDataUrl(file);
   const image = await loadImage(dataUrl);
 
-  const maxSide = slot === "markings" ? 1600 : 1400;
+  // Higher resolution so the AI can read colour bands and small stamped text.
+  const maxSide = slot === "markings" ? 2560 : 2048;
   const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
   const width = Math.max(1, Math.round(image.width * scale));
   const height = Math.max(1, Math.round(image.height * scale));
@@ -4392,7 +4439,7 @@ async function prepareImage(file, slot, slotLabel) {
   context.drawImage(image, 0, 0, width, height);
 
   const outputMimeType = "image/jpeg";
-  const targetChars = slot === "markings" ? 1_900_000 : 1_550_000;
+  const targetChars = slot === "markings" ? 3_000_000 : 2_400_000;
   let quality = slot === "markings" ? 0.88 : 0.84;
   let compressed = canvas.toDataURL(outputMimeType, quality);
   while (compressed.length > targetChars && quality > 0.64) {
@@ -4544,6 +4591,7 @@ function clearScreenshotDemo() {
   editingKnownPartId = null;
   screenshotDemoActive = false;
   elements.notes.value = "";
+  elements.question.value = "";
   elements.scanMode.value = "auto";
   resetPhotoInputs();
   fillVerificationChecklist({});
@@ -4760,6 +4808,7 @@ function paintResult() {
   renderList(elements.checksList, result.recommendedChecks);
   renderList(elements.warningsList, result.uncertaintyWarnings);
   renderList(elements.missingList, result.missingEvidence);
+  paintExpertSections(result);
   paintResultTop(result, confidence);
 }
 
@@ -4898,8 +4947,72 @@ function normalizeResult(result) {
     recommendedChecks: toArray(result.recommendedChecks),
     uncertaintyWarnings: toArray(result.uncertaintyWarnings),
     missingEvidence: toArray(result.missingEvidence),
-    isMechanicalComponent: result.isMechanicalComponent !== false
+    isMechanicalComponent: result.isMechanicalComponent !== false,
+    directAnswer: result.directAnswer || "",
+    technicalData: normalizeTechnicalData(result.technicalData),
+    condition: result.condition || "",
+    faultFindings: toArray(result.faultFindings),
+    replacementPart: result.replacementPart || "",
+    repairNotes: toArray(result.repairNotes)
   };
+}
+
+function normalizeTechnicalData(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .filter(row => row && typeof row === "object" && String(row.property || "").trim() && String(row.value || "").trim())
+    .map(row => ({
+      property: String(row.property).trim(),
+      value: String(row.value).trim(),
+      basis: ["read", "decoded", "standard", "estimated"].includes(row.basis) ? row.basis : "estimated",
+      note: String(row.note || "").trim()
+    }));
+}
+
+function basisLabel(basis) {
+  return t({ read: "basisRead", decoded: "basisDecoded", standard: "basisStandard", estimated: "basisEstimated" }[basis] || "basisEstimated");
+}
+
+function paintExpertSections(result) {
+  const answer = document.querySelector("#directAnswer");
+  if (!answer) return;
+  answer.textContent = result.directAnswer || "";
+  document.querySelector("#answerSection").classList.toggle("is-hidden", !result.directAnswer);
+
+  const table = document.querySelector("#techDataTable");
+  table.replaceChildren();
+  for (const row of toArray(result.technicalData)) {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.textContent = row.property;
+    const td = document.createElement("td");
+    const value = document.createElement("b");
+    value.textContent = row.value;
+    const tag = document.createElement("span");
+    tag.className = `basis-tag is-${row.basis}`;
+    tag.textContent = basisLabel(row.basis);
+    td.append(value, " ", tag);
+    if (row.note) {
+      const note = document.createElement("small");
+      note.textContent = row.note;
+      td.append(note);
+    }
+    tr.append(th, td);
+    table.appendChild(tr);
+  }
+  document.querySelector("#techDataSection").classList.toggle("is-hidden", !toArray(result.technicalData).length);
+
+  document.querySelector("#conditionText").textContent = result.condition || "";
+  renderList(document.querySelector("#faultList"), result.faultFindings);
+  document.querySelector("#replacementPart").textContent = result.replacementPart || "";
+  document.querySelector("#replacementRow").classList.toggle("is-hidden", !result.replacementPart);
+  document.querySelector("#conditionSection").classList.toggle(
+    "is-hidden",
+    !result.condition && !toArray(result.faultFindings).length && !result.replacementPart
+  );
+
+  renderList(document.querySelector("#repairList"), result.repairNotes);
+  document.querySelector("#repairSection").classList.toggle("is-hidden", !toArray(result.repairNotes).length);
 }
 
 function toArray(value) {
@@ -5123,6 +5236,13 @@ function formatResultText(result, source) {
     "",
     `Technician notes: ${elements.resultNotes.value.trim() || "None"}`,
     `Measurements: ${formatMeasurementsText(latestResult?.measurements || {})}`,
+    "",
+    `Answer: ${result.directAnswer || "Not provided"}`,
+    formatTextList("Technical data", toArray(result.technicalData).map(row => `${row.property}: ${row.value} (${basisLabel(row.basis)})${row.note ? ` - ${row.note}` : ""}`)),
+    `Condition: ${result.condition || "Not provided"}`,
+    formatTextList("Fault findings", result.faultFindings),
+    `Replacement part: ${result.replacementPart || "Not provided"}`,
+    formatTextList("Repair notes", result.repairNotes),
     "",
     `Evidence: ${result.evidenceSummary || "Not provided"}`,
     `Likely function: ${result.likelyFunction || "Not provided"}`,
@@ -6153,6 +6273,8 @@ function buildReportMarkup(scan) {
       </div>
     </section>
 
+    ${reportExpertSections(result)}
+
     ${facts.length ? `<section class="tsr-block">
       <h2>${escapeHtml(t("reportKeyFacts"))}</h2>
       <table class="tsr-table">${facts.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("")}</table>
@@ -6229,6 +6351,27 @@ function verificationStatusText(status) {
     unverified: "unverified"
   }[status] || "unverified";
   return t(key);
+}
+
+function reportExpertSections(result) {
+  const parts = [];
+  if (result.directAnswer) {
+    parts.push(`<section class="tsr-block tsr-answer"><h2>${escapeHtml(t("directAnswer"))}</h2><p>${escapeHtml(result.directAnswer)}</p></section>`);
+  }
+  const rows = toArray(result.technicalData);
+  if (rows.length) {
+    parts.push(`<section class="tsr-block"><h2>${escapeHtml(t("technicalData"))}</h2><table class="tsr-table">${rows.map(row => `<tr><th>${escapeHtml(row.property)}</th><td><strong>${escapeHtml(row.value)}</strong> <em>(${escapeHtml(basisLabel(row.basis))})</em>${row.note ? `<br><small>${escapeHtml(row.note)}</small>` : ""}</td></tr>`).join("")}</table></section>`);
+  }
+  const condition = [
+    result.condition ? `<p>${escapeHtml(result.condition)}</p>` : "",
+    toArray(result.faultFindings).length ? `<ul>${toArray(result.faultFindings).map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : "",
+    result.replacementPart ? `<p><strong>${escapeHtml(t("replacementPart"))}:</strong> ${escapeHtml(result.replacementPart)}</p>` : "",
+    reportList(t("repairNotes"), result.repairNotes)
+  ].join("");
+  if (condition.trim()) {
+    parts.push(`<section class="tsr-block"><h2>${escapeHtml(t("conditionTitle"))}</h2>${condition}</section>`);
+  }
+  return parts.join("");
 }
 
 function reportList(label, items) {

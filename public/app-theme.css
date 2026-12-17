@@ -1604,3 +1604,65 @@ body.is-result-view .result-top.has-photo {
   height: 26px;
   stroke-width: 1.7;
 }
+
+/* ---- Expert result (Build 20261217-2): question field, answer, technical data ---- */
+.ask-panel {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 12px;
+}
+.ask-panel textarea { width: 100%; }
+.answer-card {
+  border-color: var(--accent-soft-border);
+  background: linear-gradient(180deg, var(--accent-soft), transparent 140%);
+}
+.answer-card p {
+  font-size: 1.02rem;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.tech-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+.tech-data-table th,
+.tech-data-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.tech-data-table tr:last-child th,
+.tech-data-table tr:last-child td { border-bottom: 0; }
+.tech-data-table th {
+  width: 38%;
+  color: var(--muted);
+  font-weight: 500;
+}
+.tech-data-table td small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.basis-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.basis-tag.is-read,
+.basis-tag.is-decoded {
+  border-color: var(--accent-soft-border);
+  color: var(--accent-strong);
+}
+.basis-tag.is-estimated { border-style: dashed; }
+.replacement-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
