@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261215-5";
+const appBuildVersion = "20261217-1";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -67,6 +67,7 @@ const measurementPresetMap = {
   belt: ["lengthMm", "widthMm", "diameterMm", "materialConfirmed"],
   valve: ["diameterMm", "threadPitchMm", "materialConfirmed"],
   motor: ["lengthMm", "widthMm", "diameterMm", "materialConfirmed"],
+  electronic: ["lengthMm", "widthMm"],
   profile: ["lengthMm", "widthMm", "materialConfirmed"]
 };
 
@@ -88,6 +89,7 @@ const measurementPresetText = {
   belt: "For belt or chain drives, capture tooth/chain profile, pitch clues, width, and pulley or sprocket markings.",
   valve: "For valves and fittings, capture port size, thread, flow arrow, material, and stamped codes.",
   motor: "For motors or gearboxes, capture the nameplate, shaft, mounting face, and connector details.",
+  electronic: "For circuit boards, photograph the printed labels (R1, C3 ...) and colour bands up close and note which device the board comes from.",
   profile: "For profiles or extrusions, capture the cross-section, length, hole pattern, and material."
 };
 
@@ -109,6 +111,7 @@ const measurementPresetTextDe = {
   belt: "Bei Riemen- oder Kettenantrieben: Zahn-/Kettenprofil, Teilungshinweise, Breite und Markierungen erfassen.",
   valve: "Bei Ventilen und Fittings: Anschlussgröße, Gewinde, Flusspfeil, Material und Codes erfassen.",
   motor: "Bei Motoren oder Getrieben: Typenschild, Welle, Montagefläche und Anschlüsse erfassen.",
+  electronic: "Bei Platinen: Bestückungsdruck (R1, C3 …) und Farbringe nah fotografieren und notieren, aus welchem Gerät die Platine stammt.",
   profile: "Bei Profilen: Querschnitt, Länge, Lochbild und Material erfassen."
 };
 
@@ -130,6 +133,7 @@ const measurementPresetTextFr = {
   belt: "Pour transmissions, capturez profil dent/chaîne, pas, largeur et marquages.",
   valve: "Pour vannes et raccords, capturez taille de port, filetage, flèche de flux, matériau et codes.",
   motor: "Pour moteurs ou réducteurs, capturez plaque signalétique, arbre, face de montage et connecteurs.",
+  electronic: "Pour les cartes électroniques, photographiez de près les repères (R1, C3 …) et les anneaux de couleur, et notez l’appareil d’origine.",
   profile: "Pour profilés, capturez section, longueur, motif de trous et matériau."
 };
 
@@ -151,6 +155,7 @@ const measurementPresetTextEs = {
   belt: "Para transmisiones, captura perfil de diente/cadena, paso, anchura y marcas.",
   valve: "Para válvulas y racores, captura tamaño de puerto, rosca, flecha de flujo, material y códigos.",
   motor: "Para motores o reductores, captura placa, eje, cara de montaje y conectores.",
+  electronic: "En placas electrónicas, fotografía de cerca las referencias (R1, C3 …) y los anillos de color, y anota de qué aparato procede.",
   profile: "Para perfiles, captura sección, longitud, patrón de agujeros y material."
 };
 
@@ -258,6 +263,7 @@ const translations = {
     modeBelt: "Belt / chain drive",
     modeValve: "Valve / fitting",
     modeMotor: "Motor / gearbox",
+    modeElectronic: "Electronics / circuit board",
     modeProfile: "Profile / extrusion",
     project: "Project",
     newProjectName: "New project name",
@@ -788,6 +794,7 @@ const translations = {
     modeBelt: "Riemen- / Kettenantrieb",
     modeValve: "Ventil / Fitting",
     modeMotor: "Motor / Getriebe",
+    modeElectronic: "Elektronik / Platine",
     modeProfile: "Profil / Strangpressprofil",
     project: "Projekt",
     newProjectName: "Neuer Projektname",
@@ -1322,6 +1329,7 @@ translations.fr = {
   modeBelt: "Transmission courroie / chaîne",
   modeValve: "Vanne / raccord",
   modeMotor: "Moteur / réducteur",
+  modeElectronic: "Électronique / carte",
   modeProfile: "Profile / extrusion",
   project: "Projet",
   newProjectName: "Nouveau nom de projet",
@@ -1822,6 +1830,7 @@ translations.es = {
   modeBelt: "Transmisión correa / cadena",
   modeValve: "Válvula / racor",
   modeMotor: "Motor / reductor",
+  modeElectronic: "Electrónica / placa",
   modeProfile: "Perfil / extrusión",
   project: "Proyecto",
   newProjectName: "Nuevo nombre de proyecto",

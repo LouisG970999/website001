@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261215-5";
+const SERVER_VERSION = "20261217-1";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -260,8 +260,20 @@ async function handleAnalyze(req, res) {
 // Liability: no scan result may ever claim 100 % certainty.
 const MAX_CONFIDENCE = 0.95;
 const NOT_A_COMPONENT_MAX_CONFIDENCE = 0.2;
+// Safety net: the model sometimes flags circuit boards and electronic parts as
+// "not a component". If its own description names a technical part, trust that.
+const TECHNICAL_PART_PATTERN = /leiterplatte|platine|circuit board|\bpcb\b|printed circuit|widerstand|resistor|kondensator|capacitor|diode|transistor|relais|relay|glimmlampe|neon lamp|glow lamp|sicherung|\bfuse\b|carte (électronique|de circuit)|résistance|condensateur|placa (de circuito|electrónica)|resistencia|condensador/i;
+function looksLikeTechnicalPart(result) {
+  const text = [result.componentName, result.detectedCategory, result.componentFamily, result.category]
+    .filter(value => typeof value === "string")
+    .join(" ");
+  return TECHNICAL_PART_PATTERN.test(text);
+}
 function capConfidence(result) {
   if (!result || typeof result !== "object") return result;
+  if (result.isMechanicalComponent === false && looksLikeTechnicalPart(result)) {
+    result = { ...result, isMechanicalComponent: true };
+  }
   let value = Number(result.confidence);
   if (value > 1 && value <= 100) value /= 100; // tolerate percent values
   let confidence = Number.isFinite(value) ? Math.max(0, Math.min(MAX_CONFIDENCE, value)) : 0;
@@ -445,8 +457,8 @@ function buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, p
   };
 
   const prompt = [
-    "Identify the mechanical component shown in the provided image or images.",
-    "This is for a mechanical/industrial component scanner used with real workshop photos.",
+    "Identify the technical component shown in the provided image or images.",
+    "This is a scanner for mechanical, industrial, electromechanical and electronic components and spare parts, used with real workshop and repair photos.",
     `Answer language: ${language.label}. Return every user-facing string in this language, including lists, warnings, and recommended checks.`,
     `Selected scan mode: ${scanMode.label}.`,
     scanMode.prompt,
@@ -467,13 +479,15 @@ function buildAnalysisRequest({ notes, scanMode, photoChecklist, measurements, p
     "If the part is a fastener, include likely fastener type and what evidence supports it. If the part is a bearing, include bearing subtype and visible seal/row/alignment clues.",
     "If the part belongs to hydraulics/pneumatics, focus on fitting type, port/thread shape, sealing surface, hose/tube connection, and pressure-related clues.",
     "If the part is electrical/mechatronic, focus on connector style, sensor body, actuator features, cable exit, labels, and mounting form.",
+    "If the part is electronic (circuit board/PCB, assembled board or module, resistor, capacitor, diode, transistor, IC, relay, fuse, glow/neon lamp, transformer, coil, connector or terminal block), focus on: reference designators printed on the board (R1, C3, D2, ...), resistor colour bands (read them in order and give the resulting value and tolerance, and say if the reading is uncertain), printed values, voltage or current ratings, package type (axial, radial, THT, SMD), the device the board probably belongs to, and visible damage such as burn marks, cracks, bulging or broken solder joints.",
+    "If the user notes name the device or the part (for example an electric fence energizer or tester), use that as context and say which conclusions depend on it.",
     "If markings are unreadable, set markingsText to a short statement saying that no readable markings are visible.",
     "evidenceSummary should explain the main visual clues behind the identification in one short paragraph.",
     "visibleFeatures should name concrete observed features, not assumptions.",
     "identificationAlternatives should list plausible alternatives only when they are genuinely possible from the image, with a short reason for each.",
     "recommendedChecks should be practical next steps a technician can do, such as measure OD/ID/width, thread pitch, count teeth, inspect markings, or photograph a side view.",
     "missingEvidence should list the information that prevents exact identification.",
-    "Set isMechanicalComponent to false when the main subject is not a mechanical, industrial or electromechanical component or spare part, for example a TV, phone, whole household appliance, vehicle, person, animal, food, room, screen or document. In that case do not guess a part type: say in componentName what is visible, set confidence to at most 0.2, and use recommendedNextPhoto to ask for a close photo of a single component.",
+    "isMechanicalComponent means 'is a technical component or spare part' and must be true for mechanical, industrial, electromechanical and electronic parts, including circuit boards, assembled PCBs, electronic modules and single electronic components, also when they were taken out of a consumer device. Set it to false only when the main subject is not a technical part at all or is a whole finished device seen from outside, for example a complete TV, phone, household appliance, vehicle, person, animal, food, room, screen or document. In that case do not guess a part type: say in componentName what is visible, set confidence to at most 0.2, and use recommendedNextPhoto to ask for a close photo of a single component.",
     "Confidence must be a number from 0 to 0.95; never claim certainty. Keep confidence under 0.75 when no readable markings or scale are visible, and under 0.6 when the image is blurry, cropped, or shows only one ambiguous view.",
     notes ? `User notes: ${notes}` : "User notes: none"
   ].join("\n");
@@ -510,7 +524,7 @@ function chooseModelTier({ scanMode, images, measurements }) {
   const mode = scanMode?.label || "";
   const hasManyImages = images.length >= 3;
   const hasMeasurements = measurements.length > 0;
-  const specialistMode = /Bearing|Hydraulic|pneumatic|Sensor|actuator|Linear/i.test(mode);
+  const specialistMode = /Bearing|Hydraulic|pneumatic|Sensor|actuator|Linear|Electronic/i.test(mode);
   if (hasManyImages || specialistMode || hasMeasurements) {
     return "strong";
   }
@@ -604,6 +618,10 @@ function normalizeScanMode(value) {
     motor: {
       label: "Motor or gearbox",
       prompt: "Prioritize nameplate data, shaft and keyway, mounting flange or foot pattern, housing style, connector/terminal details, ratio or power markings, and manufacturer clues."
+    },
+    electronic: {
+      label: "Electronic part or circuit board",
+      prompt: "Prioritize board layout, reference designators, resistor colour bands and their value, printed component values and ratings, package types, connectors and terminals, the device the board likely belongs to, and visible damage such as burn marks, cracks or broken solder joints."
     },
     profile: {
       label: "Profile or extrusion",
