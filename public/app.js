@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261217-4";
+const appBuildVersion = "20261217-5";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -279,6 +279,10 @@ const translations = {
     photoViewerOpen: "View photo large",
     photoViewerClose: "Close",
     photoViewerHint: "Tap the photo to zoom 1:1",
+    photoReplace: "Replace",
+    photoRemove: "Remove",
+    photoRemoveAll: "Remove all photos",
+    photosTooMany: "Only {count} photos per scan; extra photos were skipped.",
     questionPlaceholder: "Example: What is broken, and which part with which value do I need to replace?",
     directAnswer: "Answer",
     technicalData: "Technical data",
@@ -824,6 +828,10 @@ const translations = {
     photoViewerOpen: "Foto groß ansehen",
     photoViewerClose: "Schließen",
     photoViewerHint: "Foto antippen für 1:1-Zoom",
+    photoReplace: "Ersetzen",
+    photoRemove: "Entfernen",
+    photoRemoveAll: "Alle Fotos entfernen",
+    photosTooMany: "Pro Scan gehen {count} Fotos, weitere wurden übersprungen.",
     questionPlaceholder: "Beispiel: Was ist kaputt und welches Teil mit welchem Wert muss ich tauschen?",
     directAnswer: "Antwort",
     technicalData: "Technische Daten",
@@ -1373,6 +1381,10 @@ translations.fr = {
   photoViewerOpen: "Voir la photo en grand",
   photoViewerClose: "Fermer",
   photoViewerHint: "Touchez la photo pour zoomer 1:1",
+  photoReplace: "Remplacer",
+  photoRemove: "Retirer",
+  photoRemoveAll: "Retirer toutes les photos",
+  photosTooMany: "{count} photos maximum par scan ; les autres ont été ignorées.",
   questionPlaceholder: "Exemple : qu’est-ce qui est défectueux et quelle pièce de quelle valeur dois-je remplacer ?",
   directAnswer: "Réponse",
   technicalData: "Données techniques",
@@ -1888,6 +1900,10 @@ translations.es = {
   photoViewerOpen: "Ver foto en grande",
   photoViewerClose: "Cerrar",
   photoViewerHint: "Toca la foto para ampliar 1:1",
+  photoReplace: "Reemplazar",
+  photoRemove: "Quitar",
+  photoRemoveAll: "Quitar todas las fotos",
+  photosTooMany: "Máximo {count} fotos por scan; las demás se omitieron.",
   questionPlaceholder: "Ejemplo: ¿qué está roto y qué pieza con qué valor debo cambiar?",
   directAnswer: "Respuesta",
   technicalData: "Datos técnicos",
@@ -2550,23 +2566,67 @@ for (const button of elements.navButtons) {
 
 for (const input of elements.slotInputs) {
   input.addEventListener("change", async event => {
-    const file = event.target.files?.[0];
+    const files = Array.from(event.target.files || []);
     const slot = event.target.dataset.slot;
-    const label = getSlotLabel(slot);
     clearError();
+    event.target.value = "";
+    if (!files.length) return;
+    await addImageFiles(files, slot);
+  });
+}
 
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      showError(t("chooseImage"));
-      return;
+// Several photos at once: the first goes into the chosen slot, the rest into free slots.
+async function addImageFiles(files, startSlot) {
+  const images = files.filter(file => file.type.startsWith("image/") || isHeicFile(file));
+  if (!images.length) {
+    showError(t("chooseImage"));
+    return;
+  }
+  const targets = [startSlot];
+  const used = new Set(preparedImages.map(image => image.slot));
+  used.add(startSlot);
+  for (const slot of slotOrder) {
+    if (targets.length >= images.length) break;
+    if (!used.has(slot)) {
+      targets.push(slot);
+      used.add(slot);
     }
-
+  }
+  if (images.length > targets.length) showToast(t("photosTooMany", { count: slotOrder.length }));
+  for (let index = 0; index < targets.length; index += 1) {
     try {
-      await addImageFile(file, slot, label);
+      await addImageFile(images[index], targets[index], getSlotLabel(targets[index]));
     } catch (error) {
       showError(error.message);
     }
-  });
+  }
+}
+
+function removeImage(slot) {
+  preparedImages = preparedImages.filter(image => image.slot !== slot);
+  const card = elements.slotCards.find(item => item.dataset.slotCard === slot);
+  if (card) card.classList.remove("is-complete");
+  const checkbox = elements.checklistInputs.find(input => input.value === slotChecklistMap[slot]);
+  if (checkbox) checkbox.checked = false;
+  if (activePasteSlot === slot) activePasteSlot = null;
+  renderPreviews(preparedImages);
+  elements.analyzeBtn.disabled = preparedImages.length === 0;
+  updateScanQuality();
+}
+
+function removeAllImages() {
+  preparedImages = [];
+  activePasteSlot = null;
+  resetPhotoInputs();
+  renderPreviews(preparedImages);
+  elements.analyzeBtn.disabled = true;
+  updateScanQuality();
+}
+
+function replaceImage(slot) {
+  const input = elements.slotInputs.find(item => item.dataset.slot === slot);
+  activePasteSlot = slot;
+  if (input) input.click();
 }
 
 for (const card of elements.slotCards) {
@@ -4329,6 +4389,7 @@ async function handlePaste(event) {
   }
 
   const slot = choosePasteSlot();
+  activePasteSlot = null;
   try {
     await addImageFile(file, slot, getSlotLabel(slot));
     showToast(t("pastedImage", { slot: getSlotLabel(slot) }));
@@ -4481,9 +4542,22 @@ async function prepareImage(file, slot, slotLabel) {
 function renderSlotPhotos(images) {
   for (const card of elements.slotCards) {
     const image = images.find(item => item.slot === card.dataset.slotCard);
+    card.querySelector(".slot-remove")?.remove();
     if (image?.previewUrl) {
       card.style.setProperty("--slot-photo", `url("${image.previewUrl}")`);
       card.classList.add("has-photo");
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "slot-remove";
+      remove.setAttribute("aria-label", t("photoRemove"));
+      remove.title = t("photoRemove");
+      remove.textContent = "×";
+      remove.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        removeImage(card.dataset.slotCard);
+      });
+      card.appendChild(remove);
     } else {
       card.style.removeProperty("--slot-photo");
       card.classList.remove("has-photo");
@@ -4517,12 +4591,27 @@ function renderPreviews(images) {
       size: formatBytes(image.compressedBytes || 0)
     });
     caption.append(title, details);
-    item.append(img, caption);
+    const actions = document.createElement("div");
+    actions.className = "preview-actions";
+    const replace = document.createElement("button");
+    replace.type = "button";
+    replace.className = "preview-action";
+    replace.textContent = t("photoReplace");
+    replace.addEventListener("click", () => replaceImage(image.slot));
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "preview-action is-danger";
+    remove.textContent = t("photoRemove");
+    remove.addEventListener("click", () => removeImage(image.slot));
+    actions.append(replace, remove);
+    item.append(img, caption, actions);
     elements.previewGrid.appendChild(item);
   }
 
   elements.previewWrap.classList.remove("is-hidden");
 }
+
+document.querySelector("#removeAllPhotosBtn")?.addEventListener("click", removeAllImages);
 
 // Full-screen photo view: tap to toggle 1:1 zoom, Esc / button / backdrop closes.
 function openPhotoViewer(url, caption = "") {
