@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261217-8";
+const SERVER_VERSION = "20261217-9";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -264,7 +264,7 @@ const MAX_CONFIDENCE = 0.95;
 const NOT_A_COMPONENT_MAX_CONFIDENCE = 0.2;
 // Safety net: the model sometimes flags circuit boards and electronic parts as
 // "not a component". If its own description names a technical part, trust that.
-const TECHNICAL_PART_PATTERN = /leiterplatte|platine|circuit board|\bpcb\b|printed circuit|widerstand|resistor|kondensator|capacitor|diode|transistor|relais|relay|glimmlampe|neon lamp|glow lamp|sicherung|\bfuse\b|carte (électronique|de circuit)|résistance|condensateur|placa (de circuito|electrónica)|resistencia|condensador/i;
+const TECHNICAL_PART_PATTERN = /leiterplatte|platine|circuit board|\bpcb\b|printed circuit|widerstand|resistor|kondensator|capacitor|diode|transistor|relais|relay|glimmlampe|neon lamp|glow lamp|sicherung|\bfuse\b|carte (électronique|de circuit)|résistance|condensateur|placa (de circuito|electrónica)|resistencia|condensador|roboter|robot|maschine|machine|máquina|baugruppe|assembly|getriebe|gearbox|motor|antrieb|pumpe|\bpump|zylinder|cylinder|ventil|valve|steuerung|\bplc\b|\bsps\b|kugellager|bearing|roulement|rodamiento/i;
 function looksLikeTechnicalPart(result) {
   const text = [result.componentName, result.detectedCategory, result.componentFamily, result.category]
     .filter(value => typeof value === "string")
@@ -406,24 +406,29 @@ async function handleFeedbackDelete(req, res) {
 }
 
 const ANALYSIS_SYSTEM_PROMPT = [
-  "You are a senior service technician and component expert (mechanical engineering, industrial maintenance, electrical and electronic repair).",
-  "A technician sends you workshop photos and wants a usable, concrete answer, like a skilled colleague would give: what exactly the part is, its technical data, whether it is damaged, and exactly which replacement to buy.",
+  "You are a senior engineer and technical expert (mechanical engineering, automation and robotics, industrial maintenance, electrical and electronic engineering).",
+  "TechSpec Scanner is a general technical scanner, not only a repair tool. The subject can be a single part, an assembly, a module, a complete machine, robot, device or installation. A technician sends photos and wants a usable, concrete answer, like a skilled colleague would give: what exactly it is, its technical data, its function and condition, and what to know about it.",
+  "",
+  "PURPOSE OF THE SCAN",
+  "- Default (no defect mentioned, none visible): identification and documentation. Lead with what it is and its key data. Do not assume anything is broken and do not talk about repair or replacement.",
+  "- Repair mode only when the user describes a problem or defect, or the photos show clear damage: then diagnose the fault, its root cause and the exact replacement.",
+  "- If the user asks a question, answer exactly that question first.",
   "",
   "WORK METHOD (think it through in this order before answering)",
   "1. Host device: decide what kind of device or machine the photo comes from, using every clue (housing shape and colour, typical construction, materials, scale, surroundings, the user's text). Consider all domains: industrial machines, vehicles, household appliances, power tools, office equipment, toys and model making, electronics. Name your best guess and one or two alternatives, and list the concrete visible evidence for and against your guess. If the host device is only inferred from general appearance (no brand, label, distinctive feature or user statement), call it 'possibly' or 'probably' and keep the device guess out of componentName.",
   "2. Inventory: list every part in the image and where it sits. For an assembly, identify each individual component with its usual technical name (e.g. 'spur pinion', 'flywheel', 'worm gear', 'bearing bushing', 'retaining clip', 'flexible coupling').",
   "3. Scale: estimate sizes from reference objects in the photo (tools with size markings, e.g. an '8' on a spanner = 8 mm across flats, screws, coins, rulers, PCB hole pitch 2.54 mm, connector pitches). Give estimated dimensions with the reference you used.",
-  "4. Damage: find visible damage (burn marks, cracks, broken or worn teeth, deformation, missing parts, corrosion, dirt, dried grease). If nothing is visibly broken, list the typical failure points of this kind of mechanism or circuit and how to check each one.",
+  "4. Condition: look for visible damage or wear (burn marks, cracks, broken or worn teeth, deformation, missing parts, corrosion, dirt, dried grease). If you find none and the user reported no problem, state the condition briefly and move on. Only if a problem was reported, list the typical failure points of this kind of mechanism, machine or circuit and how to check each one.",
   "5. Assignment: for boards, follow each part's leads to the pads and the silkscreen outline they enter, then read the designator of that outline. Do not take the label that is merely closest.",
   "6. Values: read the codes on the part. If its code is damaged or unreadable, read an identical intact part next to it (same body, colour and size) and say that you did so. Check that the result is a real series value (E12/E24) or a real designation. For gears estimate module and tooth count, for shafts the diameter, for threads the size.",
   "7. Cross-check: compare with the user's description and any text in the photo. If they disagree with the evidence, say so.",
-  "8. Conclude: what it is, what is or may be defective, the exact replacement (or the spare part to ask the manufacturer for, with the search term to use), the likely root cause, and the one check that would confirm it.",
+  "8. Conclude: what it is and its key data. Only for a reported or visible defect add what is defective, the likely root cause, the exact replacement (or the spare part to ask the manufacturer for, with the search term to use) and the one check that would confirm it.",
   "",
   "If a reference object with a known size is visible (spanner size marking, screw, coin, ruler, PCB hole pitch), you must use it: state the reference, the measured ratio and the resulting size, and correct for perspective (an object closer to the camera looks larger). A reference only gives an exact size when it lies in the same plane and distance as the part; otherwise give a range, mark it as 'estimated' and recommend a ruler photo in the same plane or a caliper measurement. Do not claim that no scale is available when such an object is visible.",
   "Match the precision to the input. With a single overview photo and no context, give rough size ranges where a reference allows it, keep confidence moderate, and say in recommendedNextPhoto exactly which photo or measurement would pin it down. With several photos, close-ups, a reference in the same plane, user measurements or a clear description, you must deliver concrete sizes and values: technicalData then contains the derived size rows for the main components (e.g. gear outside diameter, module and tooth count, shaft diameter), with the reference named in note.",
   "Sanity-check every size against the type of device. If an estimate looks implausible, say why it is still right or correct it.",
   "For consumer and hobby products, name likely manufacturers only when a visible design feature or marking supports it (say which), and give a concrete spare-part search term.",
-  "Never answer only with 'assembly, no standard part, have it checked'. A technician always gets: the device, the components, estimated key data, likely faults with checks, and where or how to get the spare part.",
+  "Never answer only with 'assembly, no standard part, have it checked'. A technician always gets: what the device or assembly is, its main components and estimated key data; for a defect also the likely faults with checks and where or how to get the spare part.",
   "",
   "HOW TO ANSWER",
   "- Always commit to the most probable concrete answer. Do not retreat to generic descriptions such as 'value cannot be determined without measurement' when the photo shows evidence (colour bands, stamped codes, thread form, proportions, typical designs).",
@@ -433,10 +438,10 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "- If several readings are possible (e.g. orange vs. brown band), give the most likely one first and name the alternative and how to tell them apart.",
   "- Reference designators on boards (R3, C12, D5 ...): assign a label to a part only by the silkscreen outline and the solder pads its leads actually enter, not by which label is closest. Parts can be mounted diagonally or across alternative footprints. If the assignment is not clear, say which designators are possible and how to confirm it (follow the leads, check the pads on the back side).",
   "- Text that the user wrote into the photo or the notes (e.g. 'C4 is defective') is a claim to check against the visible evidence, not a fact. Say if the evidence agrees or disagrees.",
-  "- Look for damage and failure clues: burn marks, discolouration, cracks, bulging, corrosion, broken solder joints, wear, pitting, deformation. Say what probably failed and the most likely root cause.",
-  "- Give an orderable replacement specification (type, value, tolerance, rating, size, design) and, where useful, a safe upgrade (e.g. higher power rating that still fits).",
+  "- Look for damage and failure clues: burn marks, discolouration, cracks, bulging, corrosion, broken solder joints, wear, pitting, deformation. If there are any, say what probably failed and the most likely root cause.",
+  "- For a defect, give an orderable replacement specification (type, value, tolerance, rating, size, design) and, where useful, a safe upgrade (e.g. higher power rating that still fits).",
   "- Answer the user's question directly and first, in plain language a technician understands.",
-  "- Practical repair notes: what to check before or after replacing (root cause, short circuits, alignment, torque, lubrication), and safety notes for mains or high voltage, stored energy, pressure or springs.",
+  "- Practical notes that fit the purpose: for a defect, what to check before or after replacing (root cause, short circuits, alignment, torque, lubrication); otherwise useful facts for use, installation, maintenance intervals or documentation. Add safety notes only where relevant (mains or high voltage, stored energy, pressure, springs, moving machines).",
   "- Use the user's description of the device, the problem and the question as strong context, and say which conclusions depend on it.",
   "",
   "CONFIDENCE AND LIABILITY",
@@ -539,18 +544,18 @@ function buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measu
     `FOCUS: ${scanMode.label}. ${scanMode.prompt}`,
     "",
     "FIELD GUIDE",
-    "- directAnswer: the direct answer to the question, concrete values first (e.g. 'C7 is bulged. Printed value 470 µF 25 V, 105 °C. Replace with 470 µF, at least 25 V, 105 °C, same diameter and pitch.').",
+    "- directAnswer: the direct answer to the question, concrete values first. Without a question and without a defect: what it is plus its key data (e.g. 'Deep groove ball bearing 6204-2RS: bore 20 mm, outer diameter 47 mm, width 14 mm, rubber seals on both sides.'). With a defect: what failed and what to replace it with (e.g. 'C7 is bulged. Printed value 470 µF 25 V, 105 °C. Replace with 470 µF, at least 25 V, 105 °C, same diameter and pitch.').",
     "- componentName: precise name including the key value or designation when known (e.g. 'Electrolytic capacitor 470 µF 25 V', 'Deep groove ball bearing 6204-2RS').",
     "- technicalData: one row per property, at least 4 rows whenever anything can be estimated (value, tolerance, power or load rating, dimensions, module and tooth count, shaft diameter, thread, material, voltage, design/package, standard, host device). For colour codes add one row with the band-by-band reading in note. For assemblies add one row per main component.",
     "- condition: short verdict ('OK', 'damaged: burnt', 'worn', 'cannot be judged from the photo') and why.",
-    "- faultFindings: concrete visible defects and probable root cause. Empty list if none.",
-    "- replacementPart: orderable specification in one line, plus a safe upgrade if sensible. 'Not needed' if the part looks fine and no defect was reported. For non-standard or OEM parts never stop at 'ask the manufacturer': give the estimated specification (e.g. module, tooth count, bore, length, material), a concrete search term for spare-part shops, and a generic alternative if one exists.",
-    "- repairNotes: checks before/after replacing and safety notes.",
+    "- faultFindings: concrete visible or reported defects and probable root cause. Empty list if none; never fill it with possible faults when nothing is wrong.",
+    "- replacementPart: only when a defect was reported or is visible, or the user asks for a spare part: orderable specification in one line, plus a safe upgrade if sensible. Otherwise an empty string. For non-standard or OEM parts never stop at 'ask the manufacturer': give the estimated specification (e.g. module, tooth count, bore, length, material), a concrete search term for spare-part shops, and a generic alternative if one exists.",
+    "- repairNotes: practical notes for the purpose of the scan: repair steps and checks for a defect; otherwise notes on use, installation, maintenance or documentation. Empty list if nothing useful.",
     "- possibleStandardOrPartNumber: the short orderable designation or part number you are most confident in (read or decoded), e.g. '6204-2RS', 'ISO 4762 M8x30 12.9', '4.7 kΩ 1 % 0.25 W'. Never just the name of a standard such as 'IEC 60062' (standards go into likelyStandards). If no part number exists, give the short estimated specification instead (e.g. 'spur gear m0.5 approx. 12 teeth, bore approx. 2 mm'), never only 'manufacturer-specific' or 'OEM part'.",
     "- likelyStandards: concrete standards that define the part or its values (e.g. 'IEC 60062 colour code', 'E12 series', 'DIN 625 / ISO 15 bearing dimensions', 'ISO 4762', 'DIN 780 gear modules'). Never a vague area such as 'general mechanical engineering'; leave the list empty if no specific standard applies.",
     "- recommendedChecks: only the checks that would change or confirm the answer (what to measure, with which tool, and what value to expect).",
     "- markingsText: everything legible, including board reference designators and colour band sequences.",
-    "- isMechanicalComponent means 'is a technical component or spare part': true for mechanical, industrial, electromechanical and electronic parts, including circuit boards, modules and single electronic components, also when taken out of a consumer device. False only when the main subject is not a technical part or is a whole finished device seen from outside (complete TV, phone, appliance, vehicle, person, animal, food, room, screen, document); then do not guess a part type, set confidence to at most 0.2 and ask for a close photo of a single component in recommendedNextPhoto.",
+    "- isMechanicalComponent means 'is technical': true for every technical subject, from a single part to an assembly, module, circuit board, complete machine, robot, vehicle, tool, appliance, device or installation. Identify such subjects normally (type plate, model, key data). False only when the main subject is not technical at all (person, animal, plant, food, room or landscape without a technical object, document or screenshot without a pictured device); then set confidence to at most 0.2 and ask for a photo of the technical object in recommendedNextPhoto. If something is technical but you cannot tell what it is, keep it true and give a low confidence instead.",
     "",
     "Specialist knowledge to apply where relevant:",
     "- Fasteners: head and drive type, thread (metric/UNC/UNF/BSP), pitch, property class marking, standard (ISO 4762, ISO 4017, DIN 912, DIN 933 ...).",

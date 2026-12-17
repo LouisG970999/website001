@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261217-8";
+const appBuildVersion = "20261217-9";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -286,9 +286,9 @@ const translations = {
     questionPlaceholder: "Example: What is broken, and which part with which value do I need to replace?",
     directAnswer: "Answer",
     technicalData: "Technical data",
-    conditionTitle: "Condition and replacement",
+    conditionTitle: "Condition",
     replacementPart: "Replacement part",
-    repairNotes: "Repair notes",
+    repairNotes: "Notes",
     basisRead: "read",
     basisDecoded: "decoded",
     basisStandard: "per standard",
@@ -835,9 +835,9 @@ const translations = {
     questionPlaceholder: "Beispiel: Was ist kaputt und welches Teil mit welchem Wert muss ich tauschen?",
     directAnswer: "Antwort",
     technicalData: "Technische Daten",
-    conditionTitle: "Zustand und Ersatzteil",
+    conditionTitle: "Zustand",
     replacementPart: "Ersatzteil",
-    repairNotes: "Reparaturhinweise",
+    repairNotes: "Hinweise",
     basisRead: "abgelesen",
     basisDecoded: "dekodiert",
     basisStandard: "laut Norm",
@@ -1388,9 +1388,9 @@ translations.fr = {
   questionPlaceholder: "Exemple : qu’est-ce qui est défectueux et quelle pièce de quelle valeur dois-je remplacer ?",
   directAnswer: "Réponse",
   technicalData: "Données techniques",
-  conditionTitle: "État et pièce de rechange",
+  conditionTitle: "État",
   replacementPart: "Pièce de rechange",
-  repairNotes: "Conseils de réparation",
+  repairNotes: "Remarques",
   basisRead: "lu",
   basisDecoded: "décodé",
   basisStandard: "selon norme",
@@ -1907,9 +1907,9 @@ translations.es = {
   questionPlaceholder: "Ejemplo: ¿qué está roto y qué pieza con qué valor debo cambiar?",
   directAnswer: "Respuesta",
   technicalData: "Datos técnicos",
-  conditionTitle: "Estado y repuesto",
+  conditionTitle: "Estado",
   replacementPart: "Repuesto",
-  repairNotes: "Notas de reparación",
+  repairNotes: "Notas",
   basisRead: "leído",
   basisDecoded: "decodificado",
   basisStandard: "según norma",
@@ -5403,9 +5403,9 @@ function formatResultText(result, source) {
     `Answer: ${result.directAnswer || "Not provided"}`,
     formatTextList("Technical data", toArray(result.technicalData).map(row => `${row.property}: ${row.value} (${basisLabel(row.basis)})${row.note ? ` - ${row.note}` : ""}`)),
     `Condition: ${result.condition || "Not provided"}`,
-    formatTextList("Fault findings", result.faultFindings),
-    `Replacement part: ${result.replacementPart || "Not provided"}`,
-    formatTextList("Repair notes", result.repairNotes),
+    toArray(result.faultFindings).length ? formatTextList("Fault findings", result.faultFindings) : "Fault findings: None",
+    result.replacementPart ? `Replacement part: ${result.replacementPart}` : null,
+    toArray(result.repairNotes).length ? formatTextList("Notes", result.repairNotes) : null,
     "",
     `Evidence: ${result.evidenceSummary || "Not provided"}`,
     `Likely function: ${result.likelyFunction || "Not provided"}`,
@@ -5426,7 +5426,7 @@ function formatResultText(result, source) {
     `AI disclaimer: ${safety.disclaimer}`,
     `Human verification required: ${safety.humanVerificationRequired ? "Yes" : "No"}`,
     `Not for sole safety-critical use: ${safety.notForSoleSafetyCriticalUse ? "Yes" : "No"}`
-  ].join("\n");
+  ].filter(line => line !== null).join("\n");
 }
 
 function buildResultFeedbackUrl() {
@@ -5450,7 +5450,8 @@ function buildResultFeedbackUrl() {
 }
 
 function formatTextList(label, items) {
-  const values = Array.isArray(items) && items.length ? items : [t("noDetails")];
+  if (!Array.isArray(items) || !items.length) return `${label}: None`;
+  const values = items;
   return `${label}:\n${values.map(item => `- ${item}`).join("\n")}`;
 }
 
