@@ -81,21 +81,7 @@
     update();
   }
 
-  // 3. Phone mockup: scan beam sweeps the photo, then rests. Loops calmly.
-  var phone = document.querySelector(".phone");
-  if (!phone) return;
-  var status = phone.querySelector(".status");
-  // Only the beam moves; the result stays fully readable at all times.
-  function cycle() {
-    phone.setAttribute("data-state", "scan");
-    if (status) status.textContent = document.documentElement.lang === "de" ? "Foto wird analysiert …" : "Analysing photo …";
-    setTimeout(function () {
-      phone.setAttribute("data-state", "done");
-      if (status) status.textContent = document.documentElement.lang === "de" ? "Ergebnis fertig · 2 Prüfungen offen" : "Result ready · 2 checks open";
-    }, 2400);
-  }
-  cycle();
-  setInterval(cycle, 9000);
+  // 3. Phone mockup: Scan-Ablauf steckt jetzt in motion.js
 })();
 
 // Feinschliff Dez. 2026: Maus-Licht, Handy-Neigung, Kärtchen, Wort-Einblendung, aktiver Schritt, Kachel-Einblendung

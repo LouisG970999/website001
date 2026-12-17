@@ -21,8 +21,9 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/motion.css">
 </head>
-<body>
+<body class="pg-home">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="header-inner">
@@ -30,18 +31,18 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav aria-label="Main">
       <ul class="nav" id="site-nav">
-        <li><a href="#how">How it works</a></li>
+        <li><a href="/features.html">Features</a></li>
+        <li><a href="/how-it-works.html">How it works</a></li>
         <li><a href="/support.html">Support</a></li>
-        <li><a href="/privacy.html">Privacy</a></li>
         <li><a class="lang-switch" href="/de/" hreflang="de" lang="de">Deutsch</a></li>
-        <li><a class="btn btn-primary" href="#join">Join the beta</a></li>
+        <li><a class="btn btn-primary" href="/beta.html">Join the beta</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
 <main id="main">
-<div class="navy has-bg bg-glass">
+<div class="navy has-bg bg-glass" data-fx="hero">
   <div class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <div>
@@ -49,8 +50,8 @@
         <h1 id="hero-title" class="cond"><span class="line">Photo in.</span><span class="line"><em>Part</em></span><span class="line">identified.</span></h1>
         <p class="lead">Photograph a bolt, a bearing or a seal. TechSpec Scanner suggests the component type, standard and key dimensions, shows the evidence behind every value, and tells you what to check with the calliper.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#join">Request beta access <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="#how">How it works</a>
+          <a class="btn btn-primary" href="/beta.html">Request beta access <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="/how-it-works.html">How it works</a>
         </div>
         <ul class="facts">
           <li><b>1–4</b> photos per scan</li>
@@ -94,59 +95,10 @@
     </div>
   </div>
 </div>
-
-<section class="section grid-paper" aria-labelledby="features-title">
+<section class="section paper-fx next-s" aria-label="Next">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <div><p class="eyebrow">Built for technical work</p><h2 id="features-title" class="cond">From photo to datasheet.</h2></div>
-      <p>No more flipping through catalogues. The app tells you what it sees, why it thinks so, and what it is not sure about.</p>
-    </div>
-    <div class="bento">
-      <article class="tile wide blue reveal"><span class="label">01 / Evidence</span><h3 class="cond">Evidence, not guesses</h3><p>Every result lists the visible evidence it is based on, a confidence value, open uncertainties and what to check next.</p></article>
-      <article class="tile reveal"><span class="label">02 / Library</span><h3 class="cond">Known parts</h3><p>Save verified components with your notes and corrections for later jobs.</p></article>
-      <article class="tile reveal"><span class="label">03 / Reports</span><h3 class="cond">Clean reports</h3><p>A readable PDF with photos, results and technician notes, plus JSON and CSV.</p></article>
-      <article class="tile wide reveal"><span class="label">04 / Local-first</span><h3 class="cond">Your data stays with you</h3><p>Scan history, known parts, projects and settings stay on your device. No account, no cloud sync, no tracking. Photos leave your device only when you request an analysis.</p></article>
-    </div>
-  </div>
-</section>
-
-<div class="navy has-bg" id="how">
-  <section class="section wrap" aria-labelledby="how-title">
-    <div class="sec-head reveal">
-      <div><p class="eyebrow">How it works</p><h2 id="how-title" class="cond">Four steps. No guesswork.</h2></div>
-      <p>Built around how technicians actually identify parts: look, measure, compare, document.</p>
-    </div>
-    <ol class="steps">
-      <li class="step reveal"><span class="n">01</span><h3 class="cond">Capture</h3><p>Guided photo slots for overview, markings, side view and scale. Or pick photos from your library.</p></li>
-      <li class="step reveal"><span class="n">02</span><h3 class="cond">Analyse</h3><p>Add known measurements and context, then request an AI-assisted identification.</p></li>
-      <li class="step reveal"><span class="n">03</span><h3 class="cond">Verify</h3><p>Review evidence, confidence and uncertainty notes. Measure what is flagged and correct what is wrong.</p></li>
-      <li class="step reveal"><span class="n">04</span><h3 class="cond">Export</h3><p>Create PDF, JSON or CSV reports and local backups for your documentation.</p></li>
-    </ol>
-  </section>
-</div>
-
-<section class="section" aria-label="AI disclaimer">
-  <div class="wrap">
-    <div class="notice reveal">
-      <p><strong>AI results are non-binding suggestions.</strong> An AI model creates them automatically. They are not a guarantee, expert opinion or engineering approval and can be incomplete or wrong. Always check them yourself before use. Do not use them as the only basis for safety-critical, purchasing, repair, operating or design decisions. See the <a href="/terms.html#ai-results">Terms of Use</a>.</p>
-    </div>
-  </div>
-</section>
-
-<section class="navy has-bg bg-waves cta section" id="join" aria-labelledby="status-title">
-  <div class="wrap reveal">
-    <p class="eyebrow">Join the beta</p>
-    <h2 id="status-title" class="cond">Private beta. Join now.</h2>
-    <p class="lead">TechSpec Scanner is tested in a private beta. Apps for iPhone and Android are being prepared; until then everything runs in the browser on any device. The app speaks English and German. Send a short email with the device you use, and you get access.</p>
-    <div class="contact-box">
-      <span class="label">Email</span>
-      <span class="contact-mail" id="contact-mail">gurtnerlouis@gmail.com</span>
-      <div class="actions">
-        <button class="btn btn-primary" type="button" data-copy="gurtnerlouis@gmail.com">Copy address</button>
-        <a class="btn btn-ghost" href="mailto:gurtnerlouis@gmail.com?subject=TechSpec%20Scanner%20beta%20access">Open mail app <span class="arrow" aria-hidden="true">→</span></a>
-      </div>
-      <p class="copy-status" role="status" aria-live="polite"></p>
-    </div>
+    <div class="sec-head reveal"><div><p class="eyebrow">Next</p><h2 class="cond">Keep exploring.</h2></div></div>
+    <div class="go-grid"><a class="go-card reveal" href="/features.html"><span class="label">01</span><h3 class="cond">Features</h3><p>Evidence, known parts, clean reports and data that stays with you.</p><span class="go-arr" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="go-card reveal" href="/how-it-works.html"><span class="label">02</span><h3 class="cond">How it works</h3><p>Photograph, analyse, check, export. Four steps.</p><span class="go-arr" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="go-card reveal" href="/beta.html"><span class="label">03</span><h3 class="cond">Join the beta</h3><p>Send a short email with your device and you get access.</p><span class="go-arr" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
   </div>
 </section>
 </main>
@@ -165,5 +117,7 @@
   </div>
 </footer>
 <script src="/assets/site.js" defer></script>
+<script src="/assets/motion.js" defer></script>
+<script src="/assets/fx-licht.js" defer></script>
 </body>
 </html>

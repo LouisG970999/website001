@@ -4,14 +4,15 @@ Statische Website ohne Build-Schritt, ohne externe Schriften und ohne Cookies. B
 
 | Datei | Inhalt |
 | --- | --- |
-| `index.html` | Startseite (Englisch; deutsche Browser werden beim ersten Aufruf von außen auf `/de/` geleitet) |
+| `index.html` | Startseite (Englisch; deutsche Browser werden beim ersten Aufruf von außen auf `/de/` geleitet): Hero mit Handy, Laufband, Karten zu den Unterseiten |
+| `features.html`, `how-it-works.html`, `beta.html` | Unterseiten Funktionen, Ablauf (vier Schritte), Beta testen |
 | `support.html` | Support-URL für den App Store |
 | `privacy.html` | Datenschutzerklärung (Privacy-URL für den App Store) |
 | `terms.html` | Nutzungsbedingungen |
 | `imprint.html` | Impressum (ECG / MedienG) |
 | `404.html` | Fehlerseite |
-| `de/` | Deutsche Fassung: `index.html`, `support.html`, `datenschutz.html`, `nutzungsbedingungen.html`, `impressum.html`, `404.html` (die englische 404 leitet `/de/…` dorthin um) |
-| `assets/` | CSS, JS, Logo, Favicons (abgerundet), Hintergrundbilder `bg-*.svg` + `hero-lines.svg` (eigene Grafiken) |
+| `de/` | Deutsche Fassung: `index.html`, `funktionen.html`, `ablauf.html`, `beta.html`, `support.html`, `datenschutz.html`, `nutzungsbedingungen.html`, `impressum.html`, `404.html` (die englische 404 leitet `/de/…` dorthin um) |
+| `assets/` | CSS, JS (`motion.css/.js` = Scan-Ablauf, Schritt-Bilder, Kachel-Grafiken, Menü, Unterseiten; `fx-licht.js` = WebGL-Lichtlinien hinter den dunklen Abschnitten, pausiert wenn unsichtbar, Standbild bei „weniger Bewegung“), Logo, Favicons (abgerundet), Hintergrundbilder `bg-*.svg` + `hero-lines.svg` (eigene Grafiken) |
 
 ## Lokal ansehen
 
@@ -48,7 +49,7 @@ Jede Seite gibt es auf Englisch (Wurzel) und Deutsch (`/de/`). Der Umschalter in
 
 ## Suchmaschinen (Google)
 
-- `sitemap.xml` listet alle 10 Seiten mit ihrer Sprachfassung, `robots.txt` verweist darauf.
+- `sitemap.xml` listet alle 16 Seiten mit ihrer Sprachfassung, `robots.txt` verweist darauf.
 - Jede Seite hat `canonical`, `hreflang` (en, de, x-default) und `og:url` mit **absoluter** Adresse. Aktuell ist das `https://techspec-scanner-website.onrender.com`.
 - Nach dem Domain-Kauf alle Vorkommen auf einmal ersetzen und danach die Sitemap in der Google Search Console einreichen:
 
