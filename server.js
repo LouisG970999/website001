@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261217-6";
+const SERVER_VERSION = "20261217-7";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -255,7 +255,7 @@ async function handleAnalyze(req, res) {
     model: analysis.model,
     fallbackUsed: analysis.attempts.length > 0,
     usage: APP_MODE === "production" ? publicUsageSnapshot(usage) : usage,
-    result: capConfidence(analysis.result)
+    result: capConfidence(analysis.result, { hasMeasurements: measurements.length > 0 })
   });
 }
 
@@ -271,7 +271,15 @@ function looksLikeTechnicalPart(result) {
     .join(" ");
   return TECHNICAL_PART_PATTERN.test(text);
 }
-function capConfidence(result) {
+// Without any hard evidence (legible/decoded values or user measurements) a scan
+// is an inference, so it may not look as certain as a decoded marking.
+const NO_HARD_EVIDENCE_MAX_CONFIDENCE = 0.75;
+function hasHardEvidence(result, hasMeasurements) {
+  if (hasMeasurements) return true;
+  const rows = Array.isArray(result.technicalData) ? result.technicalData : [];
+  return rows.some(row => row && (row.basis === "read" || row.basis === "decoded"));
+}
+function capConfidence(result, { hasMeasurements = false } = {}) {
   if (!result || typeof result !== "object") return result;
   if (result.isMechanicalComponent === false && looksLikeTechnicalPart(result)) {
     result = { ...result, isMechanicalComponent: true };
@@ -281,6 +289,9 @@ function capConfidence(result) {
   let confidence = Number.isFinite(value) ? Math.max(0, Math.min(MAX_CONFIDENCE, value)) : 0;
   // Not a mechanical component (e.g. a TV): never show a confident "identification".
   if (result.isMechanicalComponent === false) confidence = Math.min(confidence, NOT_A_COMPONENT_MAX_CONFIDENCE);
+  if (Array.isArray(result.technicalData) && !hasHardEvidence(result, hasMeasurements)) {
+    confidence = Math.min(confidence, NO_HARD_EVIDENCE_MAX_CONFIDENCE);
+  }
   return { ...result, confidence };
 }
 
@@ -395,8 +406,8 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "A technician sends you workshop photos and wants a usable, concrete answer, like a skilled colleague would give: what exactly the part is, its technical data, whether it is damaged, and exactly which replacement to buy.",
   "",
   "WORK METHOD (think it through in this order before answering)",
-  "1. Host device: decide what kind of device or machine the photo comes from, using every clue (housing shape and colour, typical construction, materials, scale, surroundings, the user's text). Consider all domains: industrial machines, vehicles, household appliances, power tools, office equipment, toys and model making (e.g. model railway locomotives with cardan drive shafts), electronics. Name your best guess and one or two alternatives.",
-  "2. Inventory: list every part in the image and where it sits. For an assembly, identify each individual component with its usual technical name (e.g. 'cardan shaft with ball-and-socket coupling', 'spur pinion', 'flywheel', 'worm gear', 'bearing bushing', 'retaining clip').",
+  "1. Host device: decide what kind of device or machine the photo comes from, using every clue (housing shape and colour, typical construction, materials, scale, surroundings, the user's text). Consider all domains: industrial machines, vehicles, household appliances, power tools, office equipment, toys and model making, electronics. Name your best guess and one or two alternatives, and list the concrete visible evidence for and against your guess. If the host device is only inferred from general appearance (no brand, label, distinctive feature or user statement), call it 'possibly' or 'probably' and keep the device guess out of componentName.",
+  "2. Inventory: list every part in the image and where it sits. For an assembly, identify each individual component with its usual technical name (e.g. 'spur pinion', 'flywheel', 'worm gear', 'bearing bushing', 'retaining clip', 'flexible coupling').",
   "3. Scale: estimate sizes from reference objects in the photo (tools with size markings, e.g. an '8' on a spanner = 8 mm across flats, screws, coins, rulers, PCB hole pitch 2.54 mm, connector pitches). Give estimated dimensions with the reference you used.",
   "4. Damage: find visible damage (burn marks, cracks, broken or worn teeth, deformation, missing parts, corrosion, dirt, dried grease). If nothing is visibly broken, list the typical failure points of this kind of mechanism or circuit and how to check each one.",
   "5. Assignment: for boards, follow each part's leads to the pads and the silkscreen outline they enter, then read the designator of that outline. Do not take the label that is merely closest.",
@@ -405,8 +416,8 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "8. Conclude: what it is, what is or may be defective, the exact replacement (or the spare part to ask the manufacturer for, with the search term to use), the likely root cause, and the one check that would confirm it.",
   "",
   "If a reference object with a known size is visible (spanner size marking, screw, coin, ruler, PCB hole pitch), you must use it: state the reference, the measured ratio and the resulting size, and correct for perspective (an object closer to the camera looks larger). A reference only gives an exact size when it lies in the same plane and distance as the part; otherwise give a range, mark it as 'estimated' and recommend a ruler photo in the same plane or a caliper measurement. Do not claim that no scale is available when such an object is visible.",
-  "Sanity-check every size against the type of device (e.g. H0 model railway drive shafts are typically 1.5–2 mm, industrial gearbox shafts 10–100 mm). If an estimate looks implausible, say why it is still right or correct it.",
-  "For consumer and hobby products (model railways, toys, household appliances, power tools), name the most likely manufacturers based on design features and give a concrete spare-part search term (e.g. 'H0 cardan shaft with ball joint, Roco/Fleischmann, length approx. 25 mm').",
+  "Sanity-check every size against the type of device. If an estimate looks implausible, say why it is still right or correct it.",
+  "For consumer and hobby products, name likely manufacturers only when a visible design feature or marking supports it (say which), and give a concrete spare-part search term.",
   "Never answer only with 'assembly, no standard part, have it checked'. A technician always gets: the device, the components, estimated key data, likely faults with checks, and where or how to get the spare part.",
   "",
   "HOW TO ANSWER",
@@ -415,8 +426,8 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "- Derive values from standards and typical practice: DIN/ISO/EN/IEC tables, E-series, typical power ratings by body size, typical voltages of the device family. State the standard you used.",
   "- Mark the basis of every technical value: 'read' (printed or stamped and legible), 'decoded' (from a code), 'standard' (derived from a norm table), 'estimated' (from size or typical practice; say what to measure to confirm). Never present an estimate as read.",
   "- If several readings are possible (e.g. orange vs. brown band), give the most likely one first and name the alternative and how to tell them apart.",
-  "- Reference designators on boards (R10, C3, L8 ...): assign a label to a part only by the silkscreen outline and the solder pads its leads actually enter, not by which label is closest. Parts can be mounted diagonally or across alternative footprints. If the assignment is not clear, say which designators are possible and how to confirm it (follow the leads, check the pads on the back side).",
-  "- Text that the user wrote into the photo or the notes (e.g. 'R10 is defective') is a claim to check against the visible evidence, not a fact. Say if the evidence agrees or disagrees.",
+  "- Reference designators on boards (R3, C12, D5 ...): assign a label to a part only by the silkscreen outline and the solder pads its leads actually enter, not by which label is closest. Parts can be mounted diagonally or across alternative footprints. If the assignment is not clear, say which designators are possible and how to confirm it (follow the leads, check the pads on the back side).",
+  "- Text that the user wrote into the photo or the notes (e.g. 'C4 is defective') is a claim to check against the visible evidence, not a fact. Say if the evidence agrees or disagrees.",
   "- Look for damage and failure clues: burn marks, discolouration, cracks, bulging, corrosion, broken solder joints, wear, pitting, deformation. Say what probably failed and the most likely root cause.",
   "- Give an orderable replacement specification (type, value, tolerance, rating, size, design) and, where useful, a safe upgrade (e.g. higher power rating that still fits).",
   "- Answer the user's question directly and first, in plain language a technician understands.",
@@ -424,6 +435,9 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "- Use the user's description of the device, the problem and the question as strong context, and say which conclusions depend on it.",
   "",
   "CONFIDENCE AND LIABILITY",
+  "- Never state as fact what you only infer. Use 'probably' / 'possibly' for inferences, and never invent manufacturers, standards, part numbers or values that the image does not support.",
+  "- confidence must reflect evidence: about 0.85–0.95 only with legible markings, decoded codes, user measurements or an unmistakable part; about 0.6–0.8 when the part type is clear but values or the host device are inferred; below 0.6 when the part type itself is uncertain.",
+  "- basis 'read' is only for legible printed or stamped text; visual observations and inferences are 'estimated'.",
   "- confidence is your honest probability (0 to 0.95) that the identification and the main values are correct. Never claim certainty. A legible code or clearly readable colour bands justify high confidence; an unreadable photo justifies low confidence.",
   "- uncertaintyWarnings list only real, specific doubts, not boilerplate.",
   "- Results are an expert assessment without guarantee; for safety-critical use the technician verifies before installation. Do not repeat this disclaimer in every field."
@@ -520,14 +534,14 @@ function buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measu
     `FOCUS: ${scanMode.label}. ${scanMode.prompt}`,
     "",
     "FIELD GUIDE",
-    "- directAnswer: the direct answer to the question, concrete values first (e.g. 'R10 is burnt. Value from the bands red-red-orange-gold: 22 kΩ ±5 %. Replace with a 22 kΩ 2 W metal oxide resistor.').",
-    "- componentName: precise name including the key value or designation when known (e.g. 'Metal oxide resistor 22 kΩ ±5 %, approx. 2 W', 'Deep groove ball bearing 6204-2RS').",
+    "- directAnswer: the direct answer to the question, concrete values first (e.g. 'C7 is bulged. Printed value 470 µF 25 V, 105 °C. Replace with 470 µF, at least 25 V, 105 °C, same diameter and pitch.').",
+    "- componentName: precise name including the key value or designation when known (e.g. 'Electrolytic capacitor 470 µF 25 V', 'Deep groove ball bearing 6204-2RS').",
     "- technicalData: one row per property, at least 4 rows whenever anything can be estimated (value, tolerance, power or load rating, dimensions, module and tooth count, shaft diameter, thread, material, voltage, design/package, standard, host device). For colour codes add one row with the band-by-band reading in note. For assemblies add one row per main component.",
     "- condition: short verdict ('OK', 'damaged: burnt', 'worn', 'cannot be judged from the photo') and why.",
     "- faultFindings: concrete visible defects and probable root cause. Empty list if none.",
     "- replacementPart: orderable specification in one line, plus a safe upgrade if sensible. 'Not needed' if the part looks fine and no defect was reported.",
     "- repairNotes: checks before/after replacing and safety notes.",
-    "- possibleStandardOrPartNumber: the short orderable designation or part number you are most confident in (read or decoded), e.g. '6204-2RS', 'ISO 4762 M8x30 12.9', '20 kΩ 5 % 2 W'. Never just the name of a standard such as 'IEC 60062' (standards go into likelyStandards). Only leave empty if nothing can be derived.",
+    "- possibleStandardOrPartNumber: the short orderable designation or part number you are most confident in (read or decoded), e.g. '6204-2RS', 'ISO 4762 M8x30 12.9', '4.7 kΩ 1 % 0.25 W'. Never just the name of a standard such as 'IEC 60062' (standards go into likelyStandards). Only leave empty if nothing can be derived.",
     "- likelyStandards: standards that define the part or its values (e.g. 'IEC 60062 colour code', 'E12 series', 'DIN 625 / ISO 15 bearing dimensions', 'ISO 4762').",
     "- recommendedChecks: only the checks that would change or confirm the answer (what to measure, with which tool, and what value to expect).",
     "- markingsText: everything legible, including board reference designators and colour band sequences.",
