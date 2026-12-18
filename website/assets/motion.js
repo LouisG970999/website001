@@ -112,15 +112,57 @@
     addEventListener('scroll', function () { requestAnimationFrame(pick); }, { passive: true }); addEventListener('resize', pick); setTimeout(pick, 50);
   }
 
-  /* 4 Mini-Grafiken in den Kacheln */
+  /* 4 Grafiken in den Kacheln (Funktionen) */
   var tiles = document.querySelectorAll('.bento .tile');
+  var K = de ? {
+    m1: 'Prägung „420-13T“', m1s: 'abgelesen', m2: '13 Zähne, Kettenprofil', m2s: 'gezählt', m3: 'Innendurchmesser', m3s: 'mit Messschieber prüfen', conf: 'Sicherheit', cap: 'max. 95 %',
+    srch: 'Ritzel, Lager, O-Ring …', l1: 'Ritzel 420-13T', l1s: 'Antrieb · 13 Zähne', l1t: 'geprüft', l2: 'Kugellager', l2s: 'Notiz: Lüfter Halle 2', l2t: 'Notiz', l3: 'O-Ring', l3s: 'Ø von Hand korrigiert', l3t: 'korrigiert',
+    rep: 'Prüfbericht', part: 'Ritzel 420-13T',
+    dev: 'Auf deinem Gerät', d1: 'Scan-Verlauf', d2: 'Bekannte Teile', d3: 'Projekte', n1: 'Kein Konto', n2: 'Keine Cloud', n3: 'Kein Tracking'
+  } : {
+    m1: 'Marking “420-13T”', m1s: 'read', m2: '13 teeth, chain profile', m2s: 'counted', m3: 'Inner diameter', m3s: 'check with calipers', conf: 'Confidence', cap: 'max. 95 %',
+    srch: 'Sprocket, bearing, O-ring …', l1: 'Sprocket 420-13T', l1s: 'Drive · 13 teeth', l1t: 'verified', l2: 'Ball bearing', l2s: 'Note: fan, hall 2', l2t: 'note', l3: 'O-ring', l3s: 'Ø corrected by hand', l3t: 'corrected',
+    rep: 'Inspection report', part: 'Sprocket 420-13T',
+    dev: 'On your device', d1: 'Scan history', d2: 'Known parts', d3: 'Projects', n1: 'No account', n2: 'No cloud', n3: 'No tracking'
+  };
+  var ico = {
+    ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    q: '<svg viewBox="0 0 24 24"><path d="M3 12h4M17 12h4M7 8v8M17 8v8M7 12h10"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    note: '<svg viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg>',
+    fix: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg>',
+    bear: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="7"/><g class="balls"><circle cx="20" cy="8.5" r="2.6"/><circle cx="31.5" cy="20" r="2.6"/><circle cx="20" cy="31.5" r="2.6"/><circle cx="8.5" cy="20" r="2.6"/><circle cx="28.1" cy="11.9" r="2.6"/><circle cx="28.1" cy="28.1" r="2.6"/><circle cx="11.9" cy="28.1" r="2.6"/><circle cx="11.9" cy="11.9" r="2.6"/></g></svg>',
+    oring: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="12.5" class="thick"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+    user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.6 4.5 4.5 0 0 0 7 18.5z"/></svg>',
+    eye: '<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+  };
   var vis = [
-    '<div class="vrows"><div><i>✓</i>' + T.e1s + '<em>' + T.vis + '</em></div><div><i>✓</i>' + T.e2 + '<em>' + T.vis + '</em></div><div><i>?</i>' + T.e3 + '<em>' + T.chk + '</em></div></div><div class="vconf"><span>' + T.conf + '</span><span class="tr"><i></i></span><span>85%</span></div>',
-    '<div class="vlib"><div>' + T.lib[0] + '<em>' + T.lib[1] + '</em></div><div>' + T.lib[2] + '<em>' + T.lib[3] + '</em></div><div>' + T.lib[4] + '<em>' + T.lib[5] + '</em></div></div>',
-    '<div class="vfiles"><span style="--r:-6deg"><b>PDF</b></span><span><b>JSON</b></span><span style="--r:6deg"><b>CSV</b></span></div>',
-    '<div class="vlock"><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><ul><li>' + T.lock[0] + '</li><li>' + T.lock[1] + '</li><li>' + T.lock[2] + '</li></ul></div>'
+    '<div class="ev"><figure class="ev-ph"><img src="' + src + '" alt=""><span class="pin p1">1</span><span class="pin p2">2</span><span class="pin p3">?</span><span class="ev-scan"></span></figure>' +
+      '<ol class="ev-l"><li><b>1</b><span>' + K.m1 + '<small>' + K.m1s + '</small></span><i>' + ico.ok + '</i></li>' +
+      '<li><b>2</b><span>' + K.m2 + '<small>' + K.m2s + '</small></span><i>' + ico.ok + '</i></li>' +
+      '<li class="q"><b>?</b><span>' + K.m3 + '<small>' + K.m3s + '</small></span><i>' + ico.q + '</i></li></ol>' +
+      '<div class="ev-g"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/><circle class="cap" cx="60" cy="60" r="52"/></svg><strong><span class="ev-n">85</span><small>%</small></strong><em>' + K.conf + '</em></div></div>',
+    '<div class="lib2"><div class="lib-s">' + ico.search + '<span>' + K.srch + '</span><kbd>3</kbd></div><ul>' +
+      '<li><span class="th"><img src="' + src + '" alt=""></span><span class="nm">' + K.l1 + '<small>' + K.l1s + '</small></span><em class="st ok">' + ico.ok + K.l1t + '</em></li>' +
+      '<li><span class="th">' + ico.bear + '</span><span class="nm">' + K.l2 + '<small>' + K.l2s + '</small></span><em class="st note">' + ico.note + K.l2t + '</em></li>' +
+      '<li><span class="th">' + ico.oring + '</span><span class="nm">' + K.l3 + '<small>' + K.l3s + '</small></span><em class="st fix">' + ico.fix + K.l3t + '</em></li></ul></div>',
+    '<div class="rep2"><div class="doc d-csv"><span class="tag">CSV</span><i class="cg"></i></div>' +
+      '<div class="doc d-json"><span class="tag">JSON</span><code>{<br>&nbsp;"part": "' + K.part.split(' ')[0] + '",<br>&nbsp;"conf": 0.85<br>}</code></div>' +
+      '<div class="doc d-pdf"><div class="dh"><i></i>' + K.rep + '</div><img src="' + src + '" alt=""><b>' + K.part + '</b><div class="dl"><i></i><i></i><i></i></div><div class="dc"><span></span>85 %</div><span class="tag">PDF</span></div></div>',
+    '<div class="loc2"><div class="ph2"><span class="ph-n"></span><small>' + K.dev + '</small><div class="ph-r"><i></i>' + K.d1 + '</div><div class="ph-r"><i></i>' + K.d2 + '</div><div class="ph-r"><i></i>' + K.d3 + '</div><span class="shield">' + ico.lock + '</span></div>' +
+      '<ul class="no2"><li><span class="ic">' + ico.user + '</span>' + K.n1 + '</li><li><span class="ic">' + ico.cloud + '</span>' + K.n2 + '</li><li><span class="ic">' + ico.eye + '</span>' + K.n3 + '</li></ul></div>'
   ];
-  [].forEach.call(tiles, function (t, i) { var h = t.querySelector('h3'); if (h && vis[i]) h.insertAdjacentHTML('afterend', '<div class="vis" aria-hidden="true">' + vis[i] + '</div>'); });
+  [].forEach.call(tiles, function (t, i) { var h = t.querySelector('h3'); if (h && vis[i]) { t.classList.add('has-vis', 'v' + (i + 1)); h.insertAdjacentHTML('afterend', '<div class="vis" aria-hidden="true">' + vis[i] + '</div>'); } });
+  /* Sicherheit zählt hoch, wenn die Kachel erscheint */
+  var evn = document.querySelector('.ev-n');
+  if (evn && !reduce && !shot && 'MutationObserver' in window) {
+    var t1 = evn.closest('.tile'); evn.textContent = '0';
+    new MutationObserver(function (ms, ob) { if (!t1.classList.contains('t-in')) return; ob.disconnect();
+      var t0 = performance.now() + 500; (function st(n) { var k = Math.max(0, Math.min((n - t0) / 1400, 1)), e = 1 - Math.pow(1 - k, 3); evn.textContent = Math.round(85 * e); if (k < 1) requestAnimationFrame(st); })(t0);
+    }).observe(t1, { attributes: true, attributeFilter: ['class'] });
+  }
   if (shot || reduce) { [].forEach.call(tiles, function (t) { t.classList.add('t-in'); }); }
 })();
 
