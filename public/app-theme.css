@@ -1838,3 +1838,31 @@ body.has-photo-viewer > *:not(.photo-viewer) { visibility: hidden; }
 .photo-viewer-stage {
   touch-action: pan-x pan-y;
 }
+
+/* ---- X-Knöpfe exakt zentriert (Build 20261218-1) ----
+   Das Schriftzeichen × sitzt je nach Schrift nicht in der Mitte des Kreises.
+   Deshalb wird das Kreuz aus zwei Linien gezeichnet. */
+.slot-remove,
+.photo-viewer-close {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 0;
+  color: transparent;
+}
+.slot-remove::before,
+.slot-remove::after,
+.photo-viewer-close::before,
+.photo-viewer-close::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: #fff;
+  transform: rotate(45deg);
+}
+.slot-remove::after,
+.photo-viewer-close::after { transform: rotate(-45deg); }
+.photo-viewer-close::before,
+.photo-viewer-close::after { width: 18px; }

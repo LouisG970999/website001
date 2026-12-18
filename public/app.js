@@ -15,7 +15,7 @@ const WEBSITE_BASE_URL = "https://techspec-scanner-website.onrender.com";
 const TERMS_URLS = { de: `${WEBSITE_BASE_URL}/de/nutzungsbedingungen.html`, en: `${WEBSITE_BASE_URL}/terms.html` };
 const betaAccessCodeKey = "techspec-beta-access-code-v1";
 const recentErrorKey = "techspec-recent-error-v1";
-const appBuildVersion = "20261217-12";
+const appBuildVersion = "20261218-1";
 const runtimeConfig = window.TechSpecRuntime && typeof window.TechSpecRuntime === "object"
   ? window.TechSpecRuntime
   : {};
@@ -4606,7 +4606,7 @@ function renderSlotPhotos(images) {
       remove.className = "slot-remove";
       remove.setAttribute("aria-label", t("photoRemove"));
       remove.title = t("photoRemove");
-      remove.textContent = "×";
+      remove.textContent = "";
       remove.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
@@ -4681,7 +4681,7 @@ function openPhotoViewer(url, caption = "") {
   close.type = "button";
   close.className = "photo-viewer-close";
   close.setAttribute("aria-label", t("photoViewerClose"));
-  close.textContent = "×";
+  close.textContent = "";
   const stage = document.createElement("div");
   stage.className = "photo-viewer-stage";
   const img = document.createElement("img");
