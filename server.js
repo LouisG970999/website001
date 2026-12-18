@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261218-2";
+const SERVER_VERSION = "20261218-3";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -300,8 +300,21 @@ function hasHardEvidence(result, hasMeasurements) {
     && (row.basis === "read" || row.basis === "decoded")
     && !REFERENCE_ROW_PATTERN.test(String(row.property || "")));
 }
+// A bare standard name (e.g. 'IEC 60062 (colour code)') is not a part number.
+const BARE_STANDARD_PATTERN = /^\s*(?:IEC|DIN|ISO|EN|VDE|ANSI|JIS|NF|UNE)(?:\s*(?:EN|ISO))*\s*[\d.\-/ ]+(?:\s*\([^)]*\))?\s*$/i;
+function moveBareStandard(result) {
+  const value = typeof result.possibleStandardOrPartNumber === "string" ? result.possibleStandardOrPartNumber : "";
+  if (!value || !BARE_STANDARD_PATTERN.test(value)) return result;
+  const standards = Array.isArray(result.likelyStandards) ? result.likelyStandards : [];
+  return {
+    ...result,
+    possibleStandardOrPartNumber: "",
+    likelyStandards: standards.some(item => String(item).includes(value.trim())) ? standards : [value.trim(), ...standards]
+  };
+}
 function capConfidence(result, { hasMeasurements = false } = {}) {
   if (!result || typeof result !== "object") return result;
+  result = moveBareStandard(result);
   if (result.isMechanicalComponent === false && looksLikeTechnicalPart(result)) {
     result = { ...result, isMechanicalComponent: true };
   }
@@ -522,6 +535,7 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "- Mark the basis of every technical value: 'read' (printed or stamped and legible), 'decoded' (from a code), 'standard' (derived from a norm table), 'estimated' (from size or typical practice; say what to measure to confirm). Never present an estimate as read.",
   "- If several readings are possible (e.g. orange vs. brown band), give the most likely one first and name the alternative and how to tell them apart.",
   "- Reference designators on boards (R3, C12, D5 ...): assign a label to a part only by the silkscreen outline and the solder pads its leads actually enter, not by which label is closest. Parts can be mounted diagonally or across alternative footprints. If the assignment is not clear, say which designators are possible and how to confirm it (follow the leads, check the pads on the back side).",
+  "- Designator check before answering: for each damaged part, state where its two leads enter the board and which printed label lies inside or directly at that footprint. A label printed between two parts, or partly hidden under a body, is ambiguous: then write 'R10 or R11 (check the pads)' style answers instead of picking one, and do not raise confidence because of the designator.",
   "- Text that the user wrote into the photo or the notes (e.g. 'C4 is defective') is a claim to check against the visible evidence, not a fact. Say if the evidence agrees or disagrees.",
   "- Look for damage and failure clues: burn marks, discolouration, cracks, bulging, corrosion, broken solder joints, wear, pitting, deformation. If there are any, say what probably failed and the most likely root cause.",
   "- For a defect, give an orderable replacement specification (type, value, tolerance, rating, size, design) and, where useful, a safe upgrade (e.g. higher power rating that still fits).",
