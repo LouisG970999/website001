@@ -1839,7 +1839,7 @@ body.has-photo-viewer > *:not(.photo-viewer) { visibility: hidden; }
   touch-action: pan-x pan-y;
 }
 
-/* ---- X-Knöpfe exakt zentriert (Build 20261218-1) ----
+/* ---- X-Knöpfe exakt zentriert (Build 20261218-2) ----
    Das Schriftzeichen × sitzt je nach Schrift nicht in der Mitte des Kreises.
    Deshalb wird das Kreuz aus zwei Linien gezeichnet. */
 .slot-remove,

@@ -109,7 +109,7 @@ function createAiProviders(env = process.env) {
 }
 
 // Runs the analysis on the first provider; on limit/temporary errors tries the next one.
-async function analyzeWithProviders(ai, { prompt, systemPrompt = "", schema, images, tier }) {
+async function analyzeWithProviders(ai, { prompt, systemPrompt = "", schema, images, tier, thinkingLevel }) {
   const attempts = [];
   let lastError = null;
 
@@ -117,7 +117,7 @@ async function analyzeWithProviders(ai, { prompt, systemPrompt = "", schema, ima
     const model = ai.modelFor(provider, tier);
     try {
       const result = provider.kind === "gemini"
-        ? await callGemini(provider, model, { prompt, systemPrompt, schema, images, timeoutMs: ai.timeoutMs })
+        ? await callGemini(provider, model, { prompt, systemPrompt, schema, images, timeoutMs: ai.timeoutMs, thinkingLevel })
         : await callOpenAiCompatible(provider, model, { prompt, systemPrompt, schema, images, timeoutMs: ai.timeoutMs });
       return { result, provider, model, attempts };
     } catch (error) {
@@ -142,7 +142,7 @@ async function analyzeWithProviders(ai, { prompt, systemPrompt = "", schema, ima
 const GEMINI_THINKING_LEVEL = clean(process.env.GEMINI_THINKING_LEVEL) || "medium";
 const GEMINI_MEDIA_RESOLUTION = clean(process.env.GEMINI_MEDIA_RESOLUTION) || "media_resolution_high";
 
-async function callGemini(provider, model, { prompt, systemPrompt, schema, images, timeoutMs }) {
+async function callGemini(provider, model, { prompt, systemPrompt, schema, images, timeoutMs, thinkingLevel }) {
   const buildBody = withQualitySettings => {
     const useExtras = withQualitySettings && /^gemini-3/i.test(model);
     const imageParts = images.map(image => ({
@@ -156,8 +156,9 @@ async function callGemini(provider, model, { prompt, systemPrompt, schema, image
       responseMimeType: "application/json",
       responseSchema: schema
     };
-    if (useExtras && GEMINI_THINKING_LEVEL !== "off") {
-      generationConfig.thinkingConfig = { thinkingLevel: GEMINI_THINKING_LEVEL };
+    const level = GEMINI_THINKING_LEVEL === "off" ? "off" : (thinkingLevel || GEMINI_THINKING_LEVEL);
+    if (useExtras && level !== "off") {
+      generationConfig.thinkingConfig = { thinkingLevel: level };
     }
     return {
       ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),

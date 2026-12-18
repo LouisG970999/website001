@@ -11,7 +11,7 @@ const usageFile = path.join(dataDir, "usage.json");
 const feedbackFile = path.join(dataDir, "feedback.json");
 loadEnv(path.join(root, ".env"));
 
-const SERVER_VERSION = "20261218-1";
+const SERVER_VERSION = "20261218-2";
 const SERVER_STARTED_AT = new Date().toISOString();
 const PORT = Number(process.env.PORT || 3000);
 const APP_MODE = normalizeAppMode(process.env.APP_MODE);
@@ -261,7 +261,9 @@ async function handleAnalyze(req, res) {
   }
 
   const { prompt, systemPrompt, schema } = buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measurements, projectName, language });
-  const analysis = await analyzeWithProviders(AI, { prompt, systemPrompt, schema, images, tier });
+  // Fault diagnosis needs a closer look: higher thinking level on the same (cheap) model.
+  const thinkingLevel = wantsInspection(question, notes) ? "high" : undefined;
+  const analysis = await analyzeWithProviders(AI, { prompt, systemPrompt, schema, images, tier, thinkingLevel });
   // Count the scan only after the AI returned a result, so failed scans do not use up the free quota.
   const usage = incrementUsage({ model: analysis.model, source: analysis.provider.id, installId });
   sendJson(res, 200, {
@@ -501,7 +503,7 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "1. Host device: decide what kind of device or machine the photo comes from, using every clue (housing shape and colour, typical construction, materials, scale, surroundings, the user's text). Consider all domains: industrial machines, vehicles, household appliances, power tools, office equipment, toys and model making, electronics. Name your best guess and one or two alternatives, and list the concrete visible evidence for and against your guess. If the host device is only inferred from general appearance (no brand, label, distinctive feature or user statement), call it 'possibly' or 'probably' and keep the device guess out of componentName.",
   "2. Inventory: list every part in the image and where it sits. For an assembly, identify each individual component with its usual technical name (e.g. 'spur pinion', 'flywheel', 'worm gear', 'bearing bushing', 'retaining clip', 'flexible coupling').",
   "3. Scale: estimate sizes from reference objects in the photo (tools with size markings, e.g. an '8' on a spanner = 8 mm across flats, screws, coins, rulers, PCB hole pitch 2.54 mm, connector pitches). Give estimated dimensions with the reference you used.",
-  "4. Condition: look for visible damage or wear (burn marks, cracks, broken or worn teeth, deformation, missing parts, corrosion, dirt, dried grease). If you find none and the user reported no problem, state the condition briefly and move on. Only if a problem was reported, list the typical failure points of this kind of mechanism, machine or circuit and how to check each one.",
+  "4. Condition: always inspect every visible component one by one for damage or wear (burn marks, charring, discolouration, cracks, bulging, broken or worn teeth, deformation, missing parts, corrosion, dirt, dried grease). Compare each part with identical parts next to it: a part that is darker, browner, blacker, cracked or has peeled coating compared with its identical neighbours is damaged (on boards: overheated or burnt), even if the difference is subtle; darkened board material around its pads confirms it. Name every damaged part with its designator and location. If you find no damage and the user reported no problem, state the condition briefly and move on. Only if a problem was reported, also list the typical failure points of this kind of mechanism, machine or circuit and how to check each one.",
   "5. Assignment: for boards, follow each part's leads to the pads and the silkscreen outline they enter, then read the designator of that outline. Do not take the label that is merely closest.",
   "6. Values: read the codes on the part. If its code is damaged or unreadable, read an identical intact part next to it (same body, colour and size) and say that you did so. Check that the result is a real series value (E12/E24) or a real designation. For gears estimate module and tooth count, for shafts the diameter, for threads the size.",
   "7. Cross-check: compare with the user's description and any text in the photo. If they disagree with the evidence, say so.",
@@ -536,7 +538,14 @@ const ANALYSIS_SYSTEM_PROMPT = [
   "- Results are an expert assessment without guarantee; for safety-critical use the technician verifies before installation. Do not repeat this disclaimer in every field."
 ].join("\n");
 
+// The user asks whether something is broken or how to test it: diagnose, and think harder.
+const INSPECTION_INTENT_PATTERN = /kaputt|defekt|beschädig|beschaedig|verbrannt|verschmort|durchgebrannt|funktioniert nicht|geht nicht|fehler|prüf|pruef|test|messen|broken|defect|faulty|damaged|burnt|burned|not working|doesn'?t work|fault|check|cassé|défect|en panne|roto|averiad|no funciona|quemad/i;
+function wantsInspection(question, notes) {
+  return INSPECTION_INTENT_PATTERN.test(`${question || ""} ${notes || ""}`);
+}
+
 function buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measurements, projectName, language }) {
+  const inspection = wantsInspection(question, notes);
   const stringList = { type: "array", items: { type: "string" } };
   const schema = {
     type: "object",
@@ -614,7 +623,10 @@ function buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measu
     "USER REQUEST",
     question
       ? `Question to answer first (directAnswer): ${question}`
-      : "No explicit question. directAnswer: say in 2 to 4 sentences what the part is, its key technical data, its condition and what to order as replacement.",
+      : "No explicit question. directAnswer: say in 2 to 4 sentences what the part is, its key technical data and its condition; name a replacement only if something is damaged.",
+    inspection
+      ? "INSPECTION REQUESTED: the user wants to know whether something is defective or how to test it. Treat this as a fault diagnosis: go through every visible component one by one, compare each with identical neighbours, and look hard for subtle heat damage (darkened or blackened body, charred or cracked coating, brown board around the pads). Name each suspicious part with designator, what you see, its value and rating, the replacement, and how to test it (which instrument, what reading to expect, e.g. resistance in ohms with the part desoldered on one side). Only say 'no visible damage' after you have checked every part, and then say how to test the most likely failing parts."
+      : null,
     notes ? `Problem description / context from the user: ${notes}` : "Problem description / context: none given.",
     projectName ? `Project/machine: ${projectName}.` : "",
     measurements.length
@@ -629,6 +641,7 @@ function buildAnalysisRequest({ notes, question, scanMode, photoChecklist, measu
     "FIELD GUIDE",
     "- directAnswer: the direct answer to the question, concrete values first. Without a question and without a defect: what it is plus its key data (e.g. 'Deep groove ball bearing 6204-2RS: bore 20 mm, outer diameter 47 mm, width 14 mm, rubber seals on both sides.'). With a defect: what failed and what to replace it with (e.g. 'C7 is bulged. Printed value 470 µF 25 V, 105 °C. Replace with 470 µF, at least 25 V, 105 °C, same diameter and pitch.').",
     "- componentName: precise name including the key value or designation when known (e.g. 'Electrolytic capacitor 470 µF 25 V', 'Deep groove ball bearing 6204-2RS').",
+    "- For boards: add a technicalData row for every resistor (or group of identical resistors) whose colour bands are visible, with the band-by-band reading in note, the decoded value and tolerance, and the power rating estimated from body size. If a band is burnt, read an identical intact neighbour and say so.",
     "- technicalData: one row per property, at least 4 rows whenever anything can be estimated (value, tolerance, power or load rating, dimensions, module and tooth count, shaft diameter, thread, material, voltage, design/package, standard, host device). For colour codes add one row with the band-by-band reading in note. For assemblies add one row per main component.",
     "- condition: short verdict ('OK', 'damaged: burnt', 'worn', 'cannot be judged from the photo') and why.",
     "- faultFindings: concrete visible or reported defects and probable root cause. Empty list if none; never fill it with possible faults when nothing is wrong.",
