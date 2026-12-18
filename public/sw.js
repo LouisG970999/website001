@@ -2,9 +2,9 @@ const CACHE_NAME = "techspec-scanner-v97";
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=20261218-2",
-  "/app-theme.css?v=20261218-2",
-  "/app.js?v=20261218-2",
+  "/styles.css?v=20261218-3",
+  "/app-theme.css?v=20261218-3",
+  "/app.js?v=20261218-3",
   "/fonts/archivo-latin-standard-normal.woff2",
   "/fonts/ibm-plex-sans-latin-400-normal.woff2",
   "/fonts/ibm-plex-sans-latin-600-normal.woff2",
